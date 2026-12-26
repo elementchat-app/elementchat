@@ -1,0 +1,37 @@
+name: Bangun ElementChat
+on:
+  push:
+    tags: ['v*']        # dari "npm run rilis": dibangun lalu dirilis ke semua user
+  workflow_dispatch:    # tombol "Run workflow": cuma dibangun, hasilnya di Artifacts
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Bangun versi tes
+        if: github.ref_type != 'tag'
+        run: npx tauri build --config src-tauri/tes.conf.json
+      - name: Bangun versi rilis
+        if: github.ref_type == 'tag'
+        run: npx tauri build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+      - name: Simpan installer
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with: { name: ElementChat, path: src-tauri/target/release/bundle/nsis/*-setup.exe }
+      - name: Rilis
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D=src-tauri/target/release/bundle/nsis
+          node scripts/latest-json.mjs "$D" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" "$D"/*-setup.exe "$D/latest.json" --title "ElementChat ${GITHUB_REF_NAME#v}" --generate-notes

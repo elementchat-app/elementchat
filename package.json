@@ -1,0 +1,22 @@
+{
+  "name": "elementchat",
+  "version": "0.9.4",
+  "private": true,
+  "description": "Overlay chat live TikTok bertema elemen untuk OBS",
+  "scripts": {
+    "start": "node engine/server.js",
+    "mesin": "node scripts/mesin.mjs",
+    "aplikasi": "tauri build",
+    "siapkan": "node scripts/siapkan.mjs",
+    "rilis": "node scripts/rilis.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "tiktok-live-connector": "^2.6.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "esbuild": "^0.25.0"
+  }
+}

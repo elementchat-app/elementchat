@@ -1,0 +1,1 @@
+{ "name": "elementchat-pusat", "private": true, "scripts": { "coba": "wrangler dev", "pasang": "wrangler deploy", "sandi": "wrangler secret put SANDI_ADMIN" }, "devDependencies": { "wrangler": "^4.0.0" } }

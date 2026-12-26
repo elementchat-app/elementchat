@@ -1,0 +1,209 @@
+// ElementChat desktop: menjalankan mesin (Node.js) di belakang layar, membuka dashboard,
+// menetap di tray supaya overlay di OBS tetap hidup, dan memperbarui diri sendiri.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use std::{
+    io::{Read, Write},
+    net::{Ipv4Addr, SocketAddr, TcpStream},
+    path::PathBuf,
+    process::{Child, Command, Stdio},
+    sync::{atomic::{AtomicBool, Ordering}, Mutex},
+    thread,
+    time::{Duration, Instant},
+};
+use tauri::{
+    menu::{Menu, MenuItem, PredefinedMenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent,
+};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use tauri_plugin_updater::UpdaterExt;
+
+// Jangan diganti: link yang sudah terpasang di OBS memakai port ini.
+const PORT: u16 = 3000;
+
+#[derive(Default)]
+struct Engine {
+    child: Mutex<Option<Child>>,
+    quitting: AtomicBool,
+}
+
+/// Siapa yang menjawab di port kita: Some(true) = ElementChat, Some(false) = aplikasi lain, None = kosong.
+fn probe() -> Option<bool> {
+    let mut s = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, PORT)), Duration::from_millis(400)).ok()?;
+    let _ = s.set_read_timeout(Some(Duration::from_millis(1500)));
+    let _ = s.write_all(b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+    let mut b = String::new();
+    let _ = s.take(4096).read_to_string(&mut b);
+    Some(b.contains("\"app\":\"ElementChat\""))
+}
+
+/// Node.js tidak menerima awalan \\?\ yang dipakai Windows untuk path panjang.
+fn plain(p: PathBuf) -> PathBuf {
+    match p.to_str().and_then(|s| s.strip_prefix(r"\\?\")) { Some(s) if !s.starts_with("UNC") => s.into(), _ => p }
+}
+
+fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
+    let e = |x: &dyn std::fmt::Display| x.to_string();
+    let exe = std::env::current_exe().map_err(|x| e(&x))?;
+    let bin = exe.with_file_name(if cfg!(windows) { "elementchat-engine.exe" } else { "elementchat-engine" });
+    let js = plain(app.path().resource_dir().map_err(|x| e(&x))?.join("mesin").join("server.cjs"));
+    let data = plain(app.path().app_data_dir().map_err(|x| e(&x))?);
+    std::fs::create_dir_all(&data).map_err(|x| e(&x))?;
+    let log = std::fs::File::create(data.join("log.txt")).map_err(|x| e(&x))?;
+    let mut c = Command::new(bin);
+    // stdin dibiarkan terbuka: begitu aplikasi ini mati, mesinnya ikut berhenti sendiri
+    c.arg(js).env("EC_APP", "1").env("PORT", PORT.to_string()).env("DATA_DIR", data.join("data")).current_dir(&data)
+        .stdin(Stdio::piped()).stdout(log.try_clone().map_err(|x| e(&x))?).stderr(log);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000); // tanpa jendela terminal
+    }
+    c.spawn().map_err(|x| e(&x))
+}
+
+fn stop_engine(app: &AppHandle) {
+    let st = app.state::<Engine>();
+    st.quitting.store(true, Ordering::SeqCst);
+    let child = st.child.lock().unwrap().take();
+    if let Some(mut c) = child { let _ = c.kill(); let _ = c.wait(); }
+}
+
+/// Menjaga mesin tetap hidup. Kalau berhenti sendiri, dinyalakan lagi.
+fn keep_alive(app: AppHandle) {
+    thread::spawn(move || {
+        let st = app.state::<Engine>();
+        let mut fails = 0;
+        loop {
+            if st.quitting.load(Ordering::SeqCst) { return; }
+            let started = Instant::now();
+            match spawn_engine(&app) {
+                Ok(c) => {
+                    *st.child.lock().unwrap() = Some(c);
+                    loop {
+                        thread::sleep(Duration::from_millis(500));
+                        match st.child.lock().unwrap().as_mut() { None => return, Some(c) => if !matches!(c.try_wait(), Ok(None)) { break } }
+                    }
+                }
+                Err(e) => eprintln!("mesin gagal dijalankan: {e}"),
+            }
+            fails = if started.elapsed() > Duration::from_secs(60) { 1 } else { fails + 1 };
+            if fails >= 5 { fatal(&app, "Mesin ElementChat berhenti terus. Coba buka ulang aplikasinya. Kalau masih begitu, kirim file log.txt dari folder data ElementChat."); return; }
+            thread::sleep(Duration::from_secs(1));
+        }
+    });
+}
+
+fn fatal(app: &AppHandle, msg: &str) {
+    app.dialog().message(msg).title("ElementChat").kind(MessageDialogKind::Error).blocking_show();
+    stop_engine(app);
+    app.exit(1);
+}
+
+/// Membuka dashboard. Selalu di thread sendiri: membuat jendela dari event tray bisa macet di Windows.
+fn open_dashboard(app: &AppHandle) {
+    let app = app.clone();
+    thread::spawn(move || {
+        if let Some(w) = app.get_webview_window("dashboard") {
+            let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus();
+            return;
+        }
+        let url = format!("http://localhost:{PORT}/").parse().unwrap();
+        if let Err(e) = WebviewWindowBuilder::new(&app, "dashboard", WebviewUrl::External(url))
+            .title("ElementChat").inner_size(1360.0, 860.0).min_inner_size(420.0, 520.0).center().build()
+        {
+            eprintln!("jendela gagal dibuka: {e}");
+        }
+    });
+}
+
+fn check_update(app: &AppHandle, manual: bool) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let say = |m: &str| app.dialog().message(m).title("ElementChat").show(|_| {});
+        let h = app.clone();
+        let found = match app.updater_builder().on_before_exit(move || stop_engine(&h)).build() {
+            Ok(u) => u.check().await.map_err(|e| e.to_string()),
+            Err(e) => Err(e.to_string()),
+        };
+        match found {
+            Ok(Some(up)) => {
+                let text = format!("ElementChat {} sudah tersedia (sekarang {}).\n\nWaktu diupdate, overlay di OBS mati sebentar lalu menyala lagi. Kalau sedang live, pilih Nanti.", up.version, up.current_version);
+                let d = app.dialog().clone();
+                let yes = tauri::async_runtime::spawn_blocking(move || d.message(text).title("Versi baru")
+                    .buttons(MessageDialogButtons::OkCancelCustom("Update sekarang".into(), "Nanti".into())).blocking_show()).await.unwrap_or(false);
+                if yes {
+                    if let Err(e) = up.download_and_install(|_, _| {}, || {}).await {
+                        eprintln!("update gagal: {e}");
+                        say("Update gagal. Cek internetmu, lalu coba lagi dari ikon ElementChat di dekat jam.");
+                    }
+                }
+            }
+            Ok(None) => if manual { say("Kamu sudah memakai versi terbaru.") },
+            Err(e) => { eprintln!("cek update gagal: {e}"); if manual { say("Belum bisa mengecek update. Coba lagi nanti.") } }
+        }
+    });
+}
+
+/// Pertama kali jendela ditutup, beri tahu bahwa aplikasinya masih jalan.
+fn tray_hint(app: &AppHandle) {
+    let Ok(dir) = app.path().app_data_dir() else { return };
+    let mark = dir.join("sudah-diberi-tahu");
+    if mark.exists() { return }
+    let _ = std::fs::write(mark, "");
+    app.dialog().message("ElementChat masih jalan di dekat jam supaya overlay di OBS tidak mati.\n\nUntuk menutupnya, klik kanan ikon ElementChat lalu pilih Keluar.").title("ElementChat").show(|_| {});
+}
+
+fn main() {
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| open_dashboard(app)))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(Engine::default())
+        .setup(|app| {
+            let h = app.handle().clone();
+            let menu = Menu::with_items(app, &[
+                &MenuItem::with_id(app, "buka", "Buka dashboard", true, None::<&str>)?,
+                &MenuItem::with_id(app, "update", "Cek update", true, None::<&str>)?,
+                &PredefinedMenuItem::separator(app)?,
+                &MenuItem::with_id(app, "keluar", "Keluar", true, None::<&str>)?,
+            ])?;
+            TrayIconBuilder::with_id("tray").icon(app.default_window_icon().unwrap().clone()).tooltip("ElementChat").menu(&menu).show_menu_on_left_click(false)
+                .on_menu_event(|app, e| match e.id().as_ref() {
+                    "buka" => open_dashboard(app),
+                    "update" => check_update(app, true),
+                    "keluar" => { stop_engine(app); app.exit(0) }
+                    _ => {}
+                })
+                .on_tray_icon_event(|t, e| if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e { open_dashboard(t.app_handle()) })
+                .build(app)?;
+            thread::spawn(move || {
+                match probe() {
+                    Some(true) => return fatal(&h, "ElementChat versi terminal (npm start) masih jalan. Tutup dulu dengan Ctrl + C di terminalnya, lalu buka lagi aplikasi ini."),
+                    Some(false) => return fatal(&h, &format!("Port {PORT} sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu buka lagi ElementChat.")),
+                    None => {}
+                }
+                keep_alive(h.clone());
+                let t0 = Instant::now();
+                while probe() != Some(true) {
+                    if h.state::<Engine>().quitting.load(Ordering::SeqCst) { return; }
+                    if t0.elapsed() > Duration::from_secs(40) { return fatal(&h, "ElementChat gagal dijalankan. Coba buka ulang aplikasinya."); }
+                    thread::sleep(Duration::from_millis(150));
+                }
+                open_dashboard(&h);
+                check_update(&h, false);
+            });
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("ElementChat gagal dibuka");
+
+    app.run(|app, e| match e {
+        // jendela ditutup = tetap di tray; benar-benar keluar hanya lewat menu Keluar
+        RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
+        RunEvent::WindowEvent { event: WindowEvent::CloseRequested { .. }, .. } => tray_hint(app),
+        RunEvent::Exit => stop_engine(app),
+        _ => {}
+    });
+}

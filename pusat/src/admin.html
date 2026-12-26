@@ -1,0 +1,17 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ElementChat: persetujuan</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#151517;color:#f2f1ee;font:500 15px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:36px 20px}h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px}p{color:#a3a2a0;margin:0 0 18px}
+form{display:flex;gap:10px}input{flex:1;min-width:0;padding:11px 13px;background:#101012;border:1px solid #34343a;border-radius:3px;color:inherit;font:inherit}button{padding:9px 16px;border:0;border-radius:2px 2px 12px 2px;background:#36363d;color:inherit;font:600 14px system-ui;cursor:pointer}button.ya{background:#8ff3ff;color:#121214}
+.r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #2c2c31}.r img,.r i{width:44px;height:44px;border-radius:50%;background:#3f78c4;flex:none;object-fit:cover}.t{flex:1;min-width:0}.t b,.t a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t a{color:#8ff3ff;font-size:14px}.er{color:#ff9d9d}@media(max-width:520px){.r{flex-wrap:wrap}.t{flex-basis:60%}}</style></head><body><main>
+<h1>Persetujuan streamer</h1><p id="n">Masukkan sandi admin.</p><form id="f"><input id="s" type="password" autocomplete="current-password" aria-label="Sandi admin"><button class="ya">Masuk</button></form><div id="o"></div></main>
+<script>
+const $=i=>document.getElementById(i);let s='';
+async function ambil(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{authorization:'Bearer '+s,'content-type':'application/json'},body:b&&JSON.stringify(b)});const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+function gambar(d){$('f').hidden=true;$('f').style.display='none';$('n').className='';$('n').textContent=d.online+' aplikasi sedang menyala';$('o').replaceChildren();
+  for(const [k,j,z] of [['menunggu','Menunggu persetujuan','Tidak ada yang menunggu.'],['tampil','Disetujui','Belum ada.'],['ditolak','Ditolak','Tidak ada.']]){const L=d.izin.filter(x=>x.status===k);$('o').append(el('h2',j+' ('+L.length+')'));if(!L.length)$('o').append(el('p',z));
+    for(const x of L){const r=el('div',null,'r'),t=el('div',null,'t'),a=el('a','@'+x.u+(x.live?', sedang live':''));a.href='https://www.tiktok.com/@'+x.u;a.target='_blank';a.rel='noreferrer';t.append(el('b',x.nama),a);let f=el('i');if(x.foto){f=el('img');f.src=x.foto;f.alt='';f.referrerPolicy='no-referrer'}r.append(f,t);
+      const B=(st,tx,c)=>{const b=el('button',tx,c);b.onclick=async()=>{b.disabled=true;try{gambar(await ambil('/admin/putusan',{u:x.u,id:x.id,status:st}))}catch(e){salah(e)}};r.append(b)};if(k!=='tampil')B('tampil','Setujui','ya');if(k!=='ditolak')B('ditolak',k==='tampil'?'Cabut':'Tolak');$('o').append(r)}}}
+const salah=e=>{$('n').className='er';$('n').textContent=e.message};
+$('f').onsubmit=async e=>{e.preventDefault();s=$('s').value;try{gambar(await ambil('/admin/data'))}catch(x){salah(x)}};
+setInterval(()=>{if(s&&$('f').hidden)ambil('/admin/data').then(gambar).catch(()=>{})},60000);
+</script></body></html>

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ElementChat</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzE0MjM0YSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY4IDE2NikiIGZpbGw9IiNmZmYiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc2IDApIHNrZXdYKC0yMykiPjxwYXRoIGQ9Ik0wIDBIMzAwQTQwIDQwIDAgMCAxIDI2MCA0MEg0MFY3MEgxMjZBNDAgNDAgMCAwIDEgODYgMTEwSDQwVjE0MEgxMzJWMTgwSDBaIi8+PHBhdGggZD0iTTE1MiA2MEgxOTJWMTQwSDI5MEE0MCA0MCAwIDAgMSAyNTAgMTgwSDE5MkE0MCA0MCAwIDAgMSAxNTIgMTQwWiIvPjwvZz48L2c+PC9zdmc+">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#151517;--side:#0e0e10;--card:#1e1e21;--in:#111113;--line:#34343a;--tx:#f2f1ee;--mut:#a3a2a8;--c1:#8ff3ff;--c2:#3f78c4}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 14px/1.55 Barlow,sans-serif;display:flex;flex-direction:column}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:236px 1fr}
+
+/* sidebar */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px 14px;min-height:0;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 22px;font:italic 800 21px 'Barlow Condensed',sans-serif;letter-spacing:.4px}
+.brand svg{width:50px;flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:14px;font-weight:500;text-align:left}
+.nav svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover:not(:disabled):not(.on){background:#ffffff0a;color:var(--tx)}
+.nav button.on{background:color-mix(in srgb,var(--c2) 34%,transparent);color:#fff;font-weight:600}
+.nav button.on svg{color:var(--c1)}
+.nav button:disabled{opacity:.38;cursor:not-allowed}
+.acct{margin-top:auto;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.ph0{position:relative;flex:none;width:var(--z,40px);height:var(--z,40px)}
+.ph0 span.im{position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--c2) 60%,#151517) center/cover;display:grid;place-items:center;font:italic 800 calc(var(--z,40px)*.44) 'Barlow Condensed',sans-serif;color:#fff;overflow:hidden}
+.ph0 svg{width:66%}
+.ph0 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.acct .dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#77777f;border:2.5px solid var(--card)}
+.acct .dot.live{background:#5df08a}.acct .dot.connecting{background:#ffd24a}.acct .dot.offline,.acct .dot.error,.acct .dot.blocked,.acct .dot.notfound,.acct .dot.ended{background:#ff7b7b}
+.acct b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
+.acct div{min-width:0}
+
+/* isi */
+.main{min-width:0;min-height:0;display:grid;grid-template-columns:1fr}
+.main.pv{grid-template-columns:minmax(380px,1fr) minmax(420px,1.15fr)}
+.page{display:none;overflow:auto;padding:30px 34px 48px}
+.page.on{display:block}
+.page>.w{max-width:760px}
+h1{font:italic 800 28px/1.2 'Barlow Condensed',sans-serif;margin:0 0 6px;letter-spacing:.3px}
+.lead{color:var(--mut);margin:0 0 26px;max-width:58ch}
+h2{font-size:15px;font-weight:600;margin:28px 0 12px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:0 0 6px;font-weight:500}
+input[type=text],input[type=number],select{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--tx);font-size:15px;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--c1)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}
+.sw:last-child{border-bottom:1px solid var(--line)}
+.sw small{display:block;color:var(--mut);font-size:12.5px}
+.sw input{appearance:none;width:42px;height:24px;border-radius:99px;background:#3b3b42;position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+.sw input:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--c2)}.sw input:checked:after{transform:translateX(18px)}
+.btn{padding:12px 20px;border-radius:10px;border:0;background:var(--c1);color:#0b1430;font-size:14px;font-weight:700;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.s{background:#ffffff12;color:var(--tx);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.err{color:#ff9d9d;font-size:13px;margin:8px 0 0;min-height:20px}
+.off{opacity:.4;pointer-events:none}
+
+/* kaitkan akun */
+.hook{max-width:520px;margin:8vh auto 0}
+.hook .plat{display:flex;gap:8px;margin:0 0 18px}
+.plat span{padding:8px 16px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--mut)}
+.plat span.on{background:color-mix(in srgb,var(--c2) 40%,transparent);border-color:var(--c2);color:#fff}
+.hook form{display:flex;gap:10px}
+.hook .at{position:relative;flex:1}.hook .at:before{content:'@';position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:600}
+.hook .at input{padding-left:34px}
+.hook p.n{color:var(--mut);font-size:13px;margin:0}
+
+.apply{margin-top:auto;padding:0 6px 14px}.apply p{margin:0 0 9px;font-size:13.5px;color:var(--mut)}.apply .btn{width:calc(100% - 12px);margin:0 6px}.apply:not([hidden])+.acct{margin-top:0}.apply[hidden],.apply [hidden]{display:none}.apply .btn:disabled{opacity:.55;cursor:default}
+.jt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.jt>input{width:180px;flex:none}
+/* streamer */
+.son{margin:-10px 0 22px;color:var(--mut)}.son b{font:italic 800 30px/1 'Barlow Condensed',sans-serif;color:var(--c1);margin-right:4px}
+.sl{list-style:none;margin:0 0 34px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.sl a{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 14px;background:linear-gradient(104deg,var(--e) 58px,var(--card) 58.500px);border-radius:3px 3px 20px 3px;color:var(--tx);text-decoration:none;min-width:0}
+.sl a:hover{background:linear-gradient(104deg,var(--e) 58px,#2a2a2f 58.500px)}.sl .t{min-width:0;flex:1}.sl .t b,.sl .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl .t b{font-weight:600}.sl small{color:var(--mut);font-size:13px}
+.sl .q{text-align:right;font:italic 800 22px/1.1 'Barlow Condensed',sans-serif}.sl .q small{display:block;font:500 12px Barlow,sans-serif}.sl .nil{color:var(--mut);grid-column:1/-1;padding:6px 0}
+.sme{max-width:760px}.sme .sw{padding:6px 0;border:0}.sme .sw small{display:block;color:var(--mut);font-weight:400;font-size:13px}.sme p{color:var(--mut);font-size:13.500px;margin:6px 0 16px;max-width:66ch}
+/* beranda */
+.st{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.st b{font-size:18px;font-weight:600}.st small{color:var(--mut);display:block;font-size:13px}
+.who{display:flex;align-items:center;gap:16px}.st .act{display:flex;gap:8px}
+#home,#p-obs>.w,#p-str>.w{max-width:1680px}
+.og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}.og>.card{margin:0;display:flex;flex-direction:column}.og .lk,.og>.card>.btn{margin-top:auto}.og>.card>.btn{align-self:flex-start;margin-left:6px}.og h3{margin-top:0}.og ol{margin-bottom:0}
+.og .all{grid-column:1/-1}
+@media(max-width:1080px){.og{grid-template-columns:minmax(0,1fr)}}
+.hw{color:var(--mut);margin:14px 0 0;font-size:14px}.hw:empty{display:none}
+.nums{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:34px;margin:30px 0 34px}
+.nums b{display:block;font:italic 800 46px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.nums div:first-child b{font-size:76px;color:var(--c1)}
+.nums div{display:flex;flex-direction:column;justify-content:flex-end}.nums span{color:var(--mut);font-size:14px;margin-top:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}.two h2,.plug h2{margin-top:0}
+.ls{list-style:none;margin:0;padding:0}.ls li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);min-width:0}.ls li:first-child{border-top:0}
+.ls .t{min-width:0;flex:1}.ls .t b,.ls .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ls .t b{font-weight:600}.ls small{color:var(--mut);font-size:13px}
+.ls .q{font:italic 800 22px 'Barlow Condensed',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}.ls .q small{font:500 13px Barlow,sans-serif}.ls .five{color:#ffcf5c}
+.ls .no{width:20px;font:italic 800 20px 'Barlow Condensed',sans-serif;color:var(--mut)}.ls li:first-child .no{color:var(--c1)}
+.ls .nil{color:var(--mut);font-size:14px;padding:4px 0}
+.plug{margin-top:34px}.plug .r{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}.plug .o{font-weight:600}.plug .o small{display:block;color:var(--mut);font-size:13px;font-weight:500}.elb{width:52px;height:52px;display:grid;place-items:center;background:var(--c2);border-radius:3px 3px 14px 3px}.elb img{width:36px;height:36px}.eln{font:italic 800 32px/1 'Barlow Condensed',sans-serif;color:var(--c1);margin:0 12px 0 -12px}
+.onb{font:500 13px Barlow,sans-serif;color:var(--mut);margin-left:12px}.onb.on{color:var(--c1)}
+.plug .btn{margin-left:auto}
+.legal{color:var(--mut);font-size:12.5px;margin:38px 0 0;line-height:1.5}
+
+/* tema elemen */
+.els{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.el{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 2px 11px;border-radius:13px;border:2px solid transparent;background-origin:border-box!important;color:#fff;font-size:12.5px;font-weight:600}
+.el img{width:min(46px,82%);aspect-ratio:1}
+.el.on{border-color:#fff}
+
+/* kartu template */
+.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.tp{padding:0;border-radius:14px;border:2px solid var(--line);background:var(--card);overflow:hidden;color:var(--tx);text-align:left}
+.tp:hover{border-color:#5a5a63}.tp.on{border-color:var(--c1)}
+.tp .sm{height:92px;display:grid;place-items:center;background:linear-gradient(135deg,#53688f,#8093b6);font-size:11px;font-weight:600;line-height:1.35;position:relative;overflow:hidden}
+.tp .nm{padding:10px 13px 12px;font-weight:600;font-size:14px}.tp .nm small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.sm u{text-decoration:none;color:var(--c1);display:block;font:italic 800 13px 'Barlow Condensed',sans-serif}
+.sm .b{padding:7px 12px}
+.sm .dialog{background:#0e121ee0;border-radius:3px 11px 11px;border-top:2px solid var(--c1)}
+.sm .transparan{text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000}
+.sm .kaca{background:#ffffff38;border:1px solid #ffffff80;border-radius:12px}.sm .kaca u{color:#fff}
+.sm .pita{padding:0}.sm .pita u{background:var(--c2);color:#fff;padding:2px 9px;border-radius:4px 9px 9px 4px;width:fit-content;margin-bottom:3px}.sm .pita span{background:#080a12cc;padding:3px 9px;border-radius:3px 9px 9px;display:block}
+.sm .kertas{background:#f1e6cb;color:#3b3226;border:2px solid #b59660;border-radius:4px}.sm .kertas u{color:#2d5794}
+.sm .ringkas{background:#0e121ee0;border-radius:99px}.sm .ringkas u{display:inline;margin-right:5px}
+.al{display:grid;place-items:center;gap:5px;color:#fff}
+.al .o{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#6fb2ff 60%,#173a78)}
+.al .s{color:#bfe0ff;font-size:11px;letter-spacing:2px;line-height:1}
+.al .p{background:#080a12d9;border:1px solid #6fb2ff;border-radius:7px;padding:3px 10px}
+.al.bn{display:flex;gap:9px;width:142px;padding:9px;border-radius:9px;background:linear-gradient(110deg,#173a78,#5590dd);border:1.5px solid #fff}
+.al.bn .o:last-child{margin-left:auto;width:18px;height:18px}
+.al .ecl{width:46px;color:#fff}.al.bn .ecl{width:32px;margin-left:auto}
+.al i{display:block;font-style:normal;font-size:7.5px;letter-spacing:.8px;color:var(--c1);line-height:1.5}.al.fw{line-height:1.2}.al.fw .p{text-align:center;border-color:var(--c1);border-radius:99px;padding:3px 14px 5px}
+.al.fw .o.a{width:32px;height:32px;border-color:var(--c2)}.al.bn.fw{background:linear-gradient(110deg,color-mix(in srgb,var(--c2) 35%,#151517),var(--c2))}
+.al.rk{display:flex;gap:9px;background:#080a12d9;border:1.5px solid var(--c1);border-radius:99px;padding:5px 17px 5px 6px;align-self:start;margin-top:13px}
+.al .o.a{background:#dfe9f8;border:3px solid #3f78c4}
+.al.pp{gap:3px}.al.pp .o.a{width:32px;height:32px}
+
+/* border */
+.frs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 10px 13px;text-align:center;font-weight:600;font-size:13px}
+.fr{color:var(--tx)}.fr:hover{border-color:var(--c1)}
+.fr .ph{width:104px;height:104px;margin:0 auto 6px;position:relative}
+.fr .ph:before{content:'';position:absolute;inset:19px;border-radius:50%;background:linear-gradient(135deg,#a9bbdc,#3c5182)}
+.fr img{position:absolute;inset:0;width:100%;height:100%}
+.fr small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+
+/* obs */
+.obs{margin-bottom:16px}.obs h3{margin:0 0 2px;font-size:16px;font-weight:600}
+.obs p{margin:0 0 12px;color:var(--mut);font-size:13px}
+.lk{display:flex;gap:8px}.lk input{font-size:13px}
+ol{margin:0;padding-left:20px;color:var(--mut)}ol li{margin:6px 0}ol b{color:var(--tx);font-weight:600}
+
+/* pratinjau */
+.prev{display:none;padding:20px 20px 20px 0;min-height:0}
+.main.pv .prev{display:flex;flex-direction:column;gap:10px;overflow:auto}
+.bar{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--mut);padding:6px 13px;border-radius:7px;font-size:13px;font-weight:600}
+.seg button.on{background:color-mix(in srgb,var(--c2) 55%,transparent);color:#fff}
+.bar .sp{flex:1}
+.box{flex:1 0 320px;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.box.gelap{background:linear-gradient(180deg,#101830,#2a2350 60%,#181430)}
+.box.terang{background:linear-gradient(180deg,#a9d3f5,#e9f1ea 55%,#a9c98a)}
+.box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:286px;overflow:auto;padding:2px}
+.fonts button{padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);font-size:17px;line-height:1.35;text-align:left;min-height:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fonts button:hover{border-color:#5a5a63}.fonts button.on{border-color:var(--c1);background:color-mix(in srgb,var(--c2) 26%,transparent)}
+#fSeg{width:fit-content;max-width:100%}
+.hint{color:var(--mut);font-size:13px;margin:10px 0 14px;max-width:60ch}
+.snds{display:grid;gap:8px;margin-bottom:10px}
+.snd{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.snd label{display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer}.snd label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snd input{width:17px;height:17px;accent-color:var(--c2);flex:none}.snd button{border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;padding:4px}.snd button:hover{color:var(--tx)}
+.up{display:inline-block;cursor:pointer}
+.vw{display:flex;align-items:center;gap:8px;font:italic 800 17px 'Barlow Condensed',sans-serif;color:#fff}.vw.pil{padding:5px 13px;border-radius:99px;background:#080a12d9;border:1.5px solid var(--c1)}.vw.pil:before{content:'';width:8px;height:8px;border-radius:50%;background:#ff4d5e}
+.vw.kartu{padding:7px 15px;border-radius:9px;background:linear-gradient(110deg,#14234a,var(--c2))}.vw.polos{font-size:22px;text-shadow:0 0 4px #000,0 2px 2px #000}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:10px 15px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;font-weight:600}
+.chips button:hover{border-color:var(--c1)}.chips button:active,.pad:active{transform:scale(.97)}
+.chips small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.cnt{display:flex;align-items:center;gap:12px;margin-top:12px}.cnt input{width:100px}
+.pad{width:100%;padding:13px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--c1) 45%,transparent);background:color-mix(in srgb,var(--c2) 16%,transparent);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;user-select:none;touch-action:manipulation}
+.pad svg{width:25px;color:var(--c1)}.pad small{color:var(--mut);font-weight:500;font-size:14px}
+.simp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px 15px;display:grid;gap:10px}
+.simp p{margin:0;color:var(--mut)}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px}.sh b{font-weight:600}.sh label{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;cursor:pointer}.sh input{width:16px;height:16px;accent-color:var(--c2);margin:0}
+.sr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sr>input,.sr>select{flex:1 1 130px;min-width:0;width:auto;padding:9px 12px;font-size:14px}.sr .btn{padding:10px 18px}
+.simp .chips button{padding:8px 13px;background:var(--in);font-size:13.5px}.simp .cnt{margin:0;color:var(--mut);font-size:13px}.simp .cnt input{width:74px;padding:8px 10px;font-size:14px}
+.simp [hidden]{display:none!important}
+.toast{position:fixed;top:22px;left:50%;transform:translate(-50%,-12px);background:#fff;color:#0b1430;padding:11px 20px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== bentuk dari logo EC: miring, sudut tajam, satu sudut melengkung ===== */
+body{font-size:15px;font-weight:500}
+h1{font-size:38px;line-height:1.05;letter-spacing:-.3px}h2{font:italic 700 21px/1.2 'Barlow Condensed',sans-serif}
+.brand{font-size:27px;letter-spacing:-.2px}
+.card,.tp,.fr,.simp,.box,.acct,.el{border-radius:3px 3px 20px 3px}
+input[type=text],input[type=number],select,.fonts button,.snd,.chips button{border-radius:3px}
+.fonts button{font-size:18px}
+.btn,.nav button{position:relative;isolation:isolate;border-radius:0;background:none!important}
+.btn:before,.nav button.on:before,.nav button:hover:not(:disabled):not(.on):before,.pad:before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);border-radius:2px 2px 13px 2px;background:var(--c1)}
+.btn{padding:11px 24px;font-size:15px}.btn.s:before{background:#36363d}.btn:hover{filter:none}.btn:hover:before{filter:brightness(1.12)}
+.sr .btn{margin:0 5px}.lk .btn,.hook .btn{margin-left:6px}
+.nav button{font-size:15.5px}.nav button:hover:not(:disabled):not(.on):before{background:#ffffff0d}.nav button.on:before{background:var(--c1)}
+.nav button.on,.nav button.on svg{color:#121214}.nav button.on{font-weight:700}
+.seg{border-radius:3px;padding:2px}.seg button{border-radius:2px;font-size:14px}.seg button.on{background:var(--c1);color:#121214}
+.sw input{border-radius:3px;transform:skewX(-14deg)}.sw input:after{border-radius:2px}.sw input:checked{background:var(--c1)}.sw input:checked:after{background:#121214}
+.plat span{border-radius:3px}.plat span.on{background:none;border-color:var(--c1);color:var(--tx)}
+.pad{position:relative;isolation:isolate;border:0;background:none;padding:15px}.pad:before{background:#36363d;border-left:6px solid var(--c1)}.pad:hover:before{filter:brightness(1.12)}
+.el{background-image:none!important}
+.tp.on,.fr:hover{box-shadow:none}.tp .nm{font-size:15px}.tp .nm small,.fr small{font-size:13px}
+.tp .sm{isolation:isolate;background:color-mix(in srgb,var(--c2) 20%,#101014)}
+.tp .sm:before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:60%;right:-20%;transform:skewX(-14deg);background:color-mix(in srgb,var(--c2) 36%,#101014)}
+.tp .sm:after{content:'';position:absolute;z-index:-1;right:-14px;top:50%;height:112%;aspect-ratio:1;transform:translateY(-50%);background:var(--c1);opacity:.2;-webkit-mask:var(--elm) center/contain no-repeat;mask:var(--elm) center/contain no-repeat}
+.toast{border-radius:3px 3px 14px 3px}
+.seg[hidden]{display:none}.seg button{white-space:nowrap}.main .bar{flex-wrap:wrap;row-gap:8px}.ld{display:inline-block;width:8px;height:8px;background:#e0263c;transform:skewX(-14deg);margin-right:7px}
+#pvW{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 3px #000a;pointer-events:none}#pvW[hidden]{display:none}
+/* latar pratinjau mengikuti elemen: warna rata, bidang miring, logo elemen besar */
+.box{position:relative;isolation:isolate}.box iframe{position:relative}
+.box.tm{background-color:color-mix(in srgb,var(--c2) 34%,#101014)!important}
+.box.tm:before{content:'';position:absolute;z-index:-1;top:-2%;bottom:-2%;left:52%;right:-40%;transform:skewX(-14deg);background:color-mix(in srgb,var(--c2) 58%,#101014)}
+.box.tm:after{content:'';position:absolute;z-index:-1;right:-9%;top:50%;height:88%;aspect-ratio:1;transform:translateY(-50%);background:var(--c1);opacity:.2;-webkit-mask:var(--elm) center/contain no-repeat;mask:var(--elm) center/contain no-repeat}
+.box.gelap,.box.terang{background:none}.box{background-size:cover!important;background-position:center!important}
+.sm u{font-size:16px}.sm .b:not(.transparan):not(.kaca):not(.kertas),.sm .pita u,.sm .pita span,.al .p,.al.bn,.al.rk,.al.fw .p,.vw.pil,.vw.kartu{border:0;border-radius:1px 1px 9px 1px;transform:skewX(-10deg)}
+.sm .dialog,.sm .ringkas{background:#0d0e12e8;border-left:3px solid var(--c1)!important}.sm .pita,.sm .pita:not(.x){transform:none!important}
+.al .p,.al.rk,.vw.pil{background:#0d0e12ee;border-left:3px solid #6fb2ff!important}.al.fw .p,.al.rk,.vw.pil{border-left-color:var(--c1)!important;border-radius:1px 1px 9px 1px}
+.al.bn{background:linear-gradient(90deg,#173a78 70%,#5590dd 70%)}.al.bn.fw{background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 55%,#0d0e12) 82%,var(--c2) 82%);padding-right:36px}
+.al i{font-size:9px;letter-spacing:.2px;font-weight:700}
+.vw{font-size:22px}.vw.pil{padding:4px 14px 5px 11px}.vw.pil:before{border-radius:0;background:#e0263c}.vw.kartu{background:linear-gradient(90deg,var(--c2) 24px,#0d0e12ee 24px);padding-left:36px}.vw.polos{font-size:28px}
+@media(max-width:1080px){.main.pv{grid-template-columns:1fr;overflow:auto;align-content:start}.main.pv .page{overflow:visible;padding-bottom:20px}.main.pv .prev{padding:0 24px 24px}.box{flex:none;height:520px}}
+@media(max-width:760px){.apply{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px}.page{padding-bottom:96px!important}.apply p{margin:0;flex:1}.apply .btn{width:auto;white-space:nowrap}.nums{grid-template-columns:1fr 1fr 1fr;gap:20px}.nums div:first-child{grid-column:1/-1}.nums b{font-size:36px}.two{grid-template-columns:1fr;gap:30px}.plug .btn{margin-left:6px}.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{flex-direction:row;align-items:center;padding:10px;border-right:0;border-bottom:1px solid var(--line);gap:8px}
+ .brand{padding:0 6px 0 4px}.brand span{display:none}.brand svg{width:40px}.nav{flex-direction:row}.nav button{padding:10px;font-size:0;gap:0;width:auto}.acct{display:none}.page{padding:22px 18px 32px}.hook{margin-top:3vh}.els{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr}.bar{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><svg viewBox="0 0 376 180" fill="#fff" role="img" aria-label="ElementChat"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg><span>ElementChat</span></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="apply" id="apply" hidden><p id="applyT"></p><button class="btn" id="applyB">Update di OBS</button></div>
+  <div class="acct"><div class="ph0" id="pPic"><span class="im"></span><span class="dot" id="dot"></span></div><div><b id="aName">Belum ada akun</b><small id="aSt">Kaitkan TikTok dulu</small></div></div>
+</aside>
+
+<div class="main" id="main">
+  <!-- BERANDA -->
+  <section class="page" id="p-home">
+    <div class="hook" id="hook">
+      <h1>Kaitkan akun TikTok-mu</h1>
+      <p class="lead">Masukkan username yang kamu pakai untuk live. Chat, gift, dan follow dari live itu akan muncul di overlay.</p>
+      <div class="plat"><span class="on">TikTok</span><span>YouTube segera hadir</span></div>
+      <form id="form"><div class="at"><input type="text" id="user" placeholder="usernamekamu" autocomplete="off" spellcheck="false" aria-label="Username TikTok"></div><button class="btn">Kaitkan</button></form>
+      <p class="err" id="err" role="alert"></p>
+      <p class="n">Tidak perlu login atau kata sandi. ElementChat hanya membaca chat dari live yang sedang berjalan. Overlay di OBS otomatis pindah ke akun yang dikaitkan.</p>
+      <p class="n" style="margin-top:10px">Aplikasi ini menghitung jumlah pengguna tanpa nama. Bisa dimatikan di menu Streamer.</p>
+    </div>
+    <div class="w" id="home">
+      <h1>Beranda</h1><p class="lead" id="hLead">Ringkasan live-mu, diperbarui sendiri selama live.</p>
+      <div class="card st"><div class="who"><div class="ph0" id="hPic" style="--z:58px"><span class="im"></span></div><div><b id="hName"></b><small id="hUs"></small><small id="hSt"></small></div></div><div class="act"><button class="btn s" id="ganti">Ganti akun</button></div></div>
+      <p class="hw" id="hW" role="status"></p>
+      <div class="nums"><div><b id="n0">-</b><span>penonton sekarang</span></div><div><b id="n1">-</b><span>total masuk</span></div><div><b id="n2">-</b><span>koin gift</span></div><div><b id="n3">-</b><span>follower baru</span></div></div>
+      <div class="two"><section><h2>Gift terakhir</h2><ul class="ls" id="hG"></ul></section><section><h2>Top tap tap</h2><ul class="ls" id="hT"></ul></section></div>
+      <section class="plug"><h2>Tema yang dipakai</h2><div class="r" id="hO"></div></section>
+      <p class="legal">ElementChat adalah proyek penggemar, gratis, dan tidak berafiliasi dengan HoYoverse. Genshin Impact beserta aset gamenya © HoYoverse.</p>
+    </div>
+  </section>
+
+  <!-- TEMA -->
+  <section class="page" id="p-tema"><div class="w">
+    <h1>Tema elemen</h1><p class="lead">Menentukan warna dan logo di chat dan alert sekaligus.</p>
+    <div class="els" id="els"></div>
+  </div></section>
+
+  <!-- CHAT -->
+  <section class="page" id="p-chat"><div class="w">
+    <h1>Overlay chat</h1><p class="lead">Pilih template teks, lalu atur ukuran dan apa saja yang ikut tampil.</p>
+    <div class="tps" id="tpls"></div>
+    <h2>Font</h2>
+    <div class="seg" id="fSeg"><button data-t="fn"></button><button data-t="ft"></button></div>
+    <input type="text" id="fQ" placeholder="Cari, atau ketik nama font Google Fonts / font di PC-mu" autocomplete="off" spellcheck="false" aria-label="Cari font" style="margin:10px 0">
+    <div class="fonts" id="fL"></div>
+    <h2>Background teks</h2>
+    <div id="bgw"><label class="f" for="bg">Opacity: <b id="bgv"></b></label><input type="range" id="bg" min="0" max="100" value="100"></div>
+    <h2>Susunan</h2>
+    <div class="g2">
+      <div><label class="f" for="side">Posisi</label><select id="side"><option value="left">Kiri</option><option value="right">Kanan</option></select></div>
+      <div><label class="f" for="scale">Ukuran</label><select id="scale"><option value="0.85">Kecil</option><option value="1" selected>Sedang</option><option value="1.2">Besar</option><option value="1.4">Sangat besar</option></select></div>
+      <div><label class="f" for="max">Jumlah pesan di layar</label><input type="number" id="max" value="8" min="1" max="30"></div>
+      <div><label class="f" for="hide">Pesan hilang setelah (detik, 0 = tetap)</label><input type="number" id="hide" value="0" min="0" max="300"></div>
+    </div>
+    <h2>Ikut tampil di chat</h2>
+    <label class="sw"><span>Gift<small id="giftNote"></small></span><input type="checkbox" id="gift" checked></label>
+    <label class="sw"><span>Penonton masuk</span><input type="checkbox" id="join" checked></label>
+    <label class="jt" id="jtw"><span>Teks setelah nama<small id="jtx" style="display:block;color:var(--mut);font-weight:400"></small></span><input type="text" id="jt" value="join" maxlength="40"></label>
+    <label class="sw"><span>Follow, subscribe, dan share<small>Yang sudah jadi alert tidak ditampilkan lagi di chat</small></span><input type="checkbox" id="follow" checked></label>
+  </div></section>
+
+  <!-- BORDER -->
+  <section class="page" id="p-border"><div class="w">
+    <h1>Border avatar</h1><p class="lead">Border dipilih otomatis dari status penonton, di chat, alert, dan leaderboard.</p>
+    <label class="sw"><span>Pakai border sesuai status<small>Kalau mati, semua avatar memakai cincin polos</small></span><input type="checkbox" id="frame" checked></label>
+    <div id="fbox">
+      <h2>Batas level fans club</h2>
+      <div class="g2"><div><label class="f" for="f2">Tier 2 mulai level</label><input type="number" id="f2" value="10" min="2" max="99"></div>
+      <div><label class="f" for="f3">Tier 3 mulai level</label><input type="number" id="f3" value="20" min="3" max="99"></div></div>
+      <h2>Daftar border</h2><div class="frs" id="frs"></div>
+    </div>
+  </div></section>
+
+  <!-- ALERT -->
+  <section class="page" id="p-alert"><div class="w">
+    <h1>Alert gift &amp; follow</h1><p class="lead">Tampil besar satu per satu, terpisah dari chat, lalu hilang sendiri.</p>
+    <label class="sw"><span>Pakai overlay alert<small>Kalau mati, semua gift tampil di chat</small></span><input type="checkbox" id="al" checked></label>
+    <div id="abox">
+      <h2>Tampilan gift</h2><p class="hint">Warnanya mengikuti nilai gift: biru, ungu, atau emas.</p><div class="tps" id="atpls"></div>
+      <h2>Tampilan follow, subscribe, dan share</h2><p class="hint">Warnanya mengikuti tema elemen. Dipakai juga untuk kelipatan tap tap.</p><div class="tps" id="ftpls"></div>
+      <h2>Batas gift</h2>
+      <div class="g2">
+        <div><label class="f" for="amin">Jadi alert mulai (koin)</label><input type="number" id="amin" value="10" min="1"></div>
+        <div><label class="f" for="adur">Lama tampil (detik)</label><input type="number" id="adur" value="5" min="3" max="15"></div>
+        <div><label class="f" for="ar4">Bintang 4 mulai (koin)</label><input type="number" id="ar4" value="100" min="2"></div>
+        <div><label class="f" for="ar5">Bintang 5 mulai (koin)</label><input type="number" id="ar5" value="1000" min="3"></div>
+      </div>
+      <h2>Alert lainnya</h2>
+      <label class="sw"><span>Follow</span><input type="checkbox" id="afol" checked></label>
+      <label class="sw"><span>Tap tap layar<small>Hati beterbangan dan jumlah tap tiap penonton</small></span><input type="checkbox" id="alik" checked></label>
+      <label class="sw"><span>Subscribe</span><input type="checkbox" id="asub" checked></label>
+      <label class="sw"><span>Share</span><input type="checkbox" id="ashare"></label>
+      <h2>Kelipatan tap tap</h2>
+      <label class="sw"><span>Munculkan nama dan audio<small>Setiap satu penonton mencapai kelipatan ini</small></span><input type="checkbox" id="tapon" checked></label>
+      <div id="tbox"><div class="cnt" style="margin:14px 0"><label class="f" for="tapn" style="margin:0">Setiap</label><input type="number" id="tapn" value="100" min="10" max="100000"><span>tap</span></div>
+        <div class="snds" id="sL"></div>
+        <label class="btn s up"><input type="file" id="sF" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>Tambah audio</label>
+        <p class="hint" id="sH"></p></div>
+      <h2>Suara</h2>
+      <label class="sw"><span>Bunyikan suara alert</span><input type="checkbox" id="asnd" checked></label>
+      <div id="vbox" style="margin-top:14px"><label class="f" for="avol">Volume: <b id="avv"></b></label><input type="range" id="avol" min="0" max="100" value="60"></div>
+    </div>
+  </div></section>
+
+  <!-- LEADERBOARD -->
+  <section class="page" id="p-top"><div class="w">
+    <h1>Leaderboard tap tap</h1><p class="lead">Urutan penonton yang paling banyak tap tap layar, berubah sendiri selama live.</p>
+    <div class="g2"><div><label class="f" for="tj">Judul</label><input type="text" id="tj" value="Top Tap Tap" maxlength="30"></div>
+    <div><label class="f" for="tn">Jumlah orang</label><select id="tn"><option>3</option><option selected>5</option><option>10</option></select></div>
+    <div><label class="f" for="tsc">Ukuran</label><select id="tsc"><option value="0.8">Kecil</option><option value="1" selected>Sedang</option><option value="1.25">Besar</option></select></div></div>
+    <h2>Background</h2><label class="f" for="tbg">Opacity: <b id="tbgv"></b></label><input type="range" id="tbg" min="0" max="100" value="85">
+    <h2>Hitungan</h2><p class="hint">Tap dihitung sejak overlay tersambung ke live. Hitungan mulai dari nol lagi kalau aplikasi ditutup, atau 6 jam setelah tap terakhir.</p>
+    <button class="btn s" id="tR">Mulai dari nol sekarang</button>
+  </div></section>
+
+  <!-- PENONTON -->
+  <section class="page" id="p-view"><div class="w">
+    <h1>Jumlah penonton</h1><p class="lead">Angka penonton live, sama dengan yang tampil di TikTok.</p>
+    <div class="tps" id="vts"></div>
+    <h2>Isi</h2><div class="g2"><div><label class="f" for="visi">Yang ditampilkan</label><select id="visi"><option value="now">Sedang menonton sekarang</option><option value="total">Total yang pernah masuk</option></select></div>
+    <div><label class="f" for="vsc">Ukuran</label><select id="vsc"><option value="0.8">Kecil</option><option value="1" selected>Sedang</option><option value="1.3">Besar</option></select></div></div>
+    <div id="vbw"><h2>Background</h2><label class="f" for="vbg">Opacity: <b id="vbgv"></b></label><input type="range" id="vbg" min="0" max="100" value="85"></div>
+  </div></section>
+
+  <!-- OBS -->
+  <!-- STREAMER -->
+  <section class="page" id="p-str"><div class="w">
+    <h1>Streamer</h1><p class="lead">Yang lagi live memakai ElementChat. Klik untuk menonton live-nya.</p>
+    <p class="son" id="sOn"></p>
+    <ul class="sl" id="strL"></ul>
+    <div class="card sme" id="sMe"><label class="sw"><span><b>Tampilkan saya di daftar ini</b><small id="sSt"></small></span><input type="checkbox" id="sTa"></label>
+      <p>Kalau dinyalakan, yang dikirim: username, nama, dan foto TikTok-mu, status live, jumlah penonton, dan elemen yang dipakai. Semua orang bisa melihatnya selama kamu live. Begitu dimatikan, namamu langsung hilang dari daftar.</p>
+      <label class="sw"><span>Hitung saya di jumlah pengguna<small>Tanpa nama. Yang dikirim hanya nomor acak tanda aplikasi ini menyala.</small></span><input type="checkbox" id="sHi"></label></div>
+  </div></section>
+
+  <section class="page" id="p-obs"><div class="w">
+    <h1>Pasang di OBS</h1><p class="lead">Link cukup dipasang sekali, dan tetap sama walau ganti akun. Setelah mengubah tampilan, klik Update di OBS.</p>
+    <div class="og"><div class="card obs"><h3>Overlay chat<span class="onb" id="on-chat"></span></h3><p>Width 600, Height 800</p><div class="lk"><input type="text" id="out" readonly aria-label="Link overlay chat"><button class="btn" data-copy="out">Salin</button></div></div>
+    <div class="card obs" id="obsA"><h3>Alert gift<span class="onb" id="on-gift"></span></h3><p id="obsAp"></p><div class="lk"><input type="text" id="gout" readonly aria-label="Link alert gift"><button class="btn" data-copy="gout">Salin</button></div></div>
+    <div class="card obs" id="obsF"><h3>Alert follow<span class="onb" id="on-follow"></span></h3><p id="obsFp"></p><div class="lk"><input type="text" id="aout" readonly aria-label="Link alert follow"><button class="btn" data-copy="aout">Salin</button></div></div>
+    <div class="card obs"><h3>Leaderboard tap tap<span class="onb" id="on-top"></span></h3><p id="obsT"></p><div class="lk"><input type="text" id="tout" readonly aria-label="Link leaderboard"><button class="btn" data-copy="tout">Salin</button></div></div>
+    <div class="card obs"><h3>Jumlah penonton<span class="onb" id="on-view"></span></h3><p id="obsV"></p><div class="lk"><input type="text" id="vout" readonly aria-label="Link jumlah penonton"><button class="btn" data-copy="vout">Salin</button></div></div>
+    <div class="card obs"><h3>Tes semua overlay</h3><p id="sRt">Kirim chat, gift, follow, dan tap tap acak selama 20 detik ke overlay yang sudah terpasang di OBS. Jangan dipakai saat sedang live, karena penonton ikut melihat.</p><button class="btn s" id="sR">Mulai tes 20 detik</button></div>
+    <div class="card obs all"><h3>Cara memasang</h3><ol><li>Di OBS, buka <b>Sources → + → Browser</b>.</li><li>Tempel link di kolom <b>URL</b>, lalu isi Width dan Height sesuai di atas.</li><li>Ulangi untuk link lain yang mau dipakai. Tiap overlay bisa diatur posisinya sendiri.</li><li>Kalau suara alert tidak terdengar, centang <b>Control audio via OBS</b>.</li></ol></div></div>
+  </div></section>
+
+  <!-- PRATINJAU -->
+  <aside class="prev"><div class="bar"><div class="seg" id="segT"><button data-t="chat">Chat</button><button data-t="alert">Alert</button></div><div class="seg" id="segL" hidden><button data-l="1" title="Chat, gift, dan angka asli dari live-mu"><i class="ld"></i>Live</button><button data-l="0">Contoh</button></div><span class="sp"></span>
+    <div class="seg" id="segB"><button data-b="tema">Tema</button><button data-b="gelap">Gelap</button><button data-b="ramai">Ramai</button><button data-b="terang">Terang</button></div><button class="btn s" id="ulang" style="padding:9px 14px;font-size:13px">Ulangi</button></div>
+    <div class="box" id="box"><iframe id="pv" title="Pratinjau overlay" allow="autoplay"></iframe><p id="pvW" hidden></p></div>
+    <div class="simp" id="simp">
+      <div class="sh"><b>Simulasi</b><label id="sObsW" title="Overlay di OBS ikut menampilkan. Matikan kalau kamu sedang live."><input type="checkbox" id="sObs"> Kirim juga ke OBS</label></div>
+      <div class="sr" data-for="chat alert top"><input type="text" id="sNm" value="Lumine" maxlength="40" aria-label="Nama penonton contoh"><select id="sRl" aria-label="Status penonton contoh"><option value="viewer">Penonton biasa</option><option value="follower">Follower</option><option value="friend">Teman</option><option value="sub">Subscriber</option><option value="mod">Moderator</option><option value="host">Host</option><option value="t1">Fans club tier 1</option><option value="t2">Fans club tier 2</option><option value="t3">Fans club tier 3</option></select></div>
+      <form class="sr" id="sC" data-for="chat"><input type="text" id="sT" value="halo bang!" maxlength="200" aria-label="Isi komentar"><button class="btn">Kirim</button></form>
+      <div class="chips" data-for="chat" data-ev><button data-s="rose">Gift kecil</button><button data-s="join">Penonton masuk</button><button data-s="follow">Follow</button><button data-s="share">Share</button></div>
+      <p data-for="border">Klik salah satu border di kiri untuk melihatnya di chat.</p>
+      <div class="chips" data-for="alert" id="sG"></div>
+      <div class="sr" data-for="alert"><label class="cnt">Jumlah gift <input type="number" id="sN" value="1" min="1" max="999"></label><div class="chips" data-ev><button data-s="follow">Follow</button><button data-s="sub">Subscribe</button><button data-s="share">Share</button></div></div>
+      <button class="pad" id="pad" data-for="alert top"><svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8.200 2 5.300 4.200 3.200 7 3.200c2 0 3.800 1.100 5 2.900 1.200-1.800 3-2.900 5-2.900 2.800 0 5 2.100 5 5 0 3.800-3 7.300-10 12.800z" fill="currentColor"/></svg><span>Tap tap di sini</span><small id="padN"></small></button>
+      <div class="sr" data-for="view"><input type="number" id="sV" value="1250" min="0" max="10000000" aria-label="Jumlah penonton"><button class="btn" id="sVb">Tampilkan</button></div>
+    </div></aside>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id), all=(s,r=document)=>[...r.querySelectorAll(s)];
+const BASE=window.EC_BASE||location.origin, KEY='elementchat';
+const MARK='<svg viewBox="0 0 376 180" fill="#fff" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg>';
+const elemSrc=k=>(window.ELEMS&&ELEMS[k])||`elements/${k}.png`;
+const EL=[['pyro','Pyro','#ffb27a','#e0482c'],['hydro','Hydro','#7fd4ff','#1f7fe0'],['anemo','Anemo','#9ff5d9','#2fb394'],['electro','Electro','#e2b6ff','#9a4fe0'],['dendro','Dendro','#c4f27a','#5aa62c'],['cryo','Cryo','#8ff3ff','#3f78c4'],['geo','Geo','#ffe08a','#d19a2a']];
+const TP=[['dialog','Dialog','Kotak gelap'],['transparan','Transparan','Tanpa background'],['kaca','Kaca','Buram terang'],['pita','Pita nama','Nama berwarna'],['kertas','Kertas','Catatan quest'],['ringkas','Ringkas','Satu baris']];
+const ATP=[['wish','Wish','Meteor dan bintang','<div class="al"><svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg><div class="s">★★★</div><div class="p">Lumine</div></div>'],
+ ['banner','Banner','Pita dari atas','<div class="al bn"><div class="o a"></div>Lumine<svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg></div>'],
+ ['pop','Pop','Avatar besar','<div class="al pp"><div class="s">★★★</div><div class="o a"></div><div class="p">Lumine</div></div>']];
+const VTS=[['pil','Strip','Dengan tanda LIVE'],['kartu','Kartu','Dengan logo elemen'],['polos','Polos','Tanpa background']];
+const FONTS=['Barlow Condensed','Barlow','Lilita One','Poppins','Baloo 2','Fredoka','Nunito','Quicksand','Comfortaa','Varela Round','Chewy','Luckiest Guy','Bangers','Titan One','Bungee','Black Ops One','Russo One','Orbitron','Audiowide','Teko','Bebas Neue','Anton','Oswald','Rajdhani','Exo 2','Montserrat','Inter','Roboto','Open Sans','Plus Jakarta Sans','Outfit','Lexend','Signika','Cinzel','Cormorant Garamond','Philosopher','Marcellus','Playfair Display','Merriweather','MedievalSharp','Uncial Antiqua','Pacifico','Lobster','Caveat','Patrick Hand','Kalam','Permanent Marker','Press Start 2P','VT323','Pixelify Sans','Silkscreen','Mochiy Pop One','Dela Gothic One','Zen Maru Gothic','Noto Sans JP'];
+const FTP=[['lencana','Lencana','Foto besar di atas nama','<div class="al fw"><div class="o a"></div><div class="p"><i>FOLLOWER BARU</i>Lumine</div></div>'],
+ ['banner','Banner','Pita dari atas','<div class="al bn fw"><div class="o a"></div><div><i>FOLLOWER BARU</i>Lumine</div></div>'],
+ ['ringkas','Ringkas','Kecil di atas layar','<div class="al fw rk"><div class="o a"></div><div><i>FOLLOWER BARU</i>Lumine</div></div>']];
+const FR=[[1,'Penonton biasa'],[2,'Follower'],[3,'Teman','Saling follow'],[4,'Subscriber'],[5,'Moderator'],[6,'Host','Kamu sendiri'],[7,'Fans club tier 1','t1'],[8,'Fans club tier 2','t2'],[9,'Fans club tier 3','t3']];
+const NAV=[['home','Beranda','<path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/>'],['tema','Tema elemen','<path d="M12 3l9 9-9 9-9-9zM12 8l4 4-4 4-4-4z"/>'],['chat','Overlay chat','<path d="M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5"/>'],
+ ['border','Border avatar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 3-4 5-4s4 1 5 4"/>'],['alert','Alert gift & follow','<path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 4 9.500 4S12 9 12 9s0-5 2.500-5S17 9 12 9"/>'],['top','Leaderboard tap tap','<path d="M4 20v-7h5v7M9.500 20V6h5v14M15 20v-9h5v9M3 20h18"/>'],['view','Jumlah penonton','<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['str','Streamer','<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2 .9 3 2.700 3 5.400"/>'],['obs','Pasang di OBS','<path d="M4 5h16v11H4zM9 20h6M12 16v4"/>']];
+const PV={tema:null,chat:'chat',border:'chat',alert:'alert',top:'top',view:'view'};   // halaman yang menampilkan pratinjau
+const FIELDS=['jt','bg','side','scale','max','hide','gift','join','follow','frame','f2','f3','al','amin','adur','ar4','ar5','afol','alik','asub','ashare','asnd','avol','tapon','tapn','tn','tj','tbg','tsc','visi','vbg','vsc'];
+
+let S={user:'',style:'cryo',tpl:'dialog',atpl:'wish',ftpl:'lencana',fn:'Barlow Condensed',ft:'Barlow',v:2,vt:'pil',snd:[]}, page='home', tab='chat', status='';
+const setAll=d=>{if(!d||!d.s)return;if(!d.s.v){if(d.s.fn==='Lilita One')delete d.s.fn;if(d.s.ft==='Poppins')delete d.s.ft}Object.assign(S,d.s,{v:2});FIELDS.forEach(k=>{if(d.f&&k in d.f){const e=$(k);e.type==='checkbox'?e.checked=d.f[k]:e.value=d.f[k]}})};let fresh=true;try{const d=JSON.parse(localStorage.getItem(KEY)||'null');fresh=!(d&&d.s&&d.s.user);setAll(d)}catch(_){}
+const getAll=()=>{const f={};FIELDS.forEach(k=>{const e=$(k);f[k]=e.type==='checkbox'?e.checked:e.value});return {s:S,f}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(getAll()))}catch(_){}}
+
+// ----- bangun isi -----
+$('nav').innerHTML=NAV.map(([k,n,i])=>`<button data-p="${k}" title="${n.replace('&','&amp;')}"><svg viewBox="0 0 24 24">${i}</svg>${n.replace('&','&amp;')}</button>`).join('');
+$('els').innerHTML=EL.map(([k,n,a,b])=>`<button class="el" data-k="${k}" style="background:${b}"><img src="${elemSrc(k)}" alt="">${n}</button>`).join('');
+$('tpls').innerHTML=TP.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="b ${k}"><u>Lumine</u><span>halo bang!</span></div></div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
+$('atpls').innerHTML=ATP.map(([k,n,s,h])=>`<button class="tp" data-k="${k}"><div class="sm">${h}</div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
+$('ftpls').innerHTML=FTP.map(([k,n,s,x])=>`<button class="tp" data-k="${k}"><div class="sm">${x}</div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
+$('vts').innerHTML=VTS.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="vw ${k}">1.250</div></div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
+$('frs').innerHTML=FR.map(([n,t,s])=>`<button class="fr" data-n="${n}"><div class="ph"><img alt="" src="${window.FRAMES?FRAMES[n-1]:`frames/f${n}.png`}"></div>${t}<small ${/^t\d/.test(s)?`data-t="${s}"`:''}>${/^t\d/.test(s)?'':s||'&nbsp;'}</small></button>`).join('');
+
+// ----- navigasi -----
+let pc=0;
+function go(p){if(!S.user)p='home';pc=0;$('padN').textContent='';page=p;all('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+  $('main').classList.toggle('pv',p in PV);if(PV[p])tab=PV[p];$('segT').style.display=p==='tema'?'':'none';all('[data-for]',$('simp')).forEach(x=>x.hidden=!x.dataset.for.split(' ').includes(p));$('simp').style.display=p==='tema'?'none':'';if(p==='chat')fontUI();if(p==='alert')soundUI();if(p==='str')strLoad();
+  $('p-'+p).scrollTop=0;draw(true);}
+// ----- streamer -----
+let SD=null;
+const SME={mati:'Sekarang mati.',menunggu:'Menunggu persetujuan pembuat ElementChat, cukup sekali.',tampil:'Aktif. Namamu tampil selama kamu live.',ditolak:'Akun ini tidak disetujui untuk tampil di daftar.'};
+async function strLoad(body){if(window.EC_PREVIEW)SD={aktif:true,online:42,tampil:!!(body&&body.tampil),hitung:true,saya:body&&body.tampil?'menunggu':'mati',streamer:[['Aether','pyro',214],['Lumine','anemo',87],['zhongli.pillar','geo',1250],['Nahida Fans','dendro',46],['paimon_lapar','cryo',19]].map(([nama,el,penonton])=>({u:nama.toLowerCase().replace(/ /g,''),nama,el,penonton}))};
+  else try{const r=await fetch('/api/streamer',body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw 0;SD=await r.json()}catch(_){SD={aktif:true,gagal:true,saya:'mati',tampil:$('sTa').checked,hitung:$('sHi').checked}}strUI()}
+function strUI(){const d=SD||{},L=d.streamer||[];$('sMe').classList.toggle('off',!d.aktif);$('sTa').checked=!!d.tampil;$('sHi').checked=!!d.hitung;$('sSt').textContent=d.tampil&&d.saya==='mati'?'Menghubungkan…':SME[d.saya||'mati'];
+  $('sOn').innerHTML=!d.aktif||d.gagal||d.online==null?'':window.EC_PREVIEW?`<b>${idn(d.online)}</b> streamer lagi memakai ElementChat (contoh)`:`<b>${idn(d.online)}</b> streamer lagi memakai ElementChat`;
+  $('strL').innerHTML=L.map(x=>{const E=EL.find(e=>e[0]===x.el)||EL[5],u=String(x.u).replace(/[^a-z0-9._]/g,'');return `<li><a href="https://www.tiktok.com/@${u}/live" target="_blank" rel="noreferrer" data-u="${u}" style="--e:${E[3]}">${face({name:x.nama,avatar:x.foto})}<span class="t"><b>${hx(x.nama)}</b><small>@${u}, ${E[1]}</small></span><span class="q">${idn(x.penonton)}<small>penonton</small></span></a></li>`}).join('')
+    ||`<li class="nil">${!d.aktif?'Daftar streamer belum aktif di versi ini.':d.gagal?'Belum bisa mengambil daftar. Cek internetmu, nanti dicoba lagi sendiri.':'Belum ada yang live sekarang. Nyalakan tombol di bawah supaya kamu yang pertama tampil.'}</li>`}
+$('sTa').onchange=()=>strLoad({tampil:$('sTa').checked});$('sHi').onchange=()=>strLoad({hitung:$('sHi').checked});
+$('strL').onclick=async e=>{const a=e.target.closest('a');if(!a||window.EC_PREVIEW)return;e.preventDefault();try{const r=await(await fetch('/api/tonton',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:a.dataset.u})})).json();if(!r.buka)window.open(a.href,'_blank','noreferrer')}catch(_){}};
+setInterval(()=>{if(page==='str')strLoad()},30000);
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(b.dataset.p)};
+$('hO').onclick=e=>{const b=e.target.closest('button');if(b)window.EC_PREVIEW?toast('Hanya bisa di aplikasi asli'):old?toast('Jalankan ulang aplikasinya dulu: Ctrl + C, lalu npm start'):dirty?apply():toast('Tampilan di OBS sudah sama')};
+
+// ----- akun -----
+$('form').onsubmit=e=>{e.preventDefault();const u=$('user').value.trim().replace(/^.*tiktok\.com\/@?/i,'').replace(/^@/,'').split(/[/?]/)[0].toLowerCase();
+  if(!/^[a-z0-9._]{2,24}$/.test(u)){$('err').textContent=u?'Username hanya boleh berisi huruf, angka, titik, dan garis bawah.':'Isi username TikTok-mu dulu.';$('user').focus();return}
+  link(u)};
+async function getProf(u){if(window.EC_PREVIEW)return (window.EC_PROFILE||{})[u]||null;
+  const r=await fetch('/api/profile?u='+encodeURIComponent(u));if(!r.ok)return null;return r.json()}
+async function link(u){const b=$('form').querySelector('.btn');$('err').textContent='';b.disabled=true;b.textContent='Mencari…';let p=null;try{p=await getProf(u)}catch(_){}b.disabled=false;b.textContent='Kaitkan';
+  if(p&&p.found===false){$('err').textContent=`Akun @${u} tidak ditemukan di TikTok. Cek lagi ejaannya.`;$('user').focus();return}
+  S.user=u;S.prof=p;linking=true;save();watch();go('home');toast('Akun @'+u+' dikaitkan')}
+// foto profil TikTok punya masa berlaku, jadi disegarkan tiap dashboard dibuka
+async function refresh(){if(!S.user)return;const u=S.user;try{const p=await getProf(u);if(p&&p.found&&S.user===u){S.prof=p;save();paintSt()}}catch(_){}}
+function pic(el){const s=el.querySelector('.im'),n=(S.prof&&S.prof.name)||S.user||'?',a=S.user&&S.prof&&S.prof.avatar;if(s.dataset.k===n+a)return;s.dataset.k=n+a;s.textContent=n.charAt(0).toUpperCase();
+  if(a){const i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();i.src=a;s.append(i)}}
+$('ganti').onclick=()=>{const old=S.user;S.user='';S.prof=null;status='';save();watch();$('user').value=old;go('home');$('user').focus();$('user').select()};
+// ----- kirim tampilan ke OBS -----
+let old=false,linking=false,applied=null,cfgOk=!!window.EC_PREVIEW;
+const curQ=()=>({chat:''+chatQ(),alert:$('al').checked?''+alertQ():'u='+S.user+'&off=1',top:''+topQ(),view:''+viewQ()});
+let dirty=false;const dirtyUI=()=>{const on=!!(S.user&&applied);dirty=on&&JSON.stringify(curQ())!==applied;$('apply').hidden=!on&&!old;$('applyB').classList.toggle('s',!dirty);if($('hU'))$('hU').classList.toggle('s',!dirty);$('applyB').disabled=!dirty;$('applyB').hidden=old;$('applyT').textContent=old?'Aplikasi versi lama masih jalan. Di terminal tekan Ctrl + C, ketik npm start, lalu muat ulang halaman ini.':dirty?'Perubahan belum tampil di OBS.':'Tampilan di OBS sudah sama.'};
+async function loadCfg(){applied=null;old=false;dirtyUI();if(!S.user||window.EC_PREVIEW)return;const u=S.user;
+  try{const r=await fetch('/api/config?u='+encodeURIComponent(u));if(r.status===404)old=true;if(!r.ok)throw 0;const c=await r.json();if(c.v!==2){old=true;throw 0}if(S.user!==u)return;cfgOk=true;
+    if(c.q){if(fresh&&c.state&&c.state.s){const p=S.prof;setAll(c.state);S.user=u;S.prof=p}}fresh=false;const L=linking;linking=false;
+    // ganti akun: tampilan sekarang ikut dibawa, overlay di OBS langsung pindah
+    if(L||!c.q||!c.active){const n=await apply(true);if(L&&n)toast(`${n} overlay di OBS pindah ke @${u}`)}
+    else{const q=c.q;applied=c.active===u?JSON.stringify({chat:q.chat,alert:q.alert,top:q.top,view:q.view}):'akun lain'}draw(true)}catch(_){cfgOk=false;draw()}}
+async function apply(quiet){const q=curQ(),st=getAll();st.s={...S,user:'',prof:null};
+  try{const r=await fetch('/api/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:S.user,q,state:st})});if(!r.ok)throw 0;const n=(await r.json()).overlays;applied=JSON.stringify(q);dirtyUI();if(quiet)return n;
+    if(!quiet)toast(n?`${n} overlay di OBS sudah diupdate`:'Tersimpan. Belum ada overlay yang terbuka di OBS')}catch(_){if(!quiet)toast('Gagal. Cek apakah aplikasinya masih jalan')}}
+$('applyB').onclick=()=>apply();
+let ws,wsT;
+// ----- beranda: angka live -----
+const EMPTY=()=>({v:null,h:{gifts:[],coins:0,follows:0,on:[]},top:[]});let HM=EMPTY();
+if(window.EC_PREVIEW)HM={v:{now:128,total:2431},top:[['Aether',1840],['Lumine',1275],['zhongli.pillar',960],['Nahida Fans',512],['paimon_lapar',344]].map(([name,n])=>({name,n})),
+  h:{coins:1236,follows:17,on:['chat','alert'],gifts:[['Aether','Galaxy',1000,1,.5],['Lumine','Rose',1,36,2],['Nahida Fans','Perfume',20,10,6]].map(([name,g,diamonds,count,m])=>({user:{name},gift:{name:g,diamonds,count},at:Date.now()-m*6e4}))}};
+const hx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),idn=n=>Number(n||0).toLocaleString('id-ID');
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'baru saja':m<60?m+' menit lalu':Math.floor(m/60)+' jam lalu'};
+const face=u=>`<span class="ph0" style="--z:38px"><span class="im">${hx([...(u.name||'?')][0].toUpperCase())}${/^https:/.test(u.avatar||'')?`<img src="${hx(u.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span></span>`;
+const OV=['chat','gift','follow','top','view'];
+function homeUI(){if(!S.user)return;const {v,h,top}=HM,pr=!!window.EC_PREVIEW,live=pr||status==='live',any=h.gifts.length||h.follows||top.length;
+  $('hLead').textContent=pr?'Ringkasan live-mu. Angka di bawah ini contoh, bukan data akunmu.':'Ringkasan live-mu, diperbarui sendiri selama live.';
+  $('hW').textContent=live?'':any?'Yang tampil di bawah dari live terakhir.':'Angka di bawah terisi sendiri begitu kamu mulai live di TikTok.';
+  $('n0').textContent=live&&v?idn(v.now):'-';$('n1').textContent=live&&v?idn(v.total):'-';$('n2').textContent=live||any?idn(h.coins):'-';$('n3').textContent=live||any?idn(h.follows):'-';
+  $('hG').innerHTML=h.gifts.slice(0,5).map(g=>{const c=g.gift.diamonds*g.gift.count;return `<li>${face(g.user)}<span class="t"><b>${hx(g.user.name)}</b><small>${hx(g.gift.name)}${g.gift.count>1?' ×'+idn(g.gift.count):''}, ${ago(g.at)}</small></span><span class="q ${c>=+$('ar5').value?'five':''}">${idn(c)} <small>koin</small></span></li>`}).join('')||'<li class="nil">Belum ada gift.</li>';
+  $('hT').innerHTML=top.slice(0,5).map((u,i)=>`<li><span class="no">${i+1}</span>${face(u)}<span class="t"><b>${hx(u.name)}</b></span><span class="q">${idn(u.n)}</span></li>`).join('')||'<li class="nil">Belum ada yang tap tap.</li>';
+  const nm=(A,k)=>(A.find(x=>x[0]===k)||['',k])[1],E=EL.find(x=>x[0]===S.style);
+  $('hO').innerHTML=`<span class="elb"><img src="${elemSrc(S.style)}" alt=""></span><span class="eln">${E[1]}</span>`+[['Chat',nm(TP,S.tpl)],['Gift',$('al').checked?nm(ATP,S.atpl):'Mati'],['Follow',$('al').checked?nm(FTP,S.ftpl):'Mati'],['Penonton',nm(VTS,S.vt)]].map(([a,b])=>`<span class="o"><small>${a}</small>${b}</span>`).join('')+`<button class="btn ${dirty?'':'s'}" id="hU">Update di OBS</button>`;
+  OV.forEach(k=>{const e=$('on-'+k),lama=(k==='gift'||k==='follow')&&h.on.includes('alert')&&!h.on.includes(k),on=lama||h.on.includes(k);e.textContent=pr?'':lama?'Aktif lewat link lama':on?'Aktif di OBS':'Belum aktif di OBS';e.className='onb'+(on?' on':'')});}
+setInterval(()=>{if(page==='home')homeUI()},30000);
+const TXT={connecting:'Mencari live…',live:'Live, chat tersambung',offline:'Belum live',ended:'Live selesai',notfound:'Username tidak ditemukan',blocked:'TikTok menolak sementara, dicoba lagi',error:'Gagal tersambung, dicoba lagi',idle:'Menunggu…'};
+function watch(){clearTimeout(wsT);if(ws){ws.onclose=null;ws.close();ws=null}status='';RH=[];liveUI();if(!window.EC_PREVIEW)HM=EMPTY();paintSt();loadCfg();if(!S.user||window.EC_PREVIEW)return;
+  ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?dash=1&user=${encodeURIComponent(S.user)}`);
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);toPv(m);if(m.type==='status'){const a=onLive();status=m.status;paintSt();if(onLive()!==a)liveUI(true)}else if(m.type==='home'){HM.h=m;homeUI()}else if(m.type==='board'){HM.top=m.top;homeUI()}else if(m.type==='viewers'&&!m.sim){HM.v=m;homeUI()}}catch(_){}};
+  ws.onclose=()=>{status='error';paintSt();wsT=setTimeout(watch,4000)};}
+function paintSt(){const t=!S.user?'Kaitkan TikTok dulu':window.EC_PREVIEW?'Status live tampil di aplikasi asli':(TXT[status]||'Menghubungkan…');
+  $('dot').className='dot '+(S.user?status:'');$('dot').style.display=S.user?'':'none';if(S.user){pic($('pPic'));pic($('hPic'))}else{const e=$('pPic').querySelector('.im');e.dataset.k='';e.innerHTML=MARK}$('aName').textContent=S.user?'@'+S.user:'Belum ada akun';$('aSt').textContent=t;$('hName').textContent=(S.prof&&S.prof.name)||'@'+S.user;$('hUs').textContent=S.prof?'@'+S.user:'';$('hSt').textContent=t;homeUI();}
+
+// ----- pilihan -----
+const choose=(id,key)=>$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S[key]=b.dataset.k;draw(true)};
+choose('els','style');choose('tpls','tpl');choose('vts','vt');
+// klik template: langsung putar contohnya di pratinjau
+// ----- pratinjau memakai live asli -----
+// Selama live, isi pratinjau = chat, gift, dan angka asli. Kalau tidak live, contoh seperti biasa.
+let RH=[],wantL=true;
+const onLive=()=>!window.EC_PREVIEW&&!!S.user&&status==='live',useL=()=>onLive()&&wantL;
+const FEED={chat:['chat','gift','join','follow','sub','share'],alert:['gift','follow','sub','share','like'],top:['board'],view:['viewers']};
+const post=m=>$('pv').contentWindow&&$('pv').contentWindow.postMessage({ecSim:m},'*');
+function waitUI(on){$('pvW').hidden=!on;if(on)$('pvW').textContent=tab==='alert'?'Menunggu gift atau follow dari live-mu…':'Menunggu chat dari live-mu…'}
+function toPv(m){if(m.sim||(m.user&&m.user.sim))return;if(FEED.chat.includes(m.type)){RH.push(m);if(RH.length>60)RH.shift()}
+  if(useL()&&page in PV&&FEED[tab].includes(m.type)){waitUI(false);post(m)}}
+function fillPv(){if(!useL()||!(page in PV))return waitUI(false);
+  const L=tab==='chat'?RH:tab==='top'?[{type:'board',top:HM.top}]:tab==='view'?(HM.v?[HM.v]:[]):[];L.forEach(post);waitUI((tab==='chat'||tab==='alert')&&!L.length)}
+function liveUI(re){$('segL').hidden=!onLive();all('#segL button').forEach(x=>x.classList.toggle('on',(x.dataset.l==='1')===wantL));if(re&&page in PV)preview()}
+$('segL').onclick=e=>{const b=e.target.closest('button');if(b){wantL=b.dataset.l==='1';liveUI(true)}};
+let pend=null;$('pv').onload=()=>{setTimeout(fillPv,120);if(!pend)return;const ev=pend;pend=null;setTimeout(()=>$('pv').contentWindow.postMessage({ecSim:ev},'*'),250)};
+[['atpls','atpl',()=>({type:'gift',gift:{name:'Galaxy',diamonds:Math.max(1000,+$('amin').value),count:1}})],['ftpls','ftpl',()=>({type:'follow'})]].forEach(([id,k,ev])=>$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S[k]=b.dataset.k;pend={...ev(),user:who()};draw(true)});
+FIELDS.forEach(k=>$(k).addEventListener('input',()=>draw()));
+$('segT').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;draw(true)}};
+function segOn(){all('#segT button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
+const BG=k=>(window.BGS&&BGS[k])||`bg/${k}.jpg`;let bgk='tema';try{localStorage.removeItem(KEY+'-bg');bgk=localStorage.getItem(KEY+'-bgk2')||'tema'}catch(_){}
+function setBg(k){bgk=k;$('box').classList.toggle('tm',k==='tema');$('box').style.backgroundImage=k==='tema'?'none':`url("${BG(k)}")`;all('button',$('segB')).forEach(x=>x.classList.toggle('on',x.dataset.b===k));try{localStorage.setItem(KEY+'-bgk2',k)}catch(_){}}
+$('segB').onclick=e=>{const b=e.target.dataset.b;if(b)setBg(b)};
+setBg(bgk);
+$('ulang').onclick=()=>draw(true);
+
+// ----- link -----
+function fans(p){if(!$('frame').checked)p.set('frame','0');else if($('f2').value!=='10'||$('f3').value!=='20')p.set('fans',$('f2').value+','+$('f3').value)}
+const wh=(w,h,k)=>`Width ${Math.round(w*k)}, Height ${Math.round(h*k)}`;
+function topQ(){const p=new URLSearchParams({u:S.user,style:S.style,n:$('tn').value,judul:$('tj').value.trim()||'Top Tap Tap',bg:$('tbg').value,scale:$('tsc').value});fans(p);return p}
+function viewQ(){return new URLSearchParams({u:S.user,style:S.style,vt:S.vt,isi:$('visi').value,bg:$('vbg').value,scale:$('vsc').value})}
+function chatQ(){const p=new URLSearchParams({u:S.user,style:S.style,tpl:S.tpl}), al=$('al').checked;if(S.fn!=='Barlow Condensed')p.set('fn',S.fn);if(S.ft!=='Barlow')p.set('ft',S.ft);const jt=$('jt').value.trim()||'join';if(jt!=='join')p.set('jt',jt);if($('bg').value!=='100')p.set('bg',$('bg').value);
+  ['max','hide','side','scale'].forEach(k=>p.set(k,$(k).value));['gift','join'].forEach(k=>{if(!$(k).checked)p.set(k,'0')});
+  // yang sudah jadi alert tidak diulang di chat
+  if(!$('follow').checked||(al&&$('afol').checked))p.set('follow','0');if(!$('follow').checked||(al&&$('ashare').checked))p.set('share','0');if(!$('follow').checked||(al&&$('asub').checked))p.set('sub','0');
+  if(al)p.set('gmax',$('amin').value);fans(p);return p}
+function alertQ(){const p=new URLSearchParams({u:S.user,style:S.style,atpl:S.atpl,ftpl:S.ftpl,min:$('amin').value,r4:$('ar4').value,r5:$('ar5').value,dur:$('adur').value,vol:$('avol').value});
+  p.set('tapn',$('tapon').checked?$('tapn').value:0);if($('tapon').checked&&S.snd.length)p.set('snd',S.snd.join('|'));
+  if(!$('afol').checked)p.set('follow','0');if(!$('alik').checked)p.set('like','0');if(!$('asub').checked)p.set('sub','0');if($('ashare').checked)p.set('share','1');if(!$('asnd').checked)p.set('sound','0');fans(p);return p}
+
+let pvT;
+function draw(now){const L=!!S.user, al=$('al').checked, E=EL.find(x=>x[0]===S.style);
+  document.documentElement.style.setProperty('--c1',E[2]);document.documentElement.style.setProperty('--c2',E[3]);document.documentElement.style.setProperty('--elm',`url("${new URL(elemSrc(S.style),document.baseURI)}")`);
+  all('#nav button').forEach(b=>{b.disabled=!L&&b.dataset.p!=='home';b.classList.toggle('on',b.dataset.p===page)});
+  $('hook').style.display=L?'none':'';$('home').style.display=L?'':'none';
+  [['els','style'],['tpls','tpl'],['atpls','atpl'],['vts','vt'],['ftpls','ftpl']].forEach(([id,k])=>all('[data-k]',$(id)).forEach(b=>{b.classList.toggle('on',b.dataset.k===S[k]);b.setAttribute('aria-pressed',b.dataset.k===S[k])}));
+  $('bgv').textContent=S.tpl==='transparan'?'tidak dipakai di template Transparan':$('bg').value+'%';$('bgw').classList.toggle('off',S.tpl==='transparan');$('avv').textContent=$('avol').value+'%';
+  $('giftNote').textContent=al?`Hanya gift di bawah ${$('amin').value} koin, sisanya jadi alert`:'';
+  $('fbox').classList.toggle('off',!$('frame').checked);$('abox').classList.toggle('off',!al);$('vbox').classList.toggle('off',!$('asnd').checked);
+  const a=+$('f2').value,b=+$('f3').value;$('frs').querySelector('[data-t=t1]').textContent=`Level 1-${a-1}`;$('frs').querySelector('[data-t=t2]').textContent=`Level ${a}-${b-1}`;$('frs').querySelector('[data-t=t3]').textContent=`Level ${b} ke atas`;
+  const lk=(f,q)=>`${BASE}/${f}.html${cfgOk?'':'?'+q}`;
+  $('out').value=lk('overlay',chatQ());const a2=(k)=>al?cfgOk?lk(k,''):`${BASE}/alert.html?${alertQ()}&isi=${k}`:'';$('gout').value=a2('gift');$('aout').value=a2('follow');$('tout').value=lk('leaderboard',topQ());$('vout').value=lk('viewers',viewQ());
+  $('jtw').classList.toggle('off',!$('join').checked);$('jtx').textContent='Lumine '+($('jt').value.trim()||'join');dirtyUI();
+  $('obsT').textContent=wh(420,110+62*$('tn').value,+$('tsc').value);$('obsV').textContent=wh(400,120,+$('vsc').value);
+  $('tbgv').textContent=$('tbg').value+'%';$('vbgv').textContent=$('vbg').value+'%';$('vbw').classList.toggle('off',S.vt==='polos');$('tbox').classList.toggle('off',!$('tapon').checked);
+  const mati='Alert sedang mati. Nyalakan di menu Alert gift & follow.';$('obsA').classList.toggle('off',!al);$('obsF').classList.toggle('off',!al);$('obsAp').textContent=al?'Width 900, Height 600. Hanya gift.':mati;$('obsFp').textContent=al?'Width 900, Height 600. Follow, subscribe, share, dan tap tap.':mati;
+  segOn();paintSt();save();
+  clearTimeout(pvT);if(page in PV)pvT=setTimeout(preview,now?0:400);else $('pv').removeAttribute('srcdoc');}
+function load(id,f,q){q.set('demo','1');if(useL()){q.set('auto','0');q.set('sound','0')}waitUI(false);if(window.EC_PREVIEW)EC_PREVIEW(f,q,id);else $(id).src=f+'?'+q+'&_='+Date.now()}
+function preview(){const w=$('box').clientWidth,fit=(q,W,H)=>{q.set('scale',Math.min(+(q.get('scale')||1),(w-10)/W,$('box').clientHeight/H).toFixed(3));return q};
+  if(tab==='top')load('pv','leaderboard.html',fit(topQ(),420,110+62*$('tn').value));else if(tab==='view')load('pv','viewers.html',viewQ());
+  else if(tab==='alert')load('pv','alert.html',fit(alertQ(),920,600));else load('pv','overlay.html',chatQ());}
+
+// ----- font -----
+let fT='fn',fLoaded=false;
+const fclean=s=>s.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,60);
+function fontUI(){if(!fLoaded){fLoaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css?family='+FONTS.map(f=>f.replace(/ /g,'+')).join('|')+'&display=swap';document.head.append(l)}
+  const [a,b]=all('button',$('fSeg'));a.textContent='Nama: '+S.fn;b.textContent='Komentar: '+S.ft;a.classList.toggle('on',fT==='fn');b.classList.toggle('on',fT==='ft');
+  const q=fclean($('fQ').value),k=q.toLowerCase(),L=FONTS.filter(f=>f.toLowerCase().includes(k));if(!q&&!FONTS.includes(S[fT]))L.unshift(S[fT]);
+  $('fL').innerHTML=L.map(f=>`<button data-f="${f}" class="${f===S[fT]?'on':''}" style="font-family:'${f}',Poppins">${f}</button>`).join('')+(q&&!FONTS.some(f=>f.toLowerCase()===k)?`<button data-f="${q}">Pakai "${q}"</button>`:'');}
+$('fSeg').onclick=e=>{if(e.target.dataset.t){fT=e.target.dataset.t;$('fQ').value='';fontUI()}};
+$('fQ').oninput=fontUI;
+$('fL').onclick=e=>{const b=e.target.closest('button');if(!b)return;S[fT]=b.dataset.f;const y=$('fL').scrollTop;fontUI();$('fL').scrollTop=y;draw(true)};
+
+// ----- audio kelipatan tap tap -----
+window.EC_SOUNDS={};   // mode pratinjau: audio hanya disimpan sementara di halaman ini
+async function soundUI(L){if(!L)try{L=window.EC_PREVIEW?Object.keys(EC_SOUNDS):await(await fetch('/api/sounds')).json()}catch(_){L=[]}
+  const n=S.snd.length;S.snd=S.snd.filter(x=>L.includes(x));if(S.snd.length!==n)draw();
+  $('sL').innerHTML=L.map(f=>`<div class="snd"><label><input type="checkbox" data-f="${f}" ${S.snd.includes(f)?'checked':''}><span>${f.replace(/\.[^.]+$/,'')}</span></label><button data-play="${f}">Putar</button><button data-del="${f}">Hapus</button></div>`).join('');
+  $('sH').textContent=!L.length?'Belum ada audio, jadi dipakai bunyi bawaan. Bisa mp3, wav, ogg, atau m4a, maksimal 10 MB per file.':S.snd.length>1?'Audio yang dicentang diputar bergantian secara acak.':S.snd.length?'':'Tidak ada yang dicentang, jadi dipakai bunyi bawaan.'}
+const sUrl=f=>window.EC_PREVIEW?EC_SOUNDS[f]:'/sounds/'+encodeURIComponent(f);
+let au;$('sL').onclick=async e=>{const d=e.target.dataset;if(d.play){if(au)au.pause();au=new Audio(sUrl(d.play));au.volume=$('avol').value/100;au.play().catch(()=>toast('Audio tidak bisa diputar'))}
+  if(d.del){if(window.EC_PREVIEW){delete EC_SOUNDS[d.del];soundUI()}else soundUI(await(await fetch('/api/sounds?name='+encodeURIComponent(d.del),{method:'DELETE'})).json())}};
+$('sL').onchange=e=>{const f=e.target.dataset.f;S.snd=S.snd.filter(x=>x!==f);if(e.target.checked)S.snd.push(f);soundUI();draw()};
+$('sF').onchange=async e=>{for(const f of e.target.files){if(f.size>10*1024*1024){toast(f.name+' lebih dari 10 MB');continue}
+    try{let n=f.name.replace(/[^\p{L}\p{N} ._-]+/gu,' ').trim();
+      if(window.EC_PREVIEW)EC_SOUNDS[n]=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+      else{const r=await fetch('/api/sounds?name='+encodeURIComponent(n),{method:'PUT',headers:{'content-type':/^audio\//.test(f.type)?f.type:'audio/mpeg'},body:f}),j=await r.json();if(!r.ok)throw Error(j.error);n=j.name}
+      if(!S.snd.includes(n))S.snd.push(n);toast('Audio ditambahkan')}catch(x){toast(f.name+': '+(x.message||'gagal'))}}
+  e.target.value='';await soundUI();draw()};
+$('tR').onclick=async()=>{if(window.EC_PREVIEW)return toast('Hanya bisa di aplikasi asli');try{await fetch('/api/board/reset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:S.user})});toast('Leaderboard mulai dari nol')}catch(_){toast('Gagal')}};
+
+// ----- simulasi (panel di bawah pratinjau tiap menu) -----
+const GF=[['Rose',1],['Finger Heart',5],['Perfume',20],['Confetti',100],['Galaxy',1000]];
+$('sG').innerHTML=GF.map(([n,d])=>`<button data-n="${n}" data-d="${d}">${n}<small>${d.toLocaleString('id-ID')} koin</small></button>`).join('');
+const tier=t=>({t1:1,t2:+$('f2').value,t3:+$('f3').value})[t]||0;
+function who(){const r=$('sRl').value,t=tier(r);return {sim:true,name:$('sNm').value.trim()||'Penonton',role:t?'follower':r,fans:t}}
+// kenapa sebuah simulasi tidak kelihatan di pratinjau halaman ini
+function why(ev){const al=$('al').checked,t=ev.type,nm={follow:'Follow',sub:'Subscribe',share:'Share'}[t];
+  if(page==='alert'){if(!al)return 'Overlay alert sedang mati';
+    if(t==='gift'){const c=ev.gift.diamonds*ev.gift.count;if(c<+$('amin').value)return `${ev.gift.name} x${ev.gift.count} cuma ${c} koin, jadi tampilnya di chat, bukan alert`}
+    if(nm&&!$({follow:'afol',sub:'asub',share:'ashare'}[t]).checked)return nm+' sedang dimatikan di Alert lainnya';
+    if(t==='like'&&!$('alik').checked&&!$('tapon').checked)return 'Tap tap sedang dimatikan'}
+  if(page==='chat'){const q=chatQ();if(nm&&q.get(t)==='0')return $('follow').checked?nm+' sudah tampil di alert, jadi tidak diulang di chat':nm+' sedang dimatikan di chat';
+    if(t==='gift'&&!$('gift').checked)return 'Gift sedang dimatikan di chat';if(t==='join'&&!$('join').checked)return 'Penonton masuk sedang dimatikan di chat'}
+  return ''}
+let told=0;
+async function sim(ev,obs){if(ev.type==='viewers')ev.sim=true;ev.user=ev.user||who();ev.user.id='sim:'+ev.user.name;const no=why(ev);if(no)toast(no);
+  if(page in PV){waitUI(false);post(ev)}
+  if(window.EC_PREVIEW||!(obs||$('sObs').checked))return;
+  try{const r=await(await fetch('/api/simulate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:S.user,event:ev})})).json();
+    if(!r.overlays&&Date.now()-told>15000){told=Date.now();toast('Belum ada overlay yang terbuka di OBS')}}catch(_){}}
+$('sG').onclick=e=>{const b=e.target.closest('button');if(b)sim({type:'gift',gift:{name:b.dataset.n,diamonds:+b.dataset.d,count:Math.max(1,+$('sN').value||1)}})};
+all('[data-ev]').forEach(x=>x.onclick=e=>{const b=e.target.closest('button');if(b)sim(b.dataset.s==='rose'?{type:'gift',gift:{name:'Rose',diamonds:1,count:1}}:{type:b.dataset.s})});
+$('sC').onsubmit=e=>{e.preventDefault();const t=$('sT').value.trim();if(t)sim({type:'chat',text:t})};
+$('frs').onclick=e=>{const b=e.target.closest('.fr');if(!b)return;const n=+b.dataset.n,f=FR.find(x=>x[0]===n);
+  sim({type:'chat',text:f[1],user:{sim:true,name:'Lumine',role:['','viewer','follower','friend','sub','mod','host'][n]||'follower',fans:tier('t'+(n-6))}})};
+$('sVb').onclick=()=>{const n=Math.max(0,+$('sV').value||0);sim({type:'viewers',now:n,total:n*9})};
+let pq=0,pT;$('pad').onclick=()=>{pc++;pq++;$('padN').textContent=pc+'x';if(!pT)pT=setTimeout(()=>{sim({type:'like',count:pq});pq=0;pT=0},180)};
+let rT;const rEnd=()=>{clearInterval(rT);rT=0;$('sR').textContent='Mulai tes 20 detik'};
+$('sR').onclick=()=>{if(rT)return rEnd();
+  const N=['Kaeya Fans','rex_lapis','Furina99','Ayaka_Main','zhongli.pillar','Nahida_Main'],C=['halo bang!','gacha dong','mantap bang','primo gua tinggal 160','pity berapa?','gas abyss'],R=['viewer','follower','friend','sub','mod'],p=a=>a[Math.random()*a.length|0];let n=0;$('sR').textContent='Berhenti';
+  rT=setInterval(()=>{if(++n>40)return rEnd();
+    if(n%4===1)sim({type:'viewers',now:1200+(Math.random()*200|0),total:9000+n*13},true);
+    const u={sim:true,name:p(N),role:p(R),fans:Math.random()<.3?p([3,12,25]):0},x=Math.random();
+    sim(x<.45?{type:'chat',user:u,text:p(C)}:x<.72?{type:'like',user:u,count:5+(Math.random()*26|0)}:x<.82?{type:'join',user:u}:x<.9?{type:'follow',user:u}:{type:'gift',user:u,gift:{name:'Rose',diamonds:1,count:p([1,5,20])}},true)},500)};
+if(window.EC_PREVIEW){$('sObsW').style.display='none';$('sR').disabled=true;$('sR').classList.add('off');$('sRt').textContent='Hanya bisa di aplikasi asli, bukan di mode pratinjau.'}
+
+let tT;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),1400+s.length*28)}
+all('[data-copy]').forEach(b=>b.onclick=async()=>{const i=$(b.dataset.copy);try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand('copy')}if(dirty)await apply(true);toast('Link disalin')});
+// dashboard dibuka di tempat baru (mis. aplikasi desktop): pakai akun yang sudah dikaitkan
+async function adopt(){if(S.user||window.EC_PREVIEW)return;try{const c=await(await fetch('/api/config')).json();if(c.v!==2||!c.active||S.user)return;S.user=c.active;fresh=true;watch();go('home');refresh()}catch(_){}}
+watch();go('home');refresh();adopt();
+</script></body></html>

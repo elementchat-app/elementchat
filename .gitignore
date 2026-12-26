@@ -1,0 +1,12 @@
+node_modules/
+engine/data/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/mesin/
+src-tauri/bin/
+*.key
+*.key.pub
+dashboard-preview.html
+preview-profile.json
+pusat/.wrangler/
+.dev.vars

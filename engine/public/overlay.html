@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Genshin Chat Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Parameter URL:
+   u=username TikTok   style=cryo|pyro|hydro|electro|dendro|anemo|geo
+   max=8 (jumlah pesan)  hide=0 (detik sebelum pesan hilang, 0 = tidak hilang)
+   join=1  gift=1  follow=1  side=left|right  scale=1  demo=1 (pesan contoh)
+   gmax=0 (kalau diisi, gift dengan total koin >= gmax tidak tampil di chat karena sudah jadi alert)
+   fn=Barlow Condensed (font nama)  ft=Barlow (font komentar): nama font Google Fonts atau font yang terpasang di PC
+   tpl=dialog|transparan|kaca|pita|kertas|ringkas   bg=0-100 (opacity background teks, %)
+   frame=1 (border avatar per status, 0 = cincin polos)  fans=10,20 (batas level fans club tier 2 & 3) */
+:root{--bga:1;--c1:#8ff3ff;--c2:#3f78c4;--c3:#14234a;--glow:transparent;--scale:1}
+.cryo{--c1:#8ff3ff;--c2:#3f78c4;--c3:#14234a;--glow:transparent}
+.pyro{--c1:#ffb27a;--c2:#e0482c;--c3:#3a120c;--glow:transparent}
+.hydro{--c1:#7fd4ff;--c2:#1f7fe0;--c3:#0b2142;--glow:transparent}
+.electro{--c1:#e2b6ff;--c2:#9a4fe0;--c3:#24113d;--glow:transparent}
+.dendro{--c1:#c4f27a;--c2:#5aa62c;--c3:#16300c;--glow:transparent}
+.anemo{--c1:#9ff5d9;--c2:#2fb394;--c3:#0c2e28;--glow:transparent}
+.geo{--c1:#ffe08a;--c2:#d19a2a;--c3:#33240a;--glow:transparent}
+
+html,body{margin:0;background:transparent;overflow:hidden;height:100%}
+body{font-family:var(--ft,Barlow),Barlow,sans-serif}
+#feed{position:absolute;left:0;right:0;bottom:0;padding:18px;display:flex;flex-direction:column;gap:calc(10px*var(--scale));
+  transform-origin:left bottom;}
+.right #feed{align-items:flex-end}
+.item{position:relative;max-width:min(560px,92vw);animation:masuk .55s cubic-bezier(.2,1.3,.4,1) both}
+.right .item{animation-name:masukR}
+.item.keluar{animation:keluar .45s ease-in both}
+@keyframes masuk{from{opacity:0;transform:translateX(-40px) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes masukR{from{opacity:0;transform:translateX(40px) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes keluar{to{opacity:0;transform:translateY(-10px) scale(.96);filter:blur(4px)}}
+
+/* --- pesan chat: kotak dialog --- */
+.chat{display:flex;gap:calc(12px*var(--scale));align-items:flex-start}
+.right .chat{flex-direction:row-reverse}
+.ava{flex:none;width:calc(46px*var(--scale));height:calc(46px*var(--scale));border-radius:50%;position:relative;
+  background:var(--c3) center/cover no-repeat;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c2),0 0 12px var(--glow)}
+.ava b{position:absolute;inset:0;display:grid;place-items:center;font:italic 800 calc(22px*var(--scale)) 'Barlow Condensed',sans-serif;color:var(--c1);text-shadow:0 0 8px var(--glow)}
+.ava .fr{position:absolute;left:50%;top:50%;width:160%;height:160%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.framed .ava{box-shadow:none;width:calc(62px*var(--scale));height:calc(62px*var(--scale));margin:calc(4px*var(--scale)) calc(14px*var(--scale)) 0 calc(14px*var(--scale))}
+.framed .ava i{display:none}
+.framed .chat{gap:calc(22px*var(--scale));align-items:center}
+.ava i{position:absolute;right:-6px;bottom:-6px;width:20px;height:20px}
+.box{position:relative;padding:calc(9px*var(--scale)) calc(16px*var(--scale)) calc(10px*var(--scale));border-radius:4px 16px 16px 16px;
+  background:linear-gradient(180deg,rgba(14,18,30,calc(.86*var(--bga))),rgba(8,10,18,calc(.9*var(--bga))));border:1px solid color-mix(in srgb,var(--c1) 45%,transparent);
+  box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.right .box{border-radius:16px 4px 16px 16px}
+.box:before{content:'';position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--c1),#fff,var(--c1),transparent);box-shadow:0 0 8px var(--glow)}
+.nm{display:flex;align-items:center;gap:6px;font-family:var(--fn,'Barlow Condensed'),'Barlow Condensed',sans-serif;font-size:calc(19px*var(--scale));letter-spacing:.5px;
+  color:var(--c1);text-shadow:0 0 10px var(--glow),0 2px 0 rgba(0,0,0,.5);line-height:1.15}
+.nm .dia{width:calc(20px*var(--scale));height:calc(20px*var(--scale));background:var(--c1);-webkit-mask:var(--elem) center/contain no-repeat;mask:var(--elem) center/contain no-repeat;flex:none}
+.tx{color:#f4f7ff;font-weight:600;font-size:calc(18px*var(--scale));line-height:1.35;margin-top:2px;word-wrap:break-word;
+  text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.right .nm{justify-content:flex-end}
+.right .tx{text-align:right}
+
+
+/* ===== template teks (tpl=...) ===== */
+/* 2. transparan: tanpa kotak, teks dengan outline */
+.tpl-transparan .box{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px 4px!important}
+.tpl-transparan .box:before{display:none}
+.tpl-transparan .tx{font-weight:700;text-shadow:-2px -2px 0 #0b1020,2px -2px 0 #0b1020,-2px 2px 0 #0b1020,2px 2px 0 #0b1020,0 0 8px rgba(0,0,0,.8)}
+.tpl-transparan .nm{text-shadow:-2px -2px 0 #0b1020,2px -2px 0 #0b1020,-2px 2px 0 #0b1020,2px 2px 0 #0b1020,0 0 10px var(--glow)}
+/* 3. kaca: buram terang */
+.tpl-kaca .box{background:linear-gradient(180deg,rgba(255,255,255,calc(.22*var(--bga))),rgba(255,255,255,calc(.1*var(--bga))))!important;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,calc(.45*var(--bga)))!important;border-radius:18px!important}
+.tpl-kaca .box:before{display:none}
+.tpl-kaca .nm{color:#fff;text-shadow:0 0 10px var(--glow),0 2px 0 rgba(0,0,0,.35)}
+.tpl-kaca .tx{text-shadow:0 1px 3px rgba(0,0,0,.7)}
+/* 4. pita nama: nama di pita berwarna, teks di bawahnya */
+.tpl-pita .box{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.tpl-pita .box:before{display:none}
+.tpl-pita .nm{display:flex;width:fit-content;padding:3px 14px 3px 10px;border-radius:6px 14px 14px 6px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);
+  background:linear-gradient(90deg,var(--c2),color-mix(in srgb,var(--c2) 60%,var(--c1)));box-shadow:0 0 12px var(--glow)}
+.tpl-pita .nm .dia{background:#fff}
+.tpl-pita .tx{display:block;width:fit-content;margin-top:5px;padding:6px 14px;border-radius:4px 14px 14px 14px;background:rgba(8,10,18,calc(.8*var(--bga)))}
+/* 5. kertas: seperti catatan quest */
+.tpl-kertas .box{background:linear-gradient(180deg,rgba(247,238,218,calc(.96*var(--bga))),rgba(233,220,192,calc(.96*var(--bga))))!important;
+  border:2px solid rgba(181,150,96,calc(.9*var(--bga)))!important;border-radius:6px!important;box-shadow:0 0 0 3px rgba(247,238,218,calc(.35*var(--bga))),0 6px 16px rgba(0,0,0,.35)!important}
+.tpl-kertas .box:before{left:10px;right:10px;top:4px;height:1px;background:rgba(160,128,72,.6);box-shadow:none}
+.tpl-kertas .nm{color:var(--c2);text-shadow:none;filter:brightness(.8)}
+.tpl-kertas .nm .dia{background:var(--c2);box-shadow:none}
+.tpl-kertas .tx{color:#3b3226;text-shadow:none}
+/* 6. ringkas: satu baris "nama: pesan" */
+.tpl-ringkas .chat{align-items:center}
+.tpl-ringkas .box{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 14px!important;border-radius:999px!important}
+.tpl-ringkas .box:before{display:none}
+.tpl-ringkas .nm{font-size:calc(17px*var(--scale))}
+.tpl-ringkas .nm:after{content:':';color:#fff;opacity:.7;margin-left:-2px}
+.tpl-ringkas .tx{margin:0;font-size:calc(17px*var(--scale))}
+
+/* --- notifikasi kecil (join/follow/share) --- */
+.note{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;border-radius:999px;
+  background:rgba(8,10,18,calc(.72*var(--bga)));border:1px solid color-mix(in srgb,var(--c1) calc(35%*var(--bga)),transparent);
+  color:#dfe7f5;font-weight:600;font-size:calc(14px*var(--scale))}
+.note b{color:var(--c1);font-weight:700}
+.note .st{color:var(--c1);text-shadow:0 0 8px var(--glow)}
+
+/* --- gift: kartu wish --- */
+.wish{position:relative;display:flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:14px;overflow:hidden;
+  min-width:320px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 24px var(--rg),0 8px 20px rgba(0,0,0,.4);
+  background:linear-gradient(110deg,var(--r1),var(--r2))}
+.wish.r3{--r1:#1b3d78;--r2:#3f78c4;--rg:transparent;--rs:#9cc8ff}
+.wish.r4{--r1:#3b1a6e;--r2:#8b55d6;--rg:transparent;--rs:#e2c6ff}
+.wish.r5{--r1:#6b3c0a;--r2:#e0a13a;--rg:rgba(255,200,90,.8);--rs:#ffe6a0}
+.wish:after{content:'';position:absolute;top:-30%;bottom:-30%;width:90px;left:-120px;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:sapu 1.4s .3s ease-out both}
+@keyframes sapu{to{left:110%}}
+.wish .wav{position:relative;width:calc(54px*var(--scale));height:calc(54px*var(--scale));flex:none;margin:0 calc(10px*var(--scale)) 0 calc(6px*var(--scale))}
+.wish .wav .av{position:absolute;inset:0;border-radius:50%;background:var(--c3) center/cover no-repeat;display:grid;place-items:center;font:italic 800 calc(22px*var(--scale)) 'Barlow Condensed',sans-serif;color:#fff}
+.wish .wav .fr{position:absolute;left:50%;top:50%;width:160%;height:160%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+body:not(.framed) .wish .wav .av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rs)}
+.wish .gsm{position:relative;margin-left:auto;width:calc(46px*var(--scale));height:calc(46px*var(--scale));flex:none;display:grid;place-items:center}
+.wish .gsm img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px var(--rg))}
+.wish .gsm .ecl{width:118%;color:#fff;filter:drop-shadow(0 0 7px var(--rs))}
+.wish .gi{width:56px;height:56px;flex:none;object-fit:contain;filter:drop-shadow(0 0 10px var(--rg))}
+.wish .stars{color:var(--rs);font-size:16px;letter-spacing:2px;text-shadow:0 0 8px var(--rg);line-height:1}
+.wish .who{font-family:var(--fn,'Barlow Condensed'),'Barlow Condensed',sans-serif;font-size:21px;line-height:1.1;margin-top:3px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.wish .what{font-weight:600;font-size:15px;opacity:.95}
+.wish .what b{font-weight:700;color:var(--rs)}
+.meteor{position:absolute;right:-40px;top:-20px;width:160px;height:3px;border-radius:3px;transform:rotate(-28deg);
+  background:linear-gradient(90deg,transparent,var(--rs),#fff);box-shadow:0 0 10px var(--rg);animation:meteor .9s ease-out both}
+@keyframes meteor{from{transform:translate(120px,-60px) rotate(-28deg);opacity:0}30%{opacity:1}to{transform:translate(-260px,120px) rotate(-28deg);opacity:0}}
+
+/* ===== bentuk dari logo EC: miring, sudut tajam, satu sudut melengkung. Glow hanya untuk gift bintang 5. ===== */
+.box,.note,.wish{background:none;border:0;border-radius:0!important;box-shadow:none;isolation:isolate}
+.box:before,.note:before,.wish:before,.tpl-pita .nm:before,.tpl-pita .tx:before{content:'';position:absolute;inset:0;z-index:-1;height:auto;transform:skewX(-14deg);box-shadow:none;
+  border-radius:2px 2px calc(18px*var(--scale)) 2px;background:rgba(13,14,18,calc(.9*var(--bga)));border-left:calc(5px*var(--scale)) solid color-mix(in srgb,var(--c1) calc(100%*var(--bga)),transparent)}
+.right .box:before{border-left:0;border-right:calc(5px*var(--scale)) solid color-mix(in srgb,var(--c1) calc(100%*var(--bga)),transparent);border-radius:2px 2px 2px calc(18px*var(--scale))}
+.box{padding:calc(9px*var(--scale)) calc(26px*var(--scale)) calc(11px*var(--scale)) calc(24px*var(--scale))}
+.nm{font-size:calc(22px*var(--scale));letter-spacing:.2px;gap:7px}
+.fdef .nm,.fdef .wish .who{font-style:italic;font-weight:800}
+.wish .who{font-size:calc(25px*var(--scale))}
+.note{position:relative;padding:5px 20px 6px 18px;margin-left:4px;font-size:calc(15px*var(--scale))}
+.note .pg{width:calc(24px*var(--scale));height:calc(24px*var(--scale));margin:-3px -2px -3px -3px}
+.note:before{border-left-width:3px;border-radius:2px 2px 11px 2px}
+.wish{overflow:visible;padding:12px 26px 12px 22px;margin:2px 10px}
+.wish:before{border-left:0;border-radius:2px 2px 26px 2px;background:linear-gradient(90deg,var(--r1) 74%,var(--r2) 74%)}
+.wish:after{display:none}
+.wish.r5:before{box-shadow:0 0 26px var(--rg)}
+.wish .gsm{margin-right:4px}.wish .gsm .ecl{filter:none}.wish.r5 .gsm .ecl{filter:drop-shadow(0 0 7px var(--rs))}
+.tpl-transparan .box:before,.tpl-kaca .box:before{display:none}
+.tpl-transparan .tx,.tpl-transparan .nm{text-shadow:none;-webkit-text-stroke:calc(4.5px*var(--scale)) #0d0e12;paint-order:stroke fill;letter-spacing:.3px}
+.tpl-kaca .box{border-radius:14px!important}
+.tpl-pita .box:before{display:none}
+.tpl-pita .nm,.tpl-pita .tx{position:relative;isolation:isolate;background:none!important;box-shadow:none;border-radius:0}
+.tpl-pita .nm{padding:2px 18px 3px 14px;color:#fff}.tpl-pita .nm:before{background:var(--c2);border:0;border-radius:2px 2px 10px 2px}
+.tpl-pita .tx{padding:6px 22px 7px 18px;margin-top:3px}.tpl-pita .tx:before{border:0}
+.tpl-kertas .box{border-radius:2px 2px 20px 2px!important}
+.tpl-kertas .box:before{inset:4px 10px auto;height:1px;transform:none;border:0;border-radius:0;background:rgba(160,128,72,.6);z-index:0}
+.tpl-ringkas .box{padding:5px 22px 6px 20px!important}.tpl-ringkas .box:before{display:block;border-radius:2px 2px 12px 2px}
+.tpl-ringkas .nm{font-size:calc(20px*var(--scale))}
+
+/* status koneksi (hanya tampil sebentar) */
+#status{position:absolute;left:18px;top:14px;padding:6px 14px;border-radius:3px;background:rgba(13,14,18,.9);
+  color:#dfe7f5;font:600 13px Barlow,sans-serif;border:1px solid color-mix(in srgb,var(--c1) 40%,transparent);transition:opacity .6s}
+#status.hide{opacity:0}
+#status i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#999}
+#status.live i{background:#5df08a;}
+#status.connecting i{background:#ffd24a}
+#status.offline i,#status.error i,#status.ended i,#status.notfound i,#status.blocked i{background:#ff6b6b}
+.diam *{animation-duration:1ms!important;animation-delay:0s!important}
+</style></head>
+<body>
+<div id="status" class="hide"><i></i><span></span></div>
+<div id="feed"></div>
+<script>
+const P=new URLSearchParams(window.PARAMS||location.search);
+const GMAX=+(P.get('gmax')||0), FRAME=P.get('frame')!=='0', FT=(P.get('fans')||'10,20').split(',').map(Number);
+const STYLE=(P.get('style')||'cryo').toLowerCase(), USER=(P.get('u')||'').replace(/^@/,''), MAX=+(P.get('max')||8),
+      HIDE=+(P.get('hide')||0), SHOW={join:P.get('join')!=='0',gift:P.get('gift')!=='0',follow:P.get('follow')!=='0',share:(P.get('share')??P.get('follow'))!=='0',sub:(P.get('sub')??P.get('follow'))!=='0'},
+      SIDE=P.get('side')==='right'?'right':'left', DEMO=P.get('demo')==='1';
+if(!P.get('fn')||P.get('fn')==='Barlow Condensed')document.body.classList.add('fdef');
+document.body.classList.add(STYLE,SIDE,'tpl-'+(P.get('tpl')||'dialog'));
+document.documentElement.style.setProperty('--bga',Math.max(0,Math.min(100,+(P.get('bg')??100)))/100);if(FRAME)document.body.classList.add('framed');
+document.documentElement.style.setProperty('--scale',+(P.get('scale')||1));
+// font pilihan
+[['fn','--fn'],['ft','--ft']].forEach(([k,v])=>{const f=(P.get(k)||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,60);if(!f)return;
+  const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css?family='+encodeURIComponent(f).replace(/%20/g,'+')+':400,600,700&display=swap';document.head.append(l);
+  document.documentElement.style.setProperty(v,`"${f}"`)});
+const feed=document.getElementById('feed'), stEl=document.getElementById('status');
+
+// ikon elemen buatan sendiri (bukan aset resmi)
+const EL=['pyro','hydro','anemo','electro','dendro','cryo','geo'], ELEM=EL.includes(STYLE)?STYLE:'cryo';
+const elemSrc=k=>(window.ELEMS&&ELEMS[k])||`elements/${k}.png`;
+document.documentElement.style.setProperty('--elem',`url("${new URL(elemSrc(ELEM),document.baseURI)}")`);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// border: 1 biasa, 2 follower, 3 teman, 4 subscriber, 5 moderator, 6 host, 7-9 fans club tier 1-3
+const frameSrc=n=>(window.FRAMES&&FRAMES[n-1])||`frames/f${n}.png`;
+function frameOf(u){const f=u.fans||0;
+  if(u.role==='host')return 6; if(u.role==='mod')return 5;
+  if(f>=FT[1])return 9; if(f>=FT[0])return 8; if(f>0)return 7;
+  return {sub:4,friend:3,follower:2}[u.role]||1;}
+function push(html){
+  const el=document.createElement('div');el.className='item';el.innerHTML=html;feed.appendChild(el);
+  while(feed.children.length>MAX){const o=feed.firstElementChild;o.remove();}
+  if(HIDE>0)setTimeout(()=>{el.classList.add('keluar');setTimeout(()=>el.remove(),460)},HIDE*1000);
+}
+function render(m){
+  const u=m.user||{};if(u.sim&&!u.avatar)u.avatar=demoAva(u.name);
+  if(m.type==='chat'){
+    const av=u.avatar?`style="background-image:url('${esc(u.avatar)}')"`:'';
+    push(`<div class="chat"><div class="ava" ${av}>${u.avatar?'':`<b>${esc((u.name||'?').trim().charAt(0).toUpperCase())}</b>`}${FRAME?`<img class="fr" src="${frameSrc(frameOf(u))}">`:''}</div><div class="box"><div class="nm"><span class="dia"></span>${esc(u.name)}</div><div class="tx">${esc(m.text)}</div></div></div>`);
+  }else if(m.type==='gift'&&SHOW.gift&&!(GMAX>0&&((m.gift||{}).diamonds||1)*((m.gift||{}).count||1)>=GMAX)){
+    const g=m.gift||{}, total=(g.diamonds||1)*(g.count||1), r=total>=1000?5:total>=100?4:3;
+    const bg=u.avatar?`style="background-image:url('${esc(u.avatar)}')"`:'';
+    push(`<div class="wish r${r}"><div class="meteor"></div><div class="wav"><div class="av" ${bg}>${u.avatar?'':esc((u.name||'?').trim().charAt(0).toUpperCase())}</div>${FRAME?`<img class="fr" src="${frameSrc(frameOf(u))}">`:''}</div>
+      <div><div class="stars">${'★'.repeat(r)}</div><div class="who">${esc(u.name)}</div><div class="what">mengirim <b>${esc(g.name)}${g.count>1?' x'+g.count:''}</b></div></div>
+      <div class="gsm">${g.img?`<img src="${esc(g.img)}">`:'<svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg>'}</div></div>`);
+  }else if(m.type==='join'&&SHOW.join){push(`<div class="note"><img class="pg" src="${elemSrc('primogem')}" alt=""><b>${esc(u.name)}</b> ${esc(JT)}</div>`);}
+  else if(m.type==='follow'&&SHOW.follow){push(`<div class="note"><span class="st">♥</span><b>${esc(u.name)}</b> mulai follow!</div>`);}
+  else if(m.type==='sub'&&SHOW.sub){push(`<div class="note"><span class="st">★</span><b>${esc(u.name)}</b> jadi subscriber!</div>`);}
+  else if(m.type==='share'&&SHOW.share){push(`<div class="note"><span class="st">➤</span><b>${esc(u.name)}</b> membagikan live</div>`);}
+  else if(m.type==='status'){status(m.status,m.info);}
+}
+const ST_TXT={connecting:'Menyambung ke live…',live:'Tersambung ke live',offline:'Belum live, mencoba lagi…',error:'Gagal tersambung, mencoba lagi…',ended:'Live selesai',idle:'Menunggu…',notfound:'Username tidak ditemukan',blocked:'Diblokir TikTok sementara, mencoba lagi…'};
+let stTimer;
+function status(s,info){stEl.className=s;stEl.querySelector('span').textContent=(ST_TXT[s]||s)+(USER?` (@${USER})`:'');
+  clearTimeout(stTimer);if(s==='live')stTimer=setTimeout(()=>stEl.classList.add('hide'),4000);}
+
+// tampilan diganti dari dashboard: muat ulang, chat terakhir dipasang lagi
+const JT=(P.get('jt')||'join').slice(0,40);let HIST=[];
+function renew(){try{sessionStorage.setItem('ec-hist',JSON.stringify({u:USER,h:HIST}))}catch(_){}location.reload()}
+function restore(){try{const d=JSON.parse(sessionStorage.getItem('ec-hist')||'{}'),h=d.u===USER?d.h:[],age=+(P.get('hide')||0)*1000||6e5;sessionStorage.removeItem('ec-hist');HIST=h.filter(x=>Date.now()-x[0]<age);feed.classList.add('diam');HIST.forEach(x=>render(x[1]));setTimeout(()=>feed.classList.remove('diam'),400)}catch(_){}}
+
+function connect(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  const ws=new WebSocket(`${proto}://${location.host}/ws?k=chat&user=${encodeURIComponent(USER)}`);
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='cfg'){if(window.EC_REV&&m.rev!==EC_REV)renew();return}if(m.type!=='status'&&!(m.user&&m.user.sim)){HIST.push([Date.now(),m]);if(HIST.length>60)HIST.shift()}try{render(m)}catch(_){}};
+  ws.onclose=()=>{status('connecting');setTimeout(connect,3000)};
+}
+
+// foto contoh: logo ElementChat dengan warna berbeda per nama
+function demoAva(n,h){if(!h)h=[...String(n)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+  const s=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${h},62%,56%)'/><stop offset='1' stop-color='hsl(${h+30},60%,26%)'/></linearGradient></defs><rect width='512' height='512' fill='url(#g)'/><g transform='translate(83 173) scale(.92)' fill='#fff'><g transform='translate(76 0) skewX(-23)'><path d='M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z'/><path d='M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z'/></g></g></svg>`;return 'data:image/svg+xml;base64,'+btoa(s);}
+// simulasi dari dashboard (hanya kalau halaman ini dibuka di dalam pratinjau dashboard)
+addEventListener('message',e=>{if(parent!==window&&e.source===parent&&e.data&&e.data.ecSim){if(!window.MAN){window.MAN=true;if(DEMO)feed.innerHTML=''}render(e.data.ecSim)}});
+if(DEMO){
+  const names=['Lumine','Kaeya Fans','rex_lapis','paimon.bukan.makanan','Furina99','Ayaka_Main','zhongli.pillar'];
+  const texts=['halo bang, joki spiral abyss berapa?','gacha Anastasya gak nih','!play kaze no uta','mantap bang 🔥','skip skip skip','primo gua tinggal 160 😭','pity berapa bang?'];
+  const gifts=[['Rose',1,1],['Finger Heart',5,3],['Galaxy',1000,1],['Perfume',20,6]];
+  let i=0;const step=()=>{const n=names[i%names.length];const k=i%9;const av=demoAva(n,(i*47)%360);
+    if(k===3)render({type:'gift',user:{name:n,avatar:av,role:'follower',fans:[0,5,15,30][(i/9|0)%4]},gift:{name:gifts[(i/9|0)%4][0],diamonds:gifts[(i/9|0)%4][1],count:gifts[(i/9|0)%4][2]}});
+    else if(k===6)render({type:'join',user:{name:n}});
+    else if(k===8)render({type:'follow',user:{name:n}});
+    else{const R=[['viewer',0],['follower',0],['friend',0],['sub',0],['mod',0],['host',0],['follower',3],['follower',12],['sub',25]][i%9];render({type:'chat',user:{name:n,avatar:av,role:R[0],fans:R[1]},text:texts[i%texts.length]});}
+    i++;};
+  window.demoStep=step; if(P.get('auto')!=='0'){step();setInterval(()=>{if(!window.MAN)step()},1700);}
+}else if(USER){restore();connect();status('connecting');}
+else{status('error');stEl.querySelector('span').textContent='Kaitkan akun TikTok di dashboard dulu';}
+</script></body></html>
