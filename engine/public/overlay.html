@@ -169,6 +169,8 @@ body:not(.framed) .wish .wav .av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rs)}
 <div id="feed"></div>
 <script>
 const P=new URLSearchParams(window.PARAMS||location.search);
+// bahasa teks overlay: lang=en untuk Inggris, selain itu Indonesia
+const EN=P.get('lang')==='en', L=(id,en)=>EN?en:id, LOC=EN?'en-US':'id-ID';
 const GMAX=+(P.get('gmax')||0), FRAME=P.get('frame')!=='0', FT=(P.get('fans')||'10,20').split(',').map(Number);
 const STYLE=(P.get('style')||'cryo').toLowerCase(), USER=(P.get('u')||'').replace(/^@/,''), MAX=+(P.get('max')||8),
       HIDE=+(P.get('hide')||0), SHOW={join:P.get('join')!=='0',gift:P.get('gift')!=='0',follow:P.get('follow')!=='0',share:(P.get('share')??P.get('follow'))!=='0',sub:(P.get('sub')??P.get('follow'))!=='0'},
@@ -209,21 +211,21 @@ function render(m){
     const g=m.gift||{}, total=(g.diamonds||1)*(g.count||1), r=total>=1000?5:total>=100?4:3;
     const bg=u.avatar?`style="background-image:url('${esc(u.avatar)}')"`:'';
     push(`<div class="wish r${r}"><div class="meteor"></div><div class="wav"><div class="av" ${bg}>${u.avatar?'':esc((u.name||'?').trim().charAt(0).toUpperCase())}</div>${FRAME?`<img class="fr" src="${frameSrc(frameOf(u))}">`:''}</div>
-      <div><div class="stars">${'★'.repeat(r)}</div><div class="who">${esc(u.name)}</div><div class="what">mengirim <b>${esc(g.name)}${g.count>1?' x'+g.count:''}</b></div></div>
+      <div><div class="stars">${'★'.repeat(r)}</div><div class="who">${esc(u.name)}</div><div class="what">${L('kirim','sent')} <b>${esc(g.name)}${g.count>1?' x'+g.count:''}</b></div></div>
       <div class="gsm">${g.img?`<img src="${esc(g.img)}">`:'<svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg>'}</div></div>`);
   }else if(m.type==='join'&&SHOW.join){push(`<div class="note"><img class="pg" src="${elemSrc('primogem')}" alt=""><b>${esc(u.name)}</b> ${esc(JT)}</div>`);}
-  else if(m.type==='follow'&&SHOW.follow){push(`<div class="note"><span class="st">♥</span><b>${esc(u.name)}</b> mulai follow!</div>`);}
-  else if(m.type==='sub'&&SHOW.sub){push(`<div class="note"><span class="st">★</span><b>${esc(u.name)}</b> jadi subscriber!</div>`);}
-  else if(m.type==='share'&&SHOW.share){push(`<div class="note"><span class="st">➤</span><b>${esc(u.name)}</b> membagikan live</div>`);}
+  else if(m.type==='follow'&&SHOW.follow){push(`<div class="note"><span class="st">♥</span><b>${esc(u.name)}</b> ${L('baru follow!','just followed!')}</div>`);}
+  else if(m.type==='sub'&&SHOW.sub){push(`<div class="note"><span class="st">★</span><b>${esc(u.name)}</b> ${L('jadi subscriber!','just subscribed!')}</div>`);}
+  else if(m.type==='share'&&SHOW.share){push(`<div class="note"><span class="st">➤</span><b>${esc(u.name)}</b> ${L('share live ini','shared the LIVE')}</div>`);}
   else if(m.type==='status'){status(m.status,m.info);}
 }
-const ST_TXT={connecting:'Menyambung ke live…',live:'Tersambung ke live',offline:'Belum live, mencoba lagi…',error:'Gagal tersambung, mencoba lagi…',ended:'Live selesai',idle:'Menunggu…',notfound:'Username tidak ditemukan',blocked:'Diblokir TikTok sementara, mencoba lagi…'};
+const ST_TXT={connecting:L('Menyambung ke live…','Connecting to LIVE…'),live:L('Tersambung ke live','Connected to LIVE'),offline:L('Belum live, mencoba lagi…','Not live yet, retrying…'),error:L('Gagal tersambung, mencoba lagi…','Connection failed, retrying…'),ended:L('Live selesai','LIVE ended'),idle:L('Menunggu…','Waiting…'),notfound:L('Username tidak ditemukan','Username not found'),blocked:L('Diblokir TikTok sementara, mencoba lagi…','Temporarily blocked by TikTok, retrying…')};
 let stTimer;
 function status(s,info){stEl.className=s;stEl.querySelector('span').textContent=(ST_TXT[s]||s)+(USER?` (@${USER})`:'');
   clearTimeout(stTimer);if(s==='live')stTimer=setTimeout(()=>stEl.classList.add('hide'),4000);}
 
 // tampilan diganti dari dashboard: muat ulang, chat terakhir dipasang lagi
-const JT=(P.get('jt')||'join').slice(0,40);let HIST=[];
+const JT=(P.get('jt')||L('join','joined')).slice(0,40);let HIST=[];
 function renew(){try{sessionStorage.setItem('ec-hist',JSON.stringify({u:USER,h:HIST}))}catch(_){}location.reload()}
 function restore(){try{const d=JSON.parse(sessionStorage.getItem('ec-hist')||'{}'),h=d.u===USER?d.h:[],age=+(P.get('hide')||0)*1000||6e5;sessionStorage.removeItem('ec-hist');HIST=h.filter(x=>Date.now()-x[0]<age);feed.classList.add('diam');HIST.forEach(x=>render(x[1]));setTimeout(()=>feed.classList.remove('diam'),400)}catch(_){}}
 
@@ -241,7 +243,7 @@ function demoAva(n,h){if(!h)h=[...String(n)].reduce((a,c)=>(a*31+c.charCodeAt(0)
 addEventListener('message',e=>{if(parent!==window&&e.source===parent&&e.data&&e.data.ecSim){if(!window.MAN){window.MAN=true;if(DEMO)feed.innerHTML=''}render(e.data.ecSim)}});
 if(DEMO){
   const names=['Furina','Zhongli','Mavuika','Anastasya','Nahida'];
-  const texts=['bang, tim abyss-nya siapa aja?','gacha dulu gak nih','!play kaze no uta','mantap bang 🔥','skip skip skip','primo gua tinggal 160 😭','pity berapa bang?'];
+  const texts=EN?['who is on your abyss team?','are you pulling today?','!play kaze no uta','that was clean 🔥','skip skip skip','only 160 primos left 😭','what pity are you on?']:['bang, tim abyss-nya siapa aja?','gacha dulu gak nih','!play kaze no uta','mantap bang 🔥','skip skip skip','primo gua tinggal 160 😭','pity berapa bang?'];
   const gifts=[['Rose',1,1],['Finger Heart',5,3],['Galaxy',1000,1],['Perfume',20,6]];
   let i=0;const step=()=>{const n=names[i%names.length];const k=i%9;const av=demoAva(n,(i*47)%360);
     if(k===3)render({type:'gift',user:{name:n,avatar:av,role:'follower',fans:[0,5,15,30][(i/9|0)%4]},gift:{name:gifts[(i/9|0)%4][0],diamonds:gifts[(i/9|0)%4][1],count:gifts[(i/9|0)%4][2]}});
@@ -251,5 +253,5 @@ if(DEMO){
     i++;};
   window.demoStep=step; if(P.get('auto')!=='0'){step();setInterval(()=>{if(!window.MAN)step()},1700);}
 }else if(USER){restore();connect();status('connecting');}
-else{status('error');stEl.querySelector('span').textContent='Kaitkan akun TikTok di dashboard dulu';}
+else{status('error');stEl.querySelector('span').textContent=L('Kaitkan akun TikTok di dashboard dulu','Link your TikTok account in the dashboard first');}
 </script></body></html>

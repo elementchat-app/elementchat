@@ -174,6 +174,8 @@ html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden
 <div id="stage"></div>
 <script>
 const P=new URLSearchParams(window.PARAMS||location.search);
+// bahasa teks overlay: lang=en untuk Inggris, selain itu Indonesia
+const EN=P.get('lang')==='en', L=(id,en)=>EN?en:id, LOC=EN?'en-US':'id-ID';
 const STYLE=(P.get('style')||'cryo').toLowerCase(), USER=(P.get('u')||'').replace(/^@/,''),
   MIN=+(P.get('min')||10), R4=+(P.get('r4')||100), R5=+(P.get('r5')||1000), DUR=Math.max(3,+(P.get('dur')||5)),
   ON={like:P.get('like')!=='0',follow:P.get('follow')!=='0',sub:P.get('sub')!=='0',share:P.get('share')==='1'},
@@ -232,7 +234,7 @@ function next(){const a=Q.shift();if(!a){busy=false;return}busy=true;const G=gen
 
 function giftEl(a){const g=a.gift||{},u=a.user||{},total=(g.diamonds||1)*(g.count||1),r=total>=R5?5:total>=R4?4:3;
   const w=document.createElement('div');w.className='r'+r;w.style.cssText='position:absolute;inset:0';
-  const what=`mengirim <b>${esc(g.name)}${g.count>1?' x'+g.count:''}</b>`;
+  const what=`${L('kirim','sent')} <b>${esc(g.name)}${g.count>1?' x'+g.count:''}</b>`;
   if(ATPL==='banner'){
     w.innerHTML=`<div class="bn">${fav(u,104)}<div class="tx"><div class="st">${'★'.repeat(r)}</div><div class="who">${esc(u.name)}</div><div class="what">${what}</div></div><div class="gimg">${gimg(g)}</div></div>`;
   }else if(ATPL==='pop'){
@@ -250,14 +252,14 @@ function giftEl(a){const g=a.gift||{},u=a.user||{},total=(g.diamonds||1)*(g.coun
   sfx('gift',r);return w;}
 
 function folEl(a){const w=document.createElement('div');w.style.cssText='position:absolute;inset:0';
-  const lb={tapm:'TAP TAP',follow:'FOLLOWER BARU',sub:'SUBSCRIBER BARU',share:'MEMBAGIKAN LIVE'}[a.type]||'';
+  const lb={tapm:L('TAP TAP','LIKES'),follow:L('FOLLOWER BARU','NEW FOLLOWER'),sub:L('SUBSCRIBER BARU','NEW SUBSCRIBER'),share:L('SHARE LIVE INI','SHARED THE LIVE')}[a.type]||'';
   // baru follow/subscribe: datanya kadang masih "penonton biasa"
   const u={...(a.user||{})};if(a.type==='follow'&&(!u.role||u.role==='viewer'))u.role='follower';if(a.type==='sub'&&['mod','host'].indexOf(u.role)<0)u.role='sub';
-  const F=P.get('ftpl'),ic=`<img src="${elemSrc(ELEM)}" alt="">`,tx=(a.type==='tapm'?a.n.toLocaleString('id-ID')+'x ':'')+lb;
+  const F=P.get('ftpl'),ic=`<img src="${elemSrc(ELEM)}" alt="">`,tx=(a.type==='tapm'?a.n.toLocaleString(LOC)+'x ':'')+lb;
   if(F==='banner'){w.className='ft';w.innerHTML=`<div class="bn">${fav(u,104)}<div class="tx"><div class="fl">${tx}</div><div class="who">${esc(u.name)}</div></div><div class="gimg">${ic}</div></div>`}
   else if(F==='ringkas'){w.innerHTML=`<div class="rk">${fav(u,60)}<div><div class="fl">${ic}${tx}</div><div class="nm">${esc(u.name)}</div></div></div>`}
   else w.innerHTML=`<div class="fol"><div class="emb"><div class="wave"></div>${fav(u,120)}</div>
-    <div class="pill"><div class="lb${a.type==='tapm'?' big':''}"><img src="${elemSrc(ELEM)}" alt="">${a.type==='tapm'?a.n.toLocaleString('id-ID')+'x ':''}${lb}</div><div class="nm">${esc(u.name)}</div></div></div>`;
+    <div class="pill"><div class="lb${a.type==='tapm'?' big':''}"><img src="${elemSrc(ELEM)}" alt="">${a.type==='tapm'?a.n.toLocaleString(LOC)+'x ':''}${lb}</div><div class="nm">${esc(u.name)}</div></div></div>`;
   a.type==='tapm'?tapSound():sfx('fol');return w;}
 
 // ---------- tap tap layar ----------
@@ -269,7 +271,7 @@ function tapFx(n){for(let i=0;i<Math.min(n,12)&&taps.querySelectorAll('.hrt').le
 function like(m){const u=m.user||{},n=Math.max(1,m.count||1),id=u.id||u.name||'?';tapFx(n);let t=T.get(id);
   if(!t){if(T.size>=3){const k=T.keys().next().value;T.get(k).el.remove();clearTimeout(T.get(k).to);T.delete(k)}
     t={n:0,el:document.createElement('div')};t.el.className='tap';t.el.innerHTML=`${fav(u,44)}<b>${esc(u.name)}</b><span></span>`;taps.querySelector('.row').append(t.el);T.set(id,t)}
-  t.n+=n;const s=t.el.querySelector('span');s.textContent='tap tap x'+t.n.toLocaleString('id-ID');s.style.animation='none';s.offsetWidth;s.style.animation='';
+  t.n+=n;const s=t.el.querySelector('span');s.textContent=L('tap tap x','likes x')+t.n.toLocaleString(LOC);s.style.animation='none';s.offsetWidth;s.style.animation='';
   clearTimeout(t.to);t.to=setTimeout(()=>{T.delete(id);t.el.classList.add('bye2');setTimeout(()=>t.el.remove(),400)},3500);}
 
 const simN=new Map();
@@ -286,7 +288,7 @@ function handle(m){
   if(m.type==='like'){if(ON.like)like(m);mile(m);return}
   if(m.type==='gift'){const g=m.gift||{};if((g.diamonds||1)*(g.count||1)>=MIN)enqueue(m);}
   else if((m.type==='follow'&&ON.follow)||(m.type==='sub'&&ON.sub)||(m.type==='share'&&ON.share))enqueue(m);
-  else if(m.type==='status'){stEl.textContent=({connecting:LBL+': menyambung…',live:LBL+': tersambung',offline:LBL+': belum live',notfound:LBL+': username tidak ditemukan',blocked:LBL+': diblokir sementara',error:LBL+': gagal tersambung',ended:LBL+': live selesai'}[m.status]||'')+(USER?` (@${USER})`:'');
+  else if(m.type==='status'){stEl.textContent=({connecting:L('menyambung…','connecting…'),live:L('tersambung','connected'),offline:L('belum live','not live yet'),notfound:L('username tidak ditemukan','username not found'),blocked:L('diblokir sementara','temporarily blocked'),error:L('gagal tersambung','connection failed'),ended:L('live selesai','LIVE ended')}[m.status]||'').replace(/^(?=.)/,LBL+': ')+(USER?` (@${USER})`:'');
     stEl.classList.remove('hide');clearTimeout(handle.t);handle.t=setTimeout(()=>stEl.classList.add('hide'),m.status==='live'?3000:8000);}
 }
 // tampilan diganti dari dashboard: tunggu alert yang sedang tampil selesai, baru muat ulang
@@ -300,9 +302,9 @@ function demoAva(n,h){if(!h)h=[...String(n)].reduce((a,c)=>(a*31+c.charCodeAt(0)
   const s=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='hsl(${h},62%,56%)'/><stop offset='1' stop-color='hsl(${h+30},60%,26%)'/></linearGradient></defs><rect width='512' height='512' fill='url(#g)'/><g transform='translate(83 173) scale(.92)' fill='#fff'><g transform='translate(76 0) skewX(-23)'><path d='M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z'/><path d='M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z'/></g></g></svg>`;return 'data:image/svg+xml;base64,'+btoa(s);}
 // simulasi dari dashboard (hanya kalau halaman ini dibuka di dalam pratinjau dashboard)
 addEventListener('message',e=>{if(parent!==window&&e.source===parent&&e.data&&e.data.ecSim){if(!window.MAN){window.MAN=true;if(DEMO)clearAll()}handle(e.data.ecSim)}});
-if(DEMO){const L=[{type:'gift',user:{name:'Nahida',role:'follower',avatar:demoAva('',200)},gift:{name:'Rose',diamonds:1,count:20}},
+if(DEMO){const DM=[{type:'gift',user:{name:'Nahida',role:'follower',avatar:demoAva('',200)},gift:{name:'Rose',diamonds:1,count:20}},
   {type:'follow',user:{name:'Mavuika',avatar:demoAva('',30)}},{type:'gift',user:{name:'Furina',role:'sub',avatar:demoAva('',250)},gift:{name:'Perfume',diamonds:20,count:6}},
   {type:'sub',user:{name:'Anastasya',avatar:demoAva('',180)}},{type:'gift',user:{name:'Zhongli',role:'follower',fans:25,avatar:demoAva('',35)},gift:{name:'Galaxy',diamonds:1000,count:1}}];
-  let i=0;window.demoNext=()=>handle(L[i++%L.length]);if(P.get('auto')!=='0'){demoNext();setInterval(()=>{if(!window.MAN&&!busy&&!Q.length)demoNext()},700);let k=0;setInterval(()=>{if(!window.MAN&&k++%7<4)handle({type:'like',user:{name:'Nahida',role:'friend',avatar:demoAva('',140)},count:3+k%5})},650);}}
+  let i=0;window.demoNext=()=>handle(DM[i++%DM.length]);if(P.get('auto')!=='0'){demoNext();setInterval(()=>{if(!window.MAN&&!busy&&!Q.length)demoNext()},700);let k=0;setInterval(()=>{if(!window.MAN&&k++%7<4)handle({type:'like',user:{name:'Nahida',role:'friend',avatar:demoAva('',140)},count:3+k%5})},650);}}
 else if(USER)connect();
 </script></body></html>

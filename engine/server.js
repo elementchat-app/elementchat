@@ -141,6 +141,11 @@ app.post('/api/config', localOnly, express.json({ limit: '32kb' }), (req, res) =
   res.json({ ok: true, overlays: n });
 });
 
+// ---------- bahasa aplikasi: dibaca aplikasi desktop untuk menu di dekat jam ----------
+app.post('/api/bahasa', localOnly, express.json({ limit: '1kb' }), (req, res) => {
+  fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(path.join(DATA, 'bahasa.txt'), (req.body || {}).l === 'en' ? 'en' : 'id'); res.json({ ok: true });
+});
+
 // ---------- menu Streamer ----------
 const pusat = require('./streamer')({
   dir: DATA,

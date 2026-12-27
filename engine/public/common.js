@@ -1,5 +1,7 @@
 // Bagian yang dipakai bersama oleh overlay leaderboard, jumlah penonton, dan request lagu.
 const P=new URLSearchParams(window.PARAMS||location.search);
+// bahasa teks overlay: lang=en untuk Inggris, selain itu Indonesia
+const EN=P.get('lang')==='en', L=(id,en)=>EN?en:id, LOC=EN?'en-US':'id-ID';
 const STYLE=(P.get('style')||'cryo').toLowerCase(), USER=(P.get('u')||'').replace(/^@/,''), DEMO=P.get('demo')==='1', AUTO=P.get('auto')!=='0';
 const FRAME=P.get('frame')!=='0', FT=(P.get('fans')||'10,20').split(',').map(Number);
 const COL={cryo:['#8ff3ff','#3f78c4','#14234a'],pyro:['#ffb27a','#e0482c','#3a120c'],hydro:['#7fd4ff','#1f7fe0','#0b2142'],electro:['#e2b6ff','#9a4fe0','#24113d'],dendro:['#c4f27a','#5aa62c','#16300c'],anemo:['#9ff5d9','#2fb394','#0c2e28'],geo:['#ffe08a','#d19a2a','#33240a']};

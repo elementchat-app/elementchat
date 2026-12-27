@@ -31,19 +31,19 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 <script src="common.js"></script>
 <script>
 const N=Math.max(0,Math.min(6,+(P.get('n')||3))), CMD=P.get('cmd')||'!play', $=id=>document.getElementById(id), rows=new Map(), H=56;
-$('ic').src=elemSrc(ELEM);$('jd').textContent=P.get('judul')||'Request Lagu';
+$('ic').src=elemSrc(ELEM);$('jd').textContent=P.get('judul')||L('Request Lagu','Song Requests');
 let D={now:null,q:[],buka:true}, sims=[], nowK='';   // request simulasi disimpan terpisah, tidak masuk antrean asli
-const dari=u=>'dari '+esc(u.name);
-function draw(){const L=[...D.q,...sims], n=D.now, k=n?n.id+n.judul:'', el=$('now');
+const dari=u=>L('dari ','from ')+esc(u.name);
+function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.judul:'', el=$('now');
   if(k!==nowK){nowK=k;el.hidden=!n;if(n){el.innerHTML=`<div class="eq"><i></i><i></i><i></i></div><div class="m"><b>${esc(n.judul)}</b><small>${dari(n.user)}</small></div>${fav(n.user,42)}`;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.2,.4,1)'})}}
-  const V=L.slice(0,N), seen=new Set(), more=L.length-V.length;
+  const V=R.slice(0,N), seen=new Set(), more=R.length-V.length;
   V.forEach((x,i)=>{seen.add(x.id);let r=rows.get(x.id);
     if(!r){r=document.createElement('div');r.className='r';r.style.cssText=`transform:translate(60px,${i*H}px);opacity:0`;r.innerHTML=`<div class="no"></div>${fav(x.user,30)}<div class="m"><b>${esc(x.judul)}</b><small>${dari(x.user)}</small></div>`;$('ls').append(r);rows.set(x.id,r)}
     r.offsetWidth;r.style.transform=`translate(0,${i*H}px)`;r.style.opacity=1;r.querySelector('.no').textContent=i+1});
   rows.forEach((r,id)=>{if(!seen.has(id)){rows.delete(id);r.style.opacity=0;setTimeout(()=>r.remove(),380)}});
-  let m=$('ls').querySelector('.more');if(more>0&&N){if(!m){m=document.createElement('div');m.className='more';$('ls').append(m)}m.textContent=`+${more} lagu lagi`;m.style.top=V.length*H+4+'px'}else if(m)m.remove();
+  let m=$('ls').querySelector('.more');if(more>0&&N){if(!m){m=document.createElement('div');m.className='more';$('ls').append(m)}m.textContent=`+${more} ${L('lagu lagi','more')}`;m.style.top=V.length*H+4+'px'}else if(m)m.remove();
   $('ls').style.height=V.length*H+(more>0&&N?28:0)+'px';
-  $('tip').innerHTML=D.buka===false?'Request lagu sedang ditutup':`Ketik <b>${esc(CMD)} judul lagu</b> di chat`;$('tip').hidden=D.buka!==false&&!!(n||L.length)}
+  $('tip').innerHTML=D.buka===false?L('Request lagu sedang ditutup','Song requests are closed'):L(`Ketik <b>${esc(CMD)} judul lagu</b> di chat`,`Type <b>${esc(CMD)} song title</b> in chat`);$('tip').hidden=D.buka!==false&&!!(n||R.length)}
 function onEvent(m){
   if(m.type==='lagu'){D=m;draw()}
   else if(m.type==='req'&&m.user&&m.user.sim){const x={id:'s'+Date.now()+Math.random(),judul:m.text,user:{...m.user,avatar:m.user.avatar||demoAva(m.user.name)}};

@@ -71,7 +71,7 @@ input[type=range]{width:100%;accent-color:var(--c1)}
 .hook .at input{padding-left:34px}
 .hook p.n{color:var(--mut);font-size:13px;margin:0}
 
-.apply{margin-top:auto;padding:0 6px 14px}.apply p{margin:0 0 9px;font-size:13.5px;color:var(--mut)}.apply .btn{width:calc(100% - 12px);margin:0 6px}.apply:not([hidden])+.acct{margin-top:0}.apply[hidden],.apply [hidden]{display:none}.apply .btn:disabled{opacity:.55;cursor:default}
+.apply{padding:0 6px 14px}.apply p{margin:0 0 9px;font-size:13.5px;color:var(--mut)}.apply .btn{width:calc(100% - 12px);margin:0 6px}.apply:not([hidden])+.acct{margin-top:0}.apply[hidden],.apply [hidden]{display:none}.apply .btn:disabled{opacity:.55;cursor:default}
 .jt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.jt>input{width:180px;flex:none}
 /* jendela update (dibuka oleh aplikasi desktop) */
 .upd{border:0;padding:0;background:var(--card);color:var(--tx);width:min(440px,calc(100vw - 32px));border-radius:3px 3px 28px 3px;overflow:hidden}.upd::backdrop{background:#0b0b0dcc}
@@ -95,6 +95,7 @@ input[type=range]{width:100%;accent-color:var(--c1)}
 .gnow .t{flex:1;min-width:0}.gnow b{display:block;font:italic 800 26px/1.12 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}.gnow small{color:var(--mut);font-size:13.500px}.gnow .btn{flex:none}
 .gh{display:flex;align-items:baseline;justify-content:space-between}.gh h2{margin-top:0}.lnk{border:0;background:none;color:var(--mut);font-size:13.500px;font-weight:600;padding:6px}.lnk:hover{color:var(--tx)}.lnk[hidden]{display:none}
 #gQ .btn{padding:7px 16px;font-size:14px}#gQ .t b{white-space:normal;overflow-wrap:anywhere}
+.lang{margin-top:auto;padding:14px 6px;display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-size:13.500px}.lang .seg button{padding:4px 12px}.side .lang~.apply,.side .lang~.acct{margin-top:0}
 /* beranda */
 .st{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
 .st b{font-size:18px;font-weight:600}.st small{color:var(--mut);display:block;font-size:13px}
@@ -244,7 +245,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
 .al i{font-size:9px;letter-spacing:.2px;font-weight:700}
 .vw{font-size:22px}.vw.pil{padding:4px 14px 5px 11px}.vw.pil:before{border-radius:0;background:#e0263c}.vw.kartu{background:linear-gradient(90deg,var(--c2) 24px,#0d0e12ee 24px);padding-left:36px}.vw.polos{font-size:28px}
 @media(max-width:1080px){.main.pv{grid-template-columns:1fr;overflow:auto;align-content:start}.main.pv .page{overflow:visible;padding-bottom:20px}.main.pv .prev{padding:0 24px 24px}.box{flex:none;height:520px}}
-@media(max-width:760px){.apply{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px}.page{padding-bottom:96px!important}.apply p{margin:0;flex:1}.apply .btn{width:auto;white-space:nowrap}.nums{grid-template-columns:1fr 1fr 1fr;gap:20px}.nums div:first-child{grid-column:1/-1}.nums b{font-size:36px}.two{grid-template-columns:1fr;gap:30px}.plug .btn{margin-left:6px}.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{flex-direction:row;align-items:center;padding:10px;border-right:0;border-bottom:1px solid var(--line);gap:8px}
+@media(max-width:760px){.lang{margin:0 0 0 auto;padding:0}.lang span{display:none}.apply{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px}.page{padding-bottom:96px!important}.apply p{margin:0;flex:1}.apply .btn{width:auto;white-space:nowrap}.nums{grid-template-columns:1fr 1fr 1fr;gap:20px}.nums div:first-child{grid-column:1/-1}.nums b{font-size:36px}.two{grid-template-columns:1fr;gap:30px}.plug .btn{margin-left:6px}.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{flex-direction:row;align-items:center;padding:10px;border-right:0;border-bottom:1px solid var(--line);gap:8px}
  .brand{padding:0 6px 0 4px}.brand span{display:none}.brand svg{width:40px}.nav{flex-direction:row}.nav button{padding:10px;font-size:0;gap:0;width:auto}.acct{display:none}.page{padding:22px 18px 32px}.hook{margin-top:3vh}.els{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr}.bar{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -252,6 +253,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
 <aside class="side">
   <div class="brand"><svg viewBox="0 0 376 180" fill="#fff" role="img" aria-label="ElementChat"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg><span>ElementChat</span></div>
   <nav class="nav" id="nav"></nav>
+  <div class="lang" id="lang"><span>Bahasa</span><div class="seg"><button data-l="id" title="Bahasa Indonesia">ID</button><button data-l="en" title="English">EN</button></div></div>
   <div class="apply" id="apply" hidden><p id="applyT"></p><button class="btn" id="applyB">Update di OBS</button></div>
   <div class="acct"><div class="ph0" id="pPic"><span class="im"></span><span class="dot" id="dot"></span></div><div><b id="aName">Belum ada akun</b><small id="aSt">Kaitkan TikTok dulu</small></div></div>
 </aside>
@@ -283,6 +285,8 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
   <section class="page" id="p-tema"><div class="w">
     <h1>Tema elemen</h1><p class="lead">Menentukan warna dan logo di chat dan alert sekaligus.</p>
     <div class="els" id="els"></div>
+    <h2>Bahasa overlay</h2><p class="hint">Yang dibaca penonton di stream, misalnya di alert dan leaderboard. Terpisah dari bahasa aplikasi di kiri bawah.</p>
+    <div class="seg" id="olS" style="width:fit-content"><button data-o="id">Indonesia</button><button data-o="en">English</button></div><input type="hidden" id="olang" value="id">
   </div></section>
 
   <!-- CHAT -->
@@ -294,8 +298,8 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
     <input type="text" id="fQ" placeholder="Cari, atau ketik nama font Google Fonts / font di PC-mu" autocomplete="off" spellcheck="false" aria-label="Cari font" style="margin:10px 0">
     <div class="fonts" id="fL"></div>
     <h2>Background teks</h2>
-    <div id="bgw"><label class="f" for="bg">Opacity: <b id="bgv"></b></label><input type="range" id="bg" min="0" max="100" value="100"></div>
-    <h2>Susunan</h2>
+    <div id="bgw"><label class="f" for="bg">Kepekatan: <b id="bgv"></b></label><input type="range" id="bg" min="0" max="100" value="100"></div>
+    <h2>Posisi dan ukuran</h2>
     <div class="g2">
       <div><label class="f" for="side">Posisi</label><select id="side"><option value="left">Kiri</option><option value="right">Kanan</option></select></div>
       <div><label class="f" for="scale">Ukuran</label><select id="scale"><option value="0.85">Kecil</option><option value="1" selected>Sedang</option><option value="1.2">Besar</option><option value="1.4">Sangat besar</option></select></div>
@@ -311,23 +315,23 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
 
   <!-- BORDER -->
   <section class="page" id="p-border"><div class="w">
-    <h1>Border avatar</h1><p class="lead">Border dipilih otomatis dari status penonton, di chat, alert, dan leaderboard.</p>
-    <label class="sw"><span>Pakai border sesuai status<small>Kalau mati, semua avatar memakai cincin polos</small></span><input type="checkbox" id="frame" checked></label>
+    <h1>Bingkai avatar</h1><p class="lead">Bingkai dipilih otomatis dari status penonton, di chat, alert, dan leaderboard.</p>
+    <label class="sw"><span>Pakai bingkai sesuai status<small>Kalau mati, semua avatar memakai cincin polos</small></span><input type="checkbox" id="frame" checked></label>
     <div id="fbox">
       <h2>Batas level fans club</h2>
       <div class="g2"><div><label class="f" for="f2">Tier 2 mulai level</label><input type="number" id="f2" value="10" min="2" max="99"></div>
       <div><label class="f" for="f3">Tier 3 mulai level</label><input type="number" id="f3" value="20" min="3" max="99"></div></div>
-      <h2>Daftar border</h2><div class="frs" id="frs"></div>
+      <h2>Daftar bingkai</h2><div class="frs" id="frs"></div>
     </div>
   </div></section>
 
   <!-- ALERT -->
   <section class="page" id="p-alert"><div class="w">
-    <h1>Alert gift &amp; follow</h1><p class="lead">Tampil besar satu per satu, terpisah dari chat, lalu hilang sendiri.</p>
+    <h1>Alert gift &amp; follow</h1><p class="lead">Muncul besar satu per satu di luar chat, lalu hilang sendiri.</p>
     <label class="sw"><span>Pakai overlay alert<small>Kalau mati, semua gift tampil di chat</small></span><input type="checkbox" id="al" checked></label>
     <div id="abox">
       <h2>Tampilan gift</h2><p class="hint">Warnanya mengikuti nilai gift: biru, ungu, atau emas.</p><div class="tps" id="atpls"></div>
-      <h2>Tampilan follow, subscribe, dan share</h2><p class="hint">Warnanya mengikuti tema elemen. Dipakai juga untuk kelipatan tap tap.</p><div class="tps" id="ftpls"></div>
+      <h2>Tampilan follow, subscribe, dan share</h2><p class="hint">Warnanya mengikuti tema elemen. Dipakai juga untuk alert tiap sekian tap.</p><div class="tps" id="ftpls"></div>
       <h2>Batas gift</h2>
       <div class="g2">
         <div><label class="f" for="amin">Jadi alert mulai (koin)</label><input type="number" id="amin" value="10" min="1"></div>
@@ -340,8 +344,8 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
       <label class="sw"><span>Tap tap layar<small>Hati beterbangan dan jumlah tap tiap penonton</small></span><input type="checkbox" id="alik" checked></label>
       <label class="sw"><span>Subscribe</span><input type="checkbox" id="asub" checked></label>
       <label class="sw"><span>Share</span><input type="checkbox" id="ashare"></label>
-      <h2>Kelipatan tap tap</h2>
-      <label class="sw"><span>Munculkan nama dan audio<small>Setiap satu penonton mencapai kelipatan ini</small></span><input type="checkbox" id="tapon" checked></label>
+      <h2>Alert tiap sekian tap</h2>
+      <label class="sw"><span>Munculkan nama dan audio<small>Tiap kali satu penonton mencapai jumlah ini, lalu berulang</small></span><input type="checkbox" id="tapon" checked></label>
       <div id="tbox"><div class="cnt" style="margin:14px 0"><label class="f" for="tapn" style="margin:0">Setiap</label><input type="number" id="tapn" value="100" min="10" max="100000"><span>tap</span></div>
         <div class="snds" id="sL"></div>
         <label class="btn s up"><input type="file" id="sF" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>Tambah audio</label>
@@ -358,8 +362,8 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
     <div class="g2"><div><label class="f" for="tj">Judul</label><input type="text" id="tj" value="Top Tap Tap" maxlength="30"></div>
     <div><label class="f" for="tn">Jumlah orang</label><select id="tn"><option>3</option><option selected>5</option><option>10</option></select></div>
     <div><label class="f" for="tsc">Ukuran</label><select id="tsc"><option value="0.8">Kecil</option><option value="1" selected>Sedang</option><option value="1.25">Besar</option></select></div></div>
-    <h2>Background</h2><label class="f" for="tbg">Opacity: <b id="tbgv"></b></label><input type="range" id="tbg" min="0" max="100" value="85">
-    <h2>Hitungan</h2><p class="hint">Tap dihitung sejak overlay tersambung ke live. Hitungan mulai dari nol lagi kalau aplikasi ditutup, atau 6 jam setelah tap terakhir.</p>
+    <h2>Background</h2><label class="f" for="tbg">Kepekatan: <b id="tbgv"></b></label><input type="range" id="tbg" min="0" max="100" value="85">
+    <h2>Penghitungan</h2><p class="hint">Tap dihitung sejak overlay tersambung ke live. Hitungan mulai dari nol lagi kalau aplikasi ditutup, atau 6 jam setelah tap terakhir.</p>
     <button class="btn s" id="tR">Mulai dari nol sekarang</button>
   </div></section>
 
@@ -369,7 +373,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
     <div class="tps" id="vts"></div>
     <h2>Isi</h2><div class="g2"><div><label class="f" for="visi">Yang ditampilkan</label><select id="visi"><option value="now">Sedang menonton sekarang</option><option value="total">Total yang pernah masuk</option></select></div>
     <div><label class="f" for="vsc">Ukuran</label><select id="vsc"><option value="0.8">Kecil</option><option value="1" selected>Sedang</option><option value="1.3">Besar</option></select></div></div>
-    <div id="vbw"><h2>Background</h2><label class="f" for="vbg">Opacity: <b id="vbgv"></b></label><input type="range" id="vbg" min="0" max="100" value="85"></div>
+    <div id="vbw"><h2>Background</h2><label class="f" for="vbg">Kepekatan: <b id="vbgv"></b></label><input type="range" id="vbg" min="0" max="100" value="85"></div>
   </div></section>
 
   <!-- REQUEST LAGU -->
@@ -390,7 +394,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
     <div class="g2"><div><label class="f" for="gj">Judul</label><input type="text" id="gj" value="Request Lagu" maxlength="30"></div>
     <div><label class="f" for="gn">Antrean yang tampil</label><select id="gn"><option>1</option><option selected>3</option><option>5</option></select></div>
     <div><label class="f" for="gsc">Ukuran</label><select id="gsc"><option value="0.8">Kecil</option><option value="1" selected>Sedang</option><option value="1.25">Besar</option></select></div>
-    <div><label class="f" for="gbg">Background: <b id="gbgv"></b></label><input type="range" id="gbg" min="0" max="100" value="85"></div></div>
+    <div><label class="f" for="gbg">Kepekatan background: <b id="gbgv"></b></label><input type="range" id="gbg" min="0" max="100" value="85"></div></div>
   </div></section>
 
   <!-- STREAMER -->
@@ -424,7 +428,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
       <div class="sr" data-for="chat alert top"><input type="text" id="sNm" value="Furina" maxlength="40" aria-label="Nama penonton contoh"><select id="sRl" aria-label="Status penonton contoh"><option value="viewer">Penonton biasa</option><option value="follower">Follower</option><option value="friend">Teman</option><option value="sub">Subscriber</option><option value="mod">Moderator</option><option value="host">Host</option><option value="t1">Fans club tier 1</option><option value="t2">Fans club tier 2</option><option value="t3">Fans club tier 3</option></select></div>
       <form class="sr" id="sC" data-for="chat"><input type="text" id="sT" value="halo bang!" maxlength="200" aria-label="Isi komentar"><button class="btn">Kirim</button></form>
       <div class="chips" data-for="chat" data-ev><button data-s="rose">Gift kecil</button><button data-s="join">Penonton masuk</button><button data-s="follow">Follow</button><button data-s="share">Share</button></div>
-      <p data-for="border">Klik salah satu border di kiri untuk melihatnya di chat.</p>
+      <p data-for="border">Klik salah satu bingkai di kiri untuk melihatnya di chat.</p>
       <div class="chips" data-for="alert" id="sG"></div>
       <div class="sr" data-for="alert"><label class="cnt">Jumlah gift <input type="number" id="sN" value="1" min="1" max="999"></label><div class="chips" data-ev><button data-s="follow">Follow</button><button data-s="sub">Subscribe</button><button data-s="share">Share</button></div></div>
       <button class="pad" id="pad" data-for="alert top"><svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8.200 2 5.300 4.200 3.200 7 3.200c2 0 3.800 1.100 5 2.900 1.200-1.800 3-2.900 5-2.900 2.800 0 5 2.100 5 5 0 3.800-3 7.300-10 12.800z" fill="currentColor"/></svg><span>Tap tap di sini</span><small id="padN"></small></button>
@@ -434,6 +438,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <dialog class="upd" id="upd" aria-labelledby="updH"><div class="hd"><b id="updV"></b></div><div class="bd"><h2 id="updH"></h2><p id="updP"></p><p class="wr" id="updW" hidden></p><div class="pg" id="updG" hidden><i></i></div><div class="ac" id="updA"></div></div></dialog>
+<script src="bahasa.js"></script>
 <script>
 const $=id=>document.getElementById(id), all=(s,r=document)=>[...r.querySelectorAll(s)];
 const BASE=window.EC_BASE||location.origin, KEY='elementchat';
@@ -451,23 +456,32 @@ const FTP=[['lencana','Lencana','Foto besar di atas nama','<div class="al fw"><d
  ['ringkas','Ringkas','Kecil di atas layar','<div class="al fw rk"><div class="o a"></div><div><i>FOLLOWER BARU</i>Furina</div></div>']];
 const FR=[[1,'Penonton biasa'],[2,'Follower'],[3,'Teman','Saling follow'],[4,'Subscriber'],[5,'Moderator'],[6,'Host','Kamu sendiri'],[7,'Fans club tier 1','t1'],[8,'Fans club tier 2','t2'],[9,'Fans club tier 3','t3']];
 const NAV=[['home','Beranda','<path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/>'],['tema','Tema elemen','<path d="M12 3l9 9-9 9-9-9zM12 8l4 4-4 4-4-4z"/>'],['chat','Overlay chat','<path d="M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5"/>'],
- ['border','Border avatar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 3-4 5-4s4 1 5 4"/>'],['alert','Alert gift & follow','<path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 4 9.500 4S12 9 12 9s0-5 2.500-5S17 9 12 9"/>'],['top','Leaderboard tap tap','<path d="M4 20v-7h5v7M9.500 20V6h5v14M15 20v-9h5v9M3 20h18"/>'],['view','Jumlah penonton','<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['song','Request lagu','<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],['str','Streamer','<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2 .9 3 2.700 3 5.400"/>'],['obs','Pasang di OBS','<path d="M4 5h16v11H4zM9 20h6M12 16v4"/>']];
+ ['border','Bingkai avatar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 3-4 5-4s4 1 5 4"/>'],['alert','Alert gift & follow','<path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 4 9.500 4S12 9 12 9s0-5 2.500-5S17 9 12 9"/>'],['top','Leaderboard tap tap','<path d="M4 20v-7h5v7M9.500 20V6h5v14M15 20v-9h5v9M3 20h18"/>'],['view','Jumlah penonton','<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['song','Request lagu','<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],['str','Streamer','<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2 .9 3 2.700 3 5.400"/>'],['obs','Pasang di OBS','<path d="M4 5h16v11H4zM9 20h6M12 16v4"/>']];
 const PV={tema:null,chat:'chat',border:'chat',alert:'alert',top:'top',view:'view',song:'song'};   // halaman yang menampilkan pratinjau
-const FIELDS=['jt','bg','side','scale','max','hide','gift','join','follow','frame','f2','f3','al','amin','adur','ar4','ar5','afol','alik','asub','ashare','asnd','avol','tapon','tapn','tn','tj','tbg','tsc','visi','vbg','vsc','gyt','gcmd','gsi','gper','gj','gn','gsc','gbg'];
+const FIELDS=['jt','bg','side','scale','max','hide','gift','join','follow','frame','f2','f3','al','amin','adur','ar4','ar5','afol','alik','asub','ashare','asnd','avol','tapon','tapn','tn','tj','tbg','tsc','visi','vbg','vsc','gyt','gcmd','gsi','gper','gj','gn','gsc','gbg','olang'];
 
 let S={user:'',style:'cryo',tpl:'dialog',atpl:'wish',ftpl:'lencana',fn:'Barlow Condensed',ft:'Barlow',v:2,vt:'pil',snd:[]}, page='home', tab='chat', status='';
 const setAll=d=>{if(!d||!d.s)return;if(!d.s.v){if(d.s.fn==='Lilita One')delete d.s.fn;if(d.s.ft==='Poppins')delete d.s.ft}Object.assign(S,d.s,{v:2});FIELDS.forEach(k=>{if(d.f&&k in d.f){const e=$(k);e.type==='checkbox'?e.checked=d.f[k]:e.value=d.f[k]}})};let fresh=true;try{const d=JSON.parse(localStorage.getItem(KEY)||'null');fresh=!(d&&d.s&&d.s.user);setAll(d)}catch(_){}
 const getAll=()=>{const f={};FIELDS.forEach(k=>{const e=$(k);f[k]=e.type==='checkbox'?e.checked:e.value});return {s:S,f}};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(getAll()))}catch(_){}}
 
+// ----- bahasa -----
+all('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
+$('lang').onclick=async e=>{const l=e.target.dataset.l;if(!l||l===LANG)return;save();try{localStorage.setItem('elementchat-bahasa',l)}catch(_){}
+  if(!window.EC_PREVIEW)try{await fetch('/api/bahasa',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({l})})}catch(_){}location.reload()};
+// teks bawaan overlay ikut ganti, yang sudah diubah sendiri dibiarkan
+const OTX=[['jt','join','joined'],['tj','Top Tap Tap','Top Likes'],['gj','Request Lagu','Song Requests']];
+$('olS').onclick=e=>{const o=e.target.dataset.o;if(!o||o===$('olang').value)return;$('olang').value=o;OTX.forEach(([k,a,b])=>{const [x,y]=o==='en'?[a,b]:[b,a];if($(k).value===x)$(k).value=y});draw(true)};
+const oJ=(k)=>{const x=OTX.find(x=>x[0]===k);return x[$('olang').value==='en'?2:1]};
+
 // ----- bangun isi -----
-$('nav').innerHTML=NAV.map(([k,n,i])=>`<button data-p="${k}" title="${n.replace('&','&amp;')}"><svg viewBox="0 0 24 24">${i}</svg>${n.replace('&','&amp;')}</button>`).join('');
+$('nav').innerHTML=NAV.map(([k,n,i])=>`<button data-p="${k}" title="${t(n).replace('&','&amp;')}"><svg viewBox="0 0 24 24">${i}</svg>${t(n).replace('&','&amp;')}</button>`).join('');
 $('els').innerHTML=EL.map(([k,n,a,b])=>`<button class="el" data-k="${k}" style="background:${b}"><img src="${elemSrc(k)}" alt="">${n}</button>`).join('');
-$('tpls').innerHTML=TP.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="b ${k}"><u>Furina</u><span>halo bang!</span></div></div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
-$('atpls').innerHTML=ATP.map(([k,n,s,h])=>`<button class="tp" data-k="${k}"><div class="sm">${h}</div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
-$('ftpls').innerHTML=FTP.map(([k,n,s,x])=>`<button class="tp" data-k="${k}"><div class="sm">${x}</div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
-$('vts').innerHTML=VTS.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="vw ${k}">1.250</div></div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
-$('frs').innerHTML=FR.map(([n,t,s])=>`<button class="fr" data-n="${n}"><div class="ph"><img alt="" src="${window.FRAMES?FRAMES[n-1]:`frames/f${n}.png`}"></div>${t}<small ${/^t\d/.test(s)?`data-t="${s}"`:''}>${/^t\d/.test(s)?'':s||'&nbsp;'}</small></button>`).join('');
+$('tpls').innerHTML=TP.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="b ${k}"><u>Furina</u><span>${t('halo bang!')}</span></div></div><div class="nm">${t(n)}<small>${t(s)}</small></div></button>`).join('');
+$('atpls').innerHTML=ATP.map(([k,n,s,h])=>`<button class="tp" data-k="${k}"><div class="sm">${h}</div><div class="nm">${t(n)}<small>${t(s)}</small></div></button>`).join('');
+$('ftpls').innerHTML=FTP.map(([k,n,s,x])=>`<button class="tp" data-k="${k}"><div class="sm">${x.replace('FOLLOWER BARU',t('FOLLOWER BARU'))}</div><div class="nm">${t(n)}<small>${t(s)}</small></div></button>`).join('');
+$('vts').innerHTML=VTS.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="vw ${k}">${(1250).toLocaleString(LOC)}</div></div><div class="nm">${t(n)}<small>${t(s)}</small></div></button>`).join('');
+$('frs').innerHTML=FR.map(([n,nm,s])=>`<button class="fr" data-n="${n}"><div class="ph"><img alt="" src="${window.FRAMES?FRAMES[n-1]:`frames/f${n}.png`}"></div>${t(nm)}<small ${/^t\d/.test(s)?`data-t="${s}"`:''}>${/^t\d/.test(s)?'':s?t(s):'&nbsp;'}</small></button>`).join('');
 
 // ----- navigasi -----
 let pc=0;
@@ -477,11 +491,11 @@ function go(p){if(!S.user)p='home';pc=0;$('padN').textContent='';page=p;all('.pa
 // ----- jendela update -----
 let UPD=null;const app2=x=>{location.href='/__aplikasi/'+x};
 window.ecUpdate=d=>{UPD=d;const E=$('upd'),v=d.versi||(UPD.versi=E.dataset.v||''),live=status==='live';if(d.versi)E.dataset.v=d.versi;
-  const T={ada:['Versi baru sudah siap',`Kamu sekarang memakai ${hx(d.sekarang)}. Akun, tampilan, dan link di OBS tetap sama.`],unduh:['Mengunduh update',`${+d.persen||0}% selesai. Overlay masih jalan seperti biasa.`],pasang:['Memasang update','ElementChat menutup sebentar, lalu terbuka lagi sendiri.'],terbaru:['Sudah versi terbaru',`Kamu memakai ElementChat ${hx(d.sekarang)}.`],gagal:[d.cek?'Belum bisa mengecek update':'Update belum berhasil','Cek internetmu, lalu coba lagi. Versi yang sekarang tetap bisa dipakai.']}[d.tahap];if(!T)return;
+  const T={ada:[t('Versi baru sudah siap'),t('Kamu sekarang memakai {v}. Akun, tampilan, dan link di OBS tetap sama.',{v:hx(d.sekarang)})],unduh:[t('Mengunduh update'),t('{n}% selesai. Overlay masih jalan seperti biasa.',{n:+d.persen||0})],pasang:[t('Memasang update'),t('ElementChat menutup sebentar, lalu terbuka lagi sendiri.')],terbaru:[t('Sudah versi terbaru'),t('Kamu memakai ElementChat {v}.',{v:hx(d.sekarang)})],gagal:[d.cek?t('Belum bisa mengecek update'):t('Update belum berhasil'),t('Cek internetmu, lalu coba lagi. Versi yang sekarang tetap bisa dipakai.')]}[d.tahap];if(!T)return;
   $('updV').textContent=d.tahap==='terbaru'?d.sekarang:v;$('updH').textContent=T[0];$('updP').innerHTML=T[1];
-  $('updW').hidden=d.tahap!=='ada';$('updW').textContent=live?'Kamu sedang live. Kalau diupdate sekarang, overlay di OBS hilang beberapa detik. Lebih aman setelah live selesai.':'Waktu dipasang, overlay di OBS hilang beberapa detik lalu muncul lagi.';
+  $('updW').hidden=d.tahap!=='ada';$('updW').textContent=live?t('Kamu sedang live. Kalau diupdate sekarang, overlay di OBS hilang beberapa detik. Lebih aman setelah live selesai.'):t('Waktu dipasang, overlay di OBS hilang beberapa detik lalu muncul lagi.');
   $('updG').hidden=d.tahap!=='unduh'&&d.tahap!=='pasang';$('updG').firstElementChild.style.width=(d.tahap==='pasang'?100:+d.persen||0)+'%';
-  const B=(t,a,m)=>`<button class="btn ${m?'':'s'}" data-a="${a}">${t}</button>`;
+  const B=(x,a,m)=>`<button class="btn ${m?'':'s'}" data-a="${a}">${t(x)}</button>`;
   $('updA').innerHTML=d.tahap==='ada'?(live?B('Update sekarang','update')+B('Nanti saja','nanti',1):B('Nanti','nanti')+B('Update sekarang','update',1)):d.tahap==='gagal'&&!d.cek?B('Tutup','nanti')+B('Coba lagi','update',1):d.tahap==='unduh'||d.tahap==='pasang'?'':B('Tutup','nanti',1);
   if(!E.open)E.showModal();const m=$('updA').querySelector('.btn:not(.s)');if(m)m.focus()};
 $('updA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='nanti')$('upd').close();app2(b.dataset.a)};
@@ -492,10 +506,10 @@ let SD=null;
 const SME={mati:'Sekarang mati.',menunggu:'Menunggu persetujuan pembuat ElementChat, cukup sekali.',tampil:'Aktif. Namamu tampil selama kamu live.',ditolak:'Akun ini tidak disetujui untuk tampil di daftar.'};
 async function strLoad(body){if(window.EC_PREVIEW)SD={aktif:true,online:42,tampil:!!(body&&body.tampil),hitung:true,saya:body&&body.tampil?'menunggu':'mati',streamer:[['Anastasya','pyro',214],['Furina','anemo',87],['Zhongli','geo',1250],['Nahida','dendro',46],['Mavuika','cryo',19]].map(([nama,el,penonton])=>({u:nama.toLowerCase().replace(/ /g,''),nama,el,penonton}))};
   else try{const r=await fetch('/api/streamer',body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw 0;SD=await r.json()}catch(_){SD={aktif:true,gagal:true,saya:'mati',tampil:$('sTa').checked,hitung:$('sHi').checked}}strUI()}
-function strUI(){const d=SD||{},L=d.streamer||[];$('sMe').classList.toggle('off',!d.aktif);$('sTa').checked=!!d.tampil;$('sHi').checked=!!d.hitung;$('sSt').textContent=d.tampil&&d.saya==='mati'?'Menghubungkan…':SME[d.saya||'mati'];
-  $('sOn').innerHTML=!d.aktif||d.gagal||d.online==null?'':window.EC_PREVIEW?`<b>${idn(d.online)}</b> streamer lagi memakai ElementChat (contoh)`:`<b>${idn(d.online)}</b> streamer lagi memakai ElementChat`;
-  $('strL').innerHTML=L.map(x=>{const E=EL.find(e=>e[0]===x.el)||EL[5],u=String(x.u).replace(/[^a-z0-9._]/g,'');return `<li><a href="https://www.tiktok.com/@${u}/live" target="_blank" rel="noreferrer" data-u="${u}" style="--e:${E[3]}">${face({name:x.nama,avatar:x.foto})}<span class="t"><b>${hx(x.nama)}</b><small>@${u}, ${E[1]}</small></span><span class="q">${idn(x.penonton)}<small>penonton</small></span></a></li>`}).join('')
-    ||`<li class="nil">${!d.aktif?'Daftar streamer belum aktif di versi ini.':d.gagal?'Belum bisa mengambil daftar. Cek internetmu, nanti dicoba lagi sendiri.':'Belum ada yang live sekarang. Nyalakan tombol di bawah supaya kamu yang pertama tampil.'}</li>`}
+function strUI(){const d=SD||{},L=d.streamer||[];$('sMe').classList.toggle('off',!d.aktif);$('sTa').checked=!!d.tampil;$('sHi').checked=!!d.hitung;$('sSt').textContent=t(d.tampil&&d.saya==='mati'?'Menghubungkan…':SME[d.saya||'mati']);
+  $('sOn').innerHTML=!d.aktif||d.gagal||d.online==null?'':window.EC_PREVIEW?t('{n} streamer lagi memakai ElementChat (contoh)',{n:`<b>${idn(d.online)}</b>`}):t('{n} streamer lagi memakai ElementChat',{n:`<b>${idn(d.online)}</b>`});
+  $('strL').innerHTML=L.map(x=>{const E=EL.find(e=>e[0]===x.el)||EL[5],u=String(x.u).replace(/[^a-z0-9._]/g,'');return `<li><a href="https://www.tiktok.com/@${u}/live" target="_blank" rel="noreferrer" data-u="${u}" style="--e:${E[3]}">${face({name:x.nama,avatar:x.foto})}<span class="t"><b>${hx(x.nama)}</b><small>@${u}, ${E[1]}</small></span><span class="q">${idn(x.penonton)}<small>${t('penonton')}</small></span></a></li>`}).join('')
+    ||`<li class="nil">${t(!d.aktif?'Daftar streamer belum aktif di versi ini.':d.gagal?'Belum bisa mengambil daftar. Cek internetmu, nanti dicoba lagi sendiri.':'Belum ada yang live sekarang. Nyalakan tombol di bawah supaya kamu yang pertama tampil.')}</li>`}
 $('sTa').onchange=()=>strLoad({tampil:$('sTa').checked});$('sHi').onchange=()=>strLoad({hitung:$('sHi').checked});
 $('strL').onclick=async e=>{const a=e.target.closest('a');if(!a||window.EC_PREVIEW)return;e.preventDefault();try{const r=await(await fetch('/api/tonton',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:a.dataset.u})})).json();if(!r.buka)window.open(a.href,'_blank','noreferrer')}catch(_){}};
 setInterval(()=>{if(page==='str')strLoad()},30000);
@@ -506,27 +520,27 @@ $('hO').onclick=e=>{const b=e.target.closest('button');if(b)window.EC_PREVIEW?to
 let GD={type:'lagu',now:null,q:[],buka:true};
 if(window.EC_PREVIEW)GD={type:'lagu',buka:true,now:{id:1,judul:'Kaze no Uta',user:{name:'Mavuika'}},q:[['La Vaguelette','Furina'],['Rex Lapis Theme','Zhongli'],['Lullaby of Sumeru','Nahida']].map(([judul,name],i)=>({id:i+2,judul,user:{name}}))};
 function songUI(){const n=GD.now,L=GD.q;
-  $('gN').innerHTML=n?`${face(n.user)}<div class="t"><small>Sedang diputar</small><b>${hx(n.judul)}</b><small>dari ${hx(n.user.name)}</small></div><button class="btn" data-a="lanjut">${L.length?'Lagu berikutnya':'Selesai'}</button>`:`<div class="t"><b>Belum ada lagu yang diputar</b><small>${L.length?'Klik Putar di salah satu antrean.':'Antrean terisi sendiri begitu ada yang request.'}</small></div>`;
-  $('gH').textContent=L.length?`Antrean (${L.length})`:'Antrean';$('gX').hidden=!L.length&&!n;$('gO').checked=GD.buka!==false;
-  $('gQ').innerHTML=L.map((x,i)=>`<li><span class="no">${i+1}</span>${face(x.user)}<span class="t"><b>${hx(x.judul)}</b><small>dari ${hx(x.user.name)}</small></span><button class="btn s" data-a="putar" data-id="${x.id}">Putar</button><button class="lnk" data-a="hapus" data-id="${x.id}">Hapus</button></li>`).join('')||'<li class="nil">Belum ada yang request.</li>'}
+  $('gN').innerHTML=n?`${face(n.user)}<div class="t"><small>${t('Sedang diputar')}</small><b>${hx(n.judul)}</b><small>${t('dari {n}',{n:hx(n.user.name)})}</small></div><button class="btn" data-a="lanjut">${t(L.length?'Lagu berikutnya':'Selesai')}</button>`:`<div class="t"><b>${t('Belum ada lagu yang diputar')}</b><small>${t(L.length?'Klik Putar di salah satu antrean.':'Antrean terisi sendiri begitu ada yang request.')}</small></div>`;
+  $('gH').textContent=t('Antrean')+(L.length?` (${L.length})`:'');$('gX').hidden=!L.length&&!n;$('gO').checked=GD.buka!==false;
+  $('gQ').innerHTML=L.map((x,i)=>`<li><span class="no">${i+1}</span>${face(x.user)}<span class="t"><b>${hx(x.judul)}</b><small>${t('dari {n}',{n:hx(x.user.name)})}</small></span><button class="btn s" data-a="putar" data-id="${x.id}">${t('Putar')}</button><button class="lnk" data-a="hapus" data-id="${x.id}">${t('Hapus')}</button></li>`).join('')||`<li class="nil">${t('Belum ada yang request.')}</li>`}
 async function songDo(aksi,x={}){if(window.EC_PREVIEW)return toast('Hanya bisa di aplikasi asli');
   const post=b=>fetch('/api/lagu',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:S.user,...b})}).then(r=>{if(!r.ok)throw 0;return r.json()});
   try{const lama=GD.now&&GD.now.id;GD=await post({aksi,...x});songUI();const n=GD.now;
     if($('gyt').checked&&(aksi==='putar'||aksi==='lanjut')&&n&&n.id!==lama){const r=await post({aksi:'cari',judul:n.judul});if(!r.buka)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(n.judul),'ec-lagu','noreferrer')}}catch(_){toast('Gagal. Cek apakah aplikasinya masih jalan');songUI()}}
 $('gN').onclick=$('gQ').onclick=e=>{const b=e.target.closest('[data-a]');if(b)songDo(b.dataset.a,{id:+b.dataset.id})};
 $('gX').onclick=()=>songDo('kosong');$('gO').onchange=()=>songDo('terima',{nilai:$('gO').checked});
-$('gF').onsubmit=e=>{e.preventDefault();const t=$('gT').value.trim();if(!t)return;$('gT').value='';songDo('tambah',{judul:t,nama:(S.prof&&S.prof.name)||S.user,foto:(S.prof&&S.prof.avatar)||''})};
-$('gS').onsubmit=e=>{e.preventDefault();const t=$('gSt').value.trim();if(t)sim({type:'req',text:t,user:{sim:true,name:$('gSn').value.trim()||'Penonton',role:'follower',fans:0}})};
+$('gF').onsubmit=e=>{e.preventDefault();const v=$('gT').value.trim();if(!v)return;$('gT').value='';songDo('tambah',{judul:v,nama:(S.prof&&S.prof.name)||S.user,foto:(S.prof&&S.prof.avatar)||''})};
+$('gS').onsubmit=e=>{e.preventDefault();const v=$('gSt').value.trim();if(v)sim({type:'req',text:v,user:{sim:true,name:$('gSn').value.trim()||'Penonton',role:'follower',fans:0}})};
 
 // ----- akun -----
 $('form').onsubmit=e=>{e.preventDefault();const u=$('user').value.trim().replace(/^.*tiktok\.com\/@?/i,'').replace(/^@/,'').split(/[/?]/)[0].toLowerCase();
-  if(!/^[a-z0-9._]{2,24}$/.test(u)){$('err').textContent=u?'Username hanya boleh berisi huruf, angka, titik, dan garis bawah.':'Isi username TikTok-mu dulu.';$('user').focus();return}
+  if(!/^[a-z0-9._]{2,24}$/.test(u)){$('err').textContent=t(u?'Username hanya boleh berisi huruf, angka, titik, dan garis bawah.':'Isi username TikTok-mu dulu.');$('user').focus();return}
   link(u)};
 async function getProf(u){if(window.EC_PREVIEW)return (window.EC_PROFILE||{})[u]||null;
   const r=await fetch('/api/profile?u='+encodeURIComponent(u));if(!r.ok)return null;return r.json()}
-async function link(u){const b=$('form').querySelector('.btn');$('err').textContent='';b.disabled=true;b.textContent='Mencari…';let p=null;try{p=await getProf(u)}catch(_){}b.disabled=false;b.textContent='Kaitkan';
-  if(p&&p.found===false){$('err').textContent=`Akun @${u} tidak ditemukan di TikTok. Cek lagi ejaannya.`;$('user').focus();return}
-  S.user=u;S.prof=p;linking=true;save();watch();go('home');toast('Akun @'+u+' dikaitkan')}
+async function link(u){const b=$('form').querySelector('.btn');$('err').textContent='';b.disabled=true;b.textContent=t('Mencari…');let p=null;try{p=await getProf(u)}catch(_){}b.disabled=false;b.textContent=t('Kaitkan');
+  if(p&&p.found===false){$('err').textContent=t('Akun @{u} tidak ditemukan di TikTok. Cek lagi ejaannya.',{u});$('user').focus();return}
+  S.user=u;S.prof=p;linking=true;save();watch();go('home');toast(t('Akun @{u} dikaitkan',{u}))}
 // foto profil TikTok punya masa berlaku, jadi disegarkan tiap dashboard dibuka
 async function refresh(){if(!S.user)return;const u=S.user;try{const p=await getProf(u);if(p&&p.found&&S.user===u){S.prof=p;save();paintSt()}}catch(_){}}
 function pic(el){const s=el.querySelector('.im'),n=(S.prof&&S.prof.name)||S.user||'?',a=S.user&&S.prof&&S.prof.avatar;if(s.dataset.k===n+a)return;s.dataset.k=n+a;s.textContent=n.charAt(0).toUpperCase();
@@ -535,43 +549,43 @@ $('ganti').onclick=()=>{const old=S.user;S.user='';S.prof=null;status='';save();
 // ----- kirim tampilan ke OBS -----
 let old=false,linking=false,applied=null,cfgOk=!!window.EC_PREVIEW;
 const curQ=()=>({chat:''+chatQ(),alert:$('al').checked?''+alertQ():'u='+S.user+'&off=1',top:''+topQ(),view:''+viewQ(),song:''+songQ()});
-let dirty=false;const dirtyUI=()=>{const on=!!(S.user&&applied);dirty=on&&JSON.stringify(curQ())!==applied;$('apply').hidden=!on&&!old;$('applyB').classList.toggle('s',!dirty);if($('hU'))$('hU').classList.toggle('s',!dirty);$('applyB').disabled=!dirty;$('applyB').hidden=old;$('applyT').textContent=old?'Aplikasi versi lama masih jalan. Di terminal tekan Ctrl + C, ketik npm start, lalu muat ulang halaman ini.':dirty?'Perubahan belum tampil di OBS.':'Tampilan di OBS sudah sama.'};
+let dirty=false;const dirtyUI=()=>{const on=!!(S.user&&applied);dirty=on&&JSON.stringify(curQ())!==applied;$('apply').hidden=!on&&!old;$('applyB').classList.toggle('s',!dirty);if($('hU'))$('hU').classList.toggle('s',!dirty);$('applyB').disabled=!dirty;$('applyB').hidden=old;$('applyT').textContent=t(old?'Aplikasi versi lama masih jalan. Di terminal tekan Ctrl + C, ketik npm start, lalu muat ulang halaman ini.':dirty?'Perubahan belum tampil di OBS.':'Tampilan di OBS sudah sama.')};
 async function loadCfg(){applied=null;old=false;dirtyUI();if(!S.user||window.EC_PREVIEW)return;const u=S.user;
   try{const r=await fetch('/api/config?u='+encodeURIComponent(u));if(r.status===404)old=true;if(!r.ok)throw 0;const c=await r.json();if(c.v!==2){old=true;throw 0}if(S.user!==u)return;cfgOk=true;
     if(c.q){if(fresh&&c.state&&c.state.s){const p=S.prof;setAll(c.state);S.user=u;S.prof=p}}fresh=false;const L=linking;linking=false;
     // ganti akun: tampilan sekarang ikut dibawa, overlay di OBS langsung pindah
-    if(L||!c.q||!c.active){const n=await apply(true);if(L&&n)toast(`${n} overlay di OBS pindah ke @${u}`)}
+    if(L||!c.q||!c.active){const n=await apply(true);if(L&&n)toast(t('{n} overlay di OBS pindah ke @{u}',{n,u}))}
     else{const q=c.q;applied=c.active===u?JSON.stringify({chat:q.chat,alert:q.alert,top:q.top,view:q.view,song:q.song||''}):'akun lain'}draw(true)}catch(_){cfgOk=false;draw()}}
 async function apply(quiet){const q=curQ(),st=getAll();st.s={...S,user:'',prof:null};
   try{const r=await fetch('/api/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:S.user,q,state:st})});if(!r.ok)throw 0;const n=(await r.json()).overlays;applied=JSON.stringify(q);dirtyUI();if(quiet)return n;
-    if(!quiet)toast(n?`${n} overlay di OBS sudah diupdate`:'Tersimpan. Belum ada overlay yang terbuka di OBS')}catch(_){if(!quiet)toast('Gagal. Cek apakah aplikasinya masih jalan')}}
+    if(!quiet)toast(n?t('{n} overlay di OBS sudah diupdate',{n}):'Tersimpan. Belum ada overlay yang terbuka di OBS')}catch(_){if(!quiet)toast('Gagal. Cek apakah aplikasinya masih jalan')}}
 $('applyB').onclick=()=>apply();
 let ws,wsT;
 // ----- beranda: angka live -----
 const EMPTY=()=>({v:null,h:{gifts:[],coins:0,follows:0,on:[]},top:[]});let HM=EMPTY();
 if(window.EC_PREVIEW)HM={v:{now:128,total:2431},top:[['Anastasya',1840],['Furina',1275],['Zhongli',960],['Nahida',512],['Mavuika',344]].map(([name,n])=>({name,n})),
   h:{coins:1236,follows:17,on:['chat','alert'],gifts:[['Anastasya','Galaxy',1000,1,.5],['Furina','Rose',1,36,2],['Nahida','Perfume',20,10,6]].map(([name,g,diamonds,count,m])=>({user:{name},gift:{name:g,diamonds,count},at:Date.now()-m*6e4}))}};
-const hx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),idn=n=>Number(n||0).toLocaleString('id-ID');
-const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'baru saja':m<60?m+' menit lalu':Math.floor(m/60)+' jam lalu'};
+const hx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),idn=n=>Number(n||0).toLocaleString(LOC);
+const ago=x=>{const m=Math.floor((Date.now()-x)/6e4);return m<1?t('baru saja'):m<60?t('{n} menit lalu',{n:m}):t('{n} jam lalu',{n:Math.floor(m/60)})};
 const face=u=>`<span class="ph0" style="--z:38px"><span class="im">${hx([...(u.name||'?')][0].toUpperCase())}${/^https:/.test(u.avatar||'')?`<img src="${hx(u.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span></span>`;
 const OV=['chat','gift','follow','top','view','song'];
 function homeUI(){if(!S.user)return;const {v,h,top}=HM,pr=!!window.EC_PREVIEW,live=pr||status==='live',any=h.gifts.length||h.follows||top.length;
-  $('hLead').textContent=pr?'Ringkasan live-mu. Angka di bawah ini contoh, bukan data akunmu.':'Ringkasan live-mu, diperbarui sendiri selama live.';
-  $('hW').textContent=live?'':any?'Yang tampil di bawah dari live terakhir.':'Angka di bawah terisi sendiri begitu kamu mulai live di TikTok.';
+  $('hLead').textContent=t(pr?'Ringkasan live-mu. Angka di bawah ini contoh, bukan data akunmu.':'Ringkasan live-mu, diperbarui sendiri selama live.');
+  $('hW').textContent=live?'':t(any?'Yang tampil di bawah dari live terakhir.':'Angka di bawah terisi sendiri begitu kamu mulai live di TikTok.');
   $('n0').textContent=live&&v?idn(v.now):'-';$('n1').textContent=live&&v?idn(v.total):'-';$('n2').textContent=live||any?idn(h.coins):'-';$('n3').textContent=live||any?idn(h.follows):'-';
-  $('hG').innerHTML=h.gifts.slice(0,5).map(g=>{const c=g.gift.diamonds*g.gift.count;return `<li>${face(g.user)}<span class="t"><b>${hx(g.user.name)}</b><small>${hx(g.gift.name)}${g.gift.count>1?' ×'+idn(g.gift.count):''}, ${ago(g.at)}</small></span><span class="q ${c>=+$('ar5').value?'five':''}">${idn(c)} <small>koin</small></span></li>`}).join('')||'<li class="nil">Belum ada gift.</li>';
-  $('hT').innerHTML=top.slice(0,5).map((u,i)=>`<li><span class="no">${i+1}</span>${face(u)}<span class="t"><b>${hx(u.name)}</b></span><span class="q">${idn(u.n)}</span></li>`).join('')||'<li class="nil">Belum ada yang tap tap.</li>';
-  const nm=(A,k)=>(A.find(x=>x[0]===k)||['',k])[1],E=EL.find(x=>x[0]===S.style);
-  $('hO').innerHTML=`<span class="elb"><img src="${elemSrc(S.style)}" alt=""></span><span class="eln">${E[1]}</span>`+[['Chat',nm(TP,S.tpl)],['Gift',$('al').checked?nm(ATP,S.atpl):'Mati'],['Follow',$('al').checked?nm(FTP,S.ftpl):'Mati'],['Penonton',nm(VTS,S.vt)]].map(([a,b])=>`<span class="o"><small>${a}</small>${b}</span>`).join('')+`<button class="btn ${dirty?'':'s'}" id="hU">Update di OBS</button>`;
-  OV.forEach(k=>{const e=$('on-'+k),lama=(k==='gift'||k==='follow')&&h.on.includes('alert')&&!h.on.includes(k),on=lama||h.on.includes(k);e.textContent=pr?'':lama?'Aktif lewat link lama':on?'Aktif di OBS':'Belum aktif di OBS';e.className='onb'+(on?' on':'')});}
+  $('hG').innerHTML=h.gifts.slice(0,5).map(g=>{const c=g.gift.diamonds*g.gift.count;return `<li>${face(g.user)}<span class="t"><b>${hx(g.user.name)}</b><small>${hx(g.gift.name)}${g.gift.count>1?' ×'+idn(g.gift.count):''}, ${ago(g.at)}</small></span><span class="q ${c>=+$('ar5').value?'five':''}">${idn(c)} <small>${t('koin')}</small></span></li>`}).join('')||`<li class="nil">${t('Belum ada gift.')}</li>`;
+  $('hT').innerHTML=top.slice(0,5).map((u,i)=>`<li><span class="no">${i+1}</span>${face(u)}<span class="t"><b>${hx(u.name)}</b></span><span class="q">${idn(u.n)}</span></li>`).join('')||`<li class="nil">${t('Belum ada yang tap tap.')}</li>`;
+  const nm=(A,k)=>t((A.find(x=>x[0]===k)||['',k])[1]),E=EL.find(x=>x[0]===S.style);
+  $('hO').innerHTML=`<span class="elb"><img src="${elemSrc(S.style)}" alt=""></span><span class="eln">${E[1]}</span>`+[['Chat',nm(TP,S.tpl)],['Gift',$('al').checked?nm(ATP,S.atpl):t('Mati')],['Follow',$('al').checked?nm(FTP,S.ftpl):t('Mati')],['Penonton',nm(VTS,S.vt)]].map(([a,b])=>`<span class="o"><small>${t(a)}</small>${b}</span>`).join('')+`<button class="btn ${dirty?'':'s'}" id="hU">${t('Update di OBS')}</button>`;
+  OV.forEach(k=>{const e=$('on-'+k),lama=(k==='gift'||k==='follow')&&h.on.includes('alert')&&!h.on.includes(k),on=lama||h.on.includes(k);e.textContent=pr?'':t(lama?'Aktif lewat link lama':on?'Aktif di OBS':'Belum aktif di OBS');e.className='onb'+(on?' on':'')});}
 setInterval(()=>{if(page==='home')homeUI()},30000);
 const TXT={connecting:'Mencari live…',live:'Live, chat tersambung',offline:'Belum live',ended:'Live selesai',notfound:'Username tidak ditemukan',blocked:'TikTok menolak sementara, dicoba lagi',error:'Gagal tersambung, dicoba lagi',idle:'Menunggu…'};
 function watch(){clearTimeout(wsT);if(ws){ws.onclose=null;ws.close();ws=null}status='';RH=[];if(!window.EC_PREVIEW)GD={type:'lagu',now:null,q:[],buka:true};liveUI();if(!window.EC_PREVIEW)HM=EMPTY();paintSt();loadCfg();if(!S.user||window.EC_PREVIEW)return;
   ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?dash=1&user=${encodeURIComponent(S.user)}`);
   ws.onmessage=e=>{try{const m=JSON.parse(e.data);toPv(m);if(m.type==='status'){const a=onLive();status=m.status;paintSt();if(onLive()!==a)liveUI(true)}else if(m.type==='home'){HM.h=m;homeUI()}else if(m.type==='lagu'){GD=m;songUI()}else if(m.type==='board'){HM.top=m.top;homeUI()}else if(m.type==='viewers'&&!m.sim){HM.v=m;homeUI()}}catch(_){}};
   ws.onclose=()=>{status='error';paintSt();wsT=setTimeout(watch,4000)};}
-function paintSt(){const t=!S.user?'Kaitkan TikTok dulu':window.EC_PREVIEW?'Status live tampil di aplikasi asli':(TXT[status]||'Menghubungkan…');
-  $('dot').className='dot '+(S.user?status:'');$('dot').style.display=S.user?'':'none';if(S.user){pic($('pPic'));pic($('hPic'))}else{const e=$('pPic').querySelector('.im');e.dataset.k='';e.innerHTML=MARK}$('aName').textContent=S.user?'@'+S.user:'Belum ada akun';$('aSt').textContent=t;$('hName').textContent=(S.prof&&S.prof.name)||'@'+S.user;$('hUs').textContent=S.prof?'@'+S.user:'';$('hSt').textContent=t;homeUI();}
+function paintSt(){const st=t(!S.user?'Kaitkan TikTok dulu':window.EC_PREVIEW?'Status live tampil di aplikasi asli':(TXT[status]||'Menghubungkan…'));
+  $('dot').className='dot '+(S.user?status:'');$('dot').style.display=S.user?'':'none';if(S.user){pic($('pPic'));pic($('hPic'))}else{const e=$('pPic').querySelector('.im');e.dataset.k='';e.innerHTML=MARK}$('aName').textContent=S.user?'@'+S.user:t('Belum ada akun');$('aSt').textContent=st;$('hName').textContent=(S.prof&&S.prof.name)||'@'+S.user;$('hUs').textContent=S.prof?'@'+S.user:'';$('hSt').textContent=st;homeUI();}
 
 // ----- pilihan -----
 const choose=(id,key)=>$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S[key]=b.dataset.k;draw(true)};
@@ -583,7 +597,7 @@ let RH=[],wantL=true;
 const onLive=()=>!window.EC_PREVIEW&&!!S.user&&status==='live',useL=()=>onLive()&&wantL;
 const FEED={chat:['chat','gift','join','follow','sub','share'],alert:['gift','follow','sub','share','like'],top:['board'],view:['viewers'],song:['lagu']};
 const post=m=>$('pv').contentWindow&&$('pv').contentWindow.postMessage({ecSim:m},'*');
-function waitUI(on){$('pvW').hidden=!on;if(on)$('pvW').textContent=tab==='alert'?'Menunggu gift atau follow dari live-mu…':'Menunggu chat dari live-mu…'}
+function waitUI(on){$('pvW').hidden=!on;if(on)$('pvW').textContent=t(tab==='alert'?'Menunggu gift atau follow dari live-mu…':'Menunggu chat dari live-mu…')}
 function toPv(m){if(m.sim||(m.user&&m.user.sim))return;if(FEED.chat.includes(m.type)){RH.push(m);if(RH.length>60)RH.shift()}
   if(useL()&&page in PV&&FEED[tab].includes(m.type)){waitUI(false);post(m)}}
 function fillPv(){if(!useL()||!(page in PV))return waitUI(false);
@@ -593,19 +607,19 @@ $('segL').onclick=e=>{const b=e.target.closest('button');if(b){wantL=b.dataset.l
 let pend=null;$('pv').onload=()=>{setTimeout(fillPv,120);if(!pend)return;const ev=pend;pend=null;setTimeout(()=>$('pv').contentWindow.postMessage({ecSim:ev},'*'),250)};
 [['atpls','atpl',()=>({type:'gift',gift:{name:'Galaxy',diamonds:Math.max(1000,+$('amin').value),count:1}})],['ftpls','ftpl',()=>({type:'follow'})]].forEach(([id,k,ev])=>$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S[k]=b.dataset.k;pend={...ev(),user:who()};draw(true)});
 FIELDS.forEach(k=>$(k).addEventListener('input',()=>draw()));
-$('segT').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;draw(true)}};
+$('segT').onclick=e=>{const x=e.target.dataset.t;if(x){tab=x;draw(true)}};
 function segOn(){all('#segT button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
 $('box').classList.add('tm'); // latar pratinjau selalu mengikuti elemen
 $('ulang').onclick=()=>draw(true);
 
 // ----- link -----
-function fans(p){if(!$('frame').checked)p.set('frame','0');else if($('f2').value!=='10'||$('f3').value!=='20')p.set('fans',$('f2').value+','+$('f3').value)}
+function fans(p){if($('olang').value==='en')p.set('lang','en');if(!$('frame').checked)p.set('frame','0');else if($('f2').value!=='10'||$('f3').value!=='20')p.set('fans',$('f2').value+','+$('f3').value)}
 const wh=(w,h,k)=>`Width ${Math.round(w*k)}, Height ${Math.round(h*k)}`;
-function topQ(){const p=new URLSearchParams({u:S.user,style:S.style,n:$('tn').value,judul:$('tj').value.trim()||'Top Tap Tap',bg:$('tbg').value,scale:$('tsc').value});fans(p);return p}
-function viewQ(){return new URLSearchParams({u:S.user,style:S.style,vt:S.vt,isi:$('visi').value,bg:$('vbg').value,scale:$('vsc').value})}
+function topQ(){const p=new URLSearchParams({u:S.user,style:S.style,n:$('tn').value,judul:$('tj').value.trim()||oJ('tj'),bg:$('tbg').value,scale:$('tsc').value});fans(p);return p}
+function viewQ(){const p=new URLSearchParams({u:S.user,style:S.style,vt:S.vt,isi:$('visi').value,bg:$('vbg').value,scale:$('vsc').value});if($('olang').value==='en')p.set('lang','en');return p}
 const gcmd=()=>$('gcmd').value.trim().replace(/\s+/g,'')||'!play';
-function songQ(){const p=new URLSearchParams({u:S.user,style:S.style,n:$('gn').value,judul:$('gj').value.trim()||'Request Lagu',cmd:gcmd(),siapa:$('gsi').value,per:$('gper').value,bg:$('gbg').value,scale:$('gsc').value});fans(p);return p}
-function chatQ(){const p=new URLSearchParams({u:S.user,style:S.style,tpl:S.tpl}), al=$('al').checked;if(S.fn!=='Barlow Condensed')p.set('fn',S.fn);if(S.ft!=='Barlow')p.set('ft',S.ft);const jt=$('jt').value.trim()||'join';if(jt!=='join')p.set('jt',jt);if($('bg').value!=='100')p.set('bg',$('bg').value);
+function songQ(){const p=new URLSearchParams({u:S.user,style:S.style,n:$('gn').value,judul:$('gj').value.trim()||oJ('gj'),cmd:gcmd(),siapa:$('gsi').value,per:$('gper').value,bg:$('gbg').value,scale:$('gsc').value});fans(p);return p}
+function chatQ(){const p=new URLSearchParams({u:S.user,style:S.style,tpl:S.tpl}), al=$('al').checked;if(S.fn!=='Barlow Condensed')p.set('fn',S.fn);if(S.ft!=='Barlow')p.set('ft',S.ft);const jt=$('jt').value.trim()||oJ('jt');if(jt!==oJ('jt'))p.set('jt',jt);if($('bg').value!=='100')p.set('bg',$('bg').value);
   ['max','hide','side','scale'].forEach(k=>p.set(k,$(k).value));['gift','join'].forEach(k=>{if(!$(k).checked)p.set(k,'0')});
   // yang sudah jadi alert tidak diulang di chat
   if(!$('follow').checked||(al&&$('afol').checked))p.set('follow','0');if(!$('follow').checked||(al&&$('ashare').checked))p.set('share','0');if(!$('follow').checked||(al&&$('asub').checked))p.set('sub','0');
@@ -621,17 +635,17 @@ function draw(now){const L=!!S.user, al=$('al').checked, E=EL.find(x=>x[0]===S.s
   all('#nav button').forEach(b=>{b.disabled=!L&&b.dataset.p!=='home';b.classList.toggle('on',b.dataset.p===page)});
   $('hook').style.display=L?'none':'';$('home').style.display=L?'':'none';
   [['els','style'],['tpls','tpl'],['atpls','atpl'],['vts','vt'],['ftpls','ftpl']].forEach(([id,k])=>all('[data-k]',$(id)).forEach(b=>{b.classList.toggle('on',b.dataset.k===S[k]);b.setAttribute('aria-pressed',b.dataset.k===S[k])}));
-  $('bgv').textContent=S.tpl==='transparan'?'tidak dipakai di template Transparan':$('bg').value+'%';$('bgw').classList.toggle('off',S.tpl==='transparan');$('avv').textContent=$('avol').value+'%';
-  $('giftNote').textContent=al?`Hanya gift di bawah ${$('amin').value} koin, sisanya jadi alert`:'';
+  $('bgv').textContent=S.tpl==='transparan'?t('tidak dipakai di template Transparan'):$('bg').value+'%';$('bgw').classList.toggle('off',S.tpl==='transparan');$('avv').textContent=$('avol').value+'%';
+  $('giftNote').textContent=al?t('Hanya gift di bawah {n} koin, sisanya jadi alert',{n:$('amin').value}):'';
   $('fbox').classList.toggle('off',!$('frame').checked);$('abox').classList.toggle('off',!al);$('vbox').classList.toggle('off',!$('asnd').checked);
-  const a=+$('f2').value,b=+$('f3').value;$('frs').querySelector('[data-t=t1]').textContent=`Level 1-${a-1}`;$('frs').querySelector('[data-t=t2]').textContent=`Level ${a}-${b-1}`;$('frs').querySelector('[data-t=t3]').textContent=`Level ${b} ke atas`;
+  const a=+$('f2').value,b=+$('f3').value;$('frs').querySelector('[data-t=t1]').textContent=`Level 1-${a-1}`;$('frs').querySelector('[data-t=t2]').textContent=`Level ${a}-${b-1}`;$('frs').querySelector('[data-t=t3]').textContent=t('Level {n} ke atas',{n:b});
   const lk=(f,q)=>`${BASE}/${f}.html${cfgOk?'':'?'+q}`;
-  $('out').value=lk('overlay',chatQ());const a2=(k)=>al?cfgOk?lk(k,''):`${BASE}/alert.html?${alertQ()}&isi=${k}`:'';$('gout').value=a2('gift');$('aout').value=a2('follow');$('tout').value=lk('leaderboard',topQ());$('vout').value=lk('viewers',viewQ());$('lout').value=lk('lagu',songQ());$('gbgv').textContent=$('gbg').value+'%';$('obsG').textContent=wh(460,gH(),+$('gsc').value);$('gLead').textContent=`Penonton ketik ${gcmd()} judul lagu di chat, lalu lagunya masuk antrean dan tampil di overlay.`;
-  $('jtw').classList.toggle('off',!$('join').checked);$('jtx').textContent='Furina '+($('jt').value.trim()||'join');dirtyUI();
+  $('out').value=lk('overlay',chatQ());const a2=(k)=>al?cfgOk?lk(k,''):`${BASE}/alert.html?${alertQ()}&isi=${k}`:'';$('gout').value=a2('gift');$('aout').value=a2('follow');$('tout').value=lk('leaderboard',topQ());$('vout').value=lk('viewers',viewQ());$('lout').value=lk('lagu',songQ());$('gbgv').textContent=$('gbg').value+'%';$('obsG').textContent=wh(460,gH(),+$('gsc').value);$('gLead').textContent=t('Penonton ketik {c} judul lagu di chat, lalu lagunya masuk antrean dan tampil di overlay.',{c:gcmd()});
+  $('jtw').classList.toggle('off',!$('join').checked);$('jtx').textContent='Furina '+($('jt').value.trim()||oJ('jt'));dirtyUI();
   $('obsT').textContent=wh(420,110+62*$('tn').value,+$('tsc').value);$('obsV').textContent=wh(400,120,+$('vsc').value);
   $('tbgv').textContent=$('tbg').value+'%';$('vbgv').textContent=$('vbg').value+'%';$('vbw').classList.toggle('off',S.vt==='polos');$('tbox').classList.toggle('off',!$('tapon').checked);
-  const mati='Alert sedang mati. Nyalakan di menu Alert gift & follow.';$('obsA').classList.toggle('off',!al);$('obsF').classList.toggle('off',!al);$('obsAp').textContent=al?'Width 900, Height 600. Hanya gift.':mati;$('obsFp').textContent=al?'Width 900, Height 600. Follow, subscribe, share, dan tap tap.':mati;
-  segOn();paintSt();save();
+  const mati=t('Alert sedang mati. Nyalakan di menu Alert gift & follow.');$('obsA').classList.toggle('off',!al);$('obsF').classList.toggle('off',!al);$('obsAp').textContent=al?t('Width 900, Height 600. Hanya gift.'):mati;$('obsFp').textContent=al?t('Width 900, Height 600. Follow, subscribe, share, dan tap tap.'):mati;
+  all('#olS button').forEach(b=>b.classList.toggle('on',b.dataset.o===$('olang').value));segOn();paintSt();save();
   clearTimeout(pvT);if(page in PV)pvT=setTimeout(preview,now?0:400);else $('pv').removeAttribute('srcdoc');}
 function load(id,f,q){q.set('demo','1');if(useL()){q.set('auto','0');q.set('sound','0')}waitUI(false);if(window.EC_PREVIEW)EC_PREVIEW(f,q,id);else $(id).src=f+'?'+q+'&_='+Date.now()}
 function preview(){const w=$('box').clientWidth,fit=(q,W,H)=>{q.set('scale',Math.min(+(q.get('scale')||1),(w-10)/W,$('box').clientHeight/H).toFixed(3));return q};
@@ -642,9 +656,9 @@ function preview(){const w=$('box').clientWidth,fit=(q,W,H)=>{q.set('scale',Math
 let fT='fn',fLoaded=false;
 const fclean=s=>s.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,60);
 function fontUI(){if(!fLoaded){fLoaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css?family='+FONTS.map(f=>f.replace(/ /g,'+')).join('|')+'&display=swap';document.head.append(l)}
-  const [a,b]=all('button',$('fSeg'));a.textContent='Nama: '+S.fn;b.textContent='Komentar: '+S.ft;a.classList.toggle('on',fT==='fn');b.classList.toggle('on',fT==='ft');
+  const [a,b]=all('button',$('fSeg'));a.textContent=t('Nama')+': '+S.fn;b.textContent=t('Komentar')+': '+S.ft;a.classList.toggle('on',fT==='fn');b.classList.toggle('on',fT==='ft');
   const q=fclean($('fQ').value),k=q.toLowerCase(),L=FONTS.filter(f=>f.toLowerCase().includes(k));if(!q&&!FONTS.includes(S[fT]))L.unshift(S[fT]);
-  $('fL').innerHTML=L.map(f=>`<button data-f="${f}" class="${f===S[fT]?'on':''}" style="font-family:'${f}',Poppins">${f}</button>`).join('')+(q&&!FONTS.some(f=>f.toLowerCase()===k)?`<button data-f="${q}">Pakai "${q}"</button>`:'');}
+  $('fL').innerHTML=L.map(f=>`<button data-f="${f}" class="${f===S[fT]?'on':''}" style="font-family:'${f}',Poppins">${f}</button>`).join('')+(q&&!FONTS.some(f=>f.toLowerCase()===k)?`<button data-f="${q}">${t('Pakai')} "${q}"</button>`:'');}
 $('fSeg').onclick=e=>{if(e.target.dataset.t){fT=e.target.dataset.t;$('fQ').value='';fontUI()}};
 $('fQ').oninput=fontUI;
 $('fL').onclick=e=>{const b=e.target.closest('button');if(!b)return;S[fT]=b.dataset.f;const y=$('fL').scrollTop;fontUI();$('fL').scrollTop=y;draw(true)};
@@ -653,33 +667,33 @@ $('fL').onclick=e=>{const b=e.target.closest('button');if(!b)return;S[fT]=b.data
 window.EC_SOUNDS={};   // mode pratinjau: audio hanya disimpan sementara di halaman ini
 async function soundUI(L){if(!L)try{L=window.EC_PREVIEW?Object.keys(EC_SOUNDS):await(await fetch('/api/sounds')).json()}catch(_){L=[]}
   const n=S.snd.length;S.snd=S.snd.filter(x=>L.includes(x));if(S.snd.length!==n)draw();
-  $('sL').innerHTML=L.map(f=>`<div class="snd"><label><input type="checkbox" data-f="${f}" ${S.snd.includes(f)?'checked':''}><span>${f.replace(/\.[^.]+$/,'')}</span></label><button data-play="${f}">Putar</button><button data-del="${f}">Hapus</button></div>`).join('');
-  $('sH').textContent=!L.length?'Belum ada audio, jadi dipakai bunyi bawaan. Bisa mp3, wav, ogg, atau m4a, maksimal 10 MB per file.':S.snd.length>1?'Audio yang dicentang diputar bergantian secara acak.':S.snd.length?'':'Tidak ada yang dicentang, jadi dipakai bunyi bawaan.'}
+  $('sL').innerHTML=L.map(f=>`<div class="snd"><label><input type="checkbox" data-f="${f}" ${S.snd.includes(f)?'checked':''}><span>${f.replace(/\.[^.]+$/,'')}</span></label><button data-play="${f}">${t('Putar')}</button><button data-del="${f}">${t('Hapus')}</button></div>`).join('');
+  $('sH').textContent=t(!L.length?'Belum ada audio, jadi dipakai bunyi bawaan. Bisa mp3, wav, ogg, atau m4a, maksimal 10 MB per file.':S.snd.length>1?'Audio yang dicentang diputar bergantian secara acak.':S.snd.length?'':'Tidak ada yang dicentang, jadi dipakai bunyi bawaan.')}
 const sUrl=f=>window.EC_PREVIEW?EC_SOUNDS[f]:'/sounds/'+encodeURIComponent(f);
 let au;$('sL').onclick=async e=>{const d=e.target.dataset;if(d.play){if(au)au.pause();au=new Audio(sUrl(d.play));au.volume=$('avol').value/100;au.play().catch(()=>toast('Audio tidak bisa diputar'))}
   if(d.del){if(window.EC_PREVIEW){delete EC_SOUNDS[d.del];soundUI()}else soundUI(await(await fetch('/api/sounds?name='+encodeURIComponent(d.del),{method:'DELETE'})).json())}};
 $('sL').onchange=e=>{const f=e.target.dataset.f;S.snd=S.snd.filter(x=>x!==f);if(e.target.checked)S.snd.push(f);soundUI();draw()};
-$('sF').onchange=async e=>{for(const f of e.target.files){if(f.size>10*1024*1024){toast(f.name+' lebih dari 10 MB');continue}
+$('sF').onchange=async e=>{for(const f of e.target.files){if(f.size>10*1024*1024){toast(t('{f} lebih dari 10 MB',{f:f.name}));continue}
     try{let n=f.name.replace(/[^\p{L}\p{N} ._-]+/gu,' ').trim();
       if(window.EC_PREVIEW)EC_SOUNDS[n]=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
       else{const r=await fetch('/api/sounds?name='+encodeURIComponent(n),{method:'PUT',headers:{'content-type':/^audio\//.test(f.type)?f.type:'audio/mpeg'},body:f}),j=await r.json();if(!r.ok)throw Error(j.error);n=j.name}
-      if(!S.snd.includes(n))S.snd.push(n);toast('Audio ditambahkan')}catch(x){toast(f.name+': '+(x.message||'gagal'))}}
+      if(!S.snd.includes(n))S.snd.push(n);toast('Audio ditambahkan')}catch(x){toast(f.name+': '+t(x.message||'gagal'))}}
   e.target.value='';await soundUI();draw()};
 $('tR').onclick=async()=>{if(window.EC_PREVIEW)return toast('Hanya bisa di aplikasi asli');try{await fetch('/api/board/reset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:S.user})});toast('Leaderboard mulai dari nol')}catch(_){toast('Gagal')}};
 
 // ----- simulasi (panel di bawah pratinjau tiap menu) -----
 const GF=[['Rose',1],['Finger Heart',5],['Perfume',20],['Confetti',100],['Galaxy',1000]];
-$('sG').innerHTML=GF.map(([n,d])=>`<button data-n="${n}" data-d="${d}">${n}<small>${d.toLocaleString('id-ID')} koin</small></button>`).join('');
-const tier=t=>({t1:1,t2:+$('f2').value,t3:+$('f3').value})[t]||0;
-function who(){const r=$('sRl').value,t=tier(r);return {sim:true,name:$('sNm').value.trim()||'Penonton',role:t?'follower':r,fans:t}}
+$('sG').innerHTML=GF.map(([n,d])=>`<button data-n="${n}" data-d="${d}">${n}<small>${d.toLocaleString(LOC)} ${t('koin')}</small></button>`).join('');
+const tier=x=>({t1:1,t2:+$('f2').value,t3:+$('f3').value})[x]||0;
+function who(){const r=$('sRl').value,f=tier(r);return {sim:true,name:$('sNm').value.trim()||t('Penonton'),role:f?'follower':r,fans:f}}
 // kenapa sebuah simulasi tidak kelihatan di pratinjau halaman ini
-function why(ev){const al=$('al').checked,t=ev.type,nm={follow:'Follow',sub:'Subscribe',share:'Share'}[t];
-  if(page==='alert'){if(!al)return 'Overlay alert sedang mati';
-    if(t==='gift'){const c=ev.gift.diamonds*ev.gift.count;if(c<+$('amin').value)return `${ev.gift.name} x${ev.gift.count} cuma ${c} koin, jadi tampilnya di chat, bukan alert`}
-    if(nm&&!$({follow:'afol',sub:'asub',share:'ashare'}[t]).checked)return nm+' sedang dimatikan di Alert lainnya';
-    if(t==='like'&&!$('alik').checked&&!$('tapon').checked)return 'Tap tap sedang dimatikan'}
-  if(page==='chat'){const q=chatQ();if(nm&&q.get(t)==='0')return $('follow').checked?nm+' sudah tampil di alert, jadi tidak diulang di chat':nm+' sedang dimatikan di chat';
-    if(t==='gift'&&!$('gift').checked)return 'Gift sedang dimatikan di chat';if(t==='join'&&!$('join').checked)return 'Penonton masuk sedang dimatikan di chat'}
+function why(ev){const al=$('al').checked,k=ev.type,nm={follow:'Follow',sub:'Subscribe',share:'Share'}[k];
+  if(page==='alert'){if(!al)return t('Overlay alert sedang mati');
+    if(k==='gift'){const c=ev.gift.diamonds*ev.gift.count;if(c<+$('amin').value)return t('{g} cuma {n} koin, jadi tampilnya di chat, bukan alert',{g:ev.gift.name+' x'+ev.gift.count,n:c})}
+    if(nm&&!$({follow:'afol',sub:'asub',share:'ashare'}[k]).checked)return t('{x} sedang dimatikan di Alert lainnya',{x:nm});
+    if(k==='like'&&!$('alik').checked&&!$('tapon').checked)return t('Tap tap sedang dimatikan')}
+  if(page==='chat'){const q=chatQ();if(nm&&q.get(k)==='0')return t($('follow').checked?'{x} sudah tampil di alert, jadi tidak diulang di chat':'{x} sedang dimatikan di chat',{x:nm});
+    if(k==='gift'&&!$('gift').checked)return t('Gift sedang dimatikan di chat');if(k==='join'&&!$('join').checked)return t('Penonton masuk sedang dimatikan di chat')}
   return ''}
 let told=0;
 async function sim(ev,obs){if(ev.type==='viewers')ev.sim=true;ev.user=ev.user||who();ev.user.id='sim:'+ev.user.name;const no=why(ev);if(no)toast(no);
@@ -689,21 +703,21 @@ async function sim(ev,obs){if(ev.type==='viewers')ev.sim=true;ev.user=ev.user||w
     if(!r.overlays&&Date.now()-told>15000){told=Date.now();toast('Belum ada overlay yang terbuka di OBS')}}catch(_){}}
 $('sG').onclick=e=>{const b=e.target.closest('button');if(b)sim({type:'gift',gift:{name:b.dataset.n,diamonds:+b.dataset.d,count:Math.max(1,+$('sN').value||1)}})};
 all('[data-ev]').forEach(x=>x.onclick=e=>{const b=e.target.closest('button');if(b)sim(b.dataset.s==='rose'?{type:'gift',gift:{name:'Rose',diamonds:1,count:1}}:{type:b.dataset.s})});
-$('sC').onsubmit=e=>{e.preventDefault();const t=$('sT').value.trim();if(t)sim({type:'chat',text:t})};
+$('sC').onsubmit=e=>{e.preventDefault();const v=$('sT').value.trim();if(v)sim({type:'chat',text:v})};
 $('frs').onclick=e=>{const b=e.target.closest('.fr');if(!b)return;const n=+b.dataset.n,f=FR.find(x=>x[0]===n);
-  sim({type:'chat',text:f[1],user:{sim:true,name:'Furina',role:['','viewer','follower','friend','sub','mod','host'][n]||'follower',fans:tier('t'+(n-6))}})};
+  sim({type:'chat',text:t(f[1]),user:{sim:true,name:'Furina',role:['','viewer','follower','friend','sub','mod','host'][n]||'follower',fans:tier('t'+(n-6))}})};
 $('sVb').onclick=()=>{const n=Math.max(0,+$('sV').value||0);sim({type:'viewers',now:n,total:n*9})};
 let pq=0,pT;$('pad').onclick=()=>{pc++;pq++;$('padN').textContent=pc+'x';if(!pT)pT=setTimeout(()=>{sim({type:'like',count:pq});pq=0;pT=0},180)};
-let rT;const rEnd=()=>{clearInterval(rT);rT=0;$('sR').textContent='Mulai tes 20 detik'};
+let rT;const rEnd=()=>{clearInterval(rT);rT=0;$('sR').textContent=t('Mulai tes 20 detik')};
 $('sR').onclick=()=>{if(rT)return rEnd();
-  const N=['Furina','Zhongli','Mavuika','Anastasya','Nahida'],C=['halo bang!','gacha dong','mantap bang','primo gua tinggal 160','pity berapa?','gas abyss'],R=['viewer','follower','friend','sub','mod'],p=a=>a[Math.random()*a.length|0];let n=0;$('sR').textContent='Berhenti';
+  const N=['Furina','Zhongli','Mavuika','Anastasya','Nahida'],C=$('olang').value==='en'?['hello!','pull now!','nice one','only 160 primos left','what pity?','abyss time']:['halo bang!','gacha dong','mantap bang','primo gua tinggal 160','pity berapa?','gas abyss'],R=['viewer','follower','friend','sub','mod'],p=a=>a[Math.random()*a.length|0];let n=0;$('sR').textContent=t('Berhenti');
   rT=setInterval(()=>{if(++n>40)return rEnd();
     if(n%4===1)sim({type:'viewers',now:1200+(Math.random()*200|0),total:9000+n*13},true);if(n===3||n===12)sim({type:'req',text:n===3?'La Vaguelette':'Kaze no Uta',user:{sim:true,name:p(N),role:'follower',fans:0}},true);
     const u={sim:true,name:p(N),role:p(R),fans:Math.random()<.3?p([3,12,25]):0},x=Math.random();
     sim(x<.45?{type:'chat',user:u,text:p(C)}:x<.72?{type:'like',user:u,count:5+(Math.random()*26|0)}:x<.82?{type:'join',user:u}:x<.9?{type:'follow',user:u}:{type:'gift',user:u,gift:{name:'Rose',diamonds:1,count:p([1,5,20])}},true)},500)};
-if(window.EC_PREVIEW){$('sObsW').style.display='none';$('sR').disabled=true;$('sR').classList.add('off');$('sRt').textContent='Hanya bisa di aplikasi asli, bukan di mode pratinjau.'}
+if(window.EC_PREVIEW){$('sObsW').style.display='none';$('sR').disabled=true;$('sR').classList.add('off');$('sRt').textContent=t('Hanya bisa di aplikasi asli, bukan di mode pratinjau.')}
 
-let tT;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),1400+s.length*28)}
+let tT;function toast(s){if(TX[s])s=t(s);$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),1400+s.length*28)}
 all('[data-copy]').forEach(b=>b.onclick=async()=>{const i=$(b.dataset.copy);try{await navigator.clipboard.writeText(i.value)}catch(_){i.select();document.execCommand('copy')}if(dirty)await apply(true);toast('Link disalin')});
 // dashboard dibuka di tempat baru (mis. aplikasi desktop): pakai akun yang sudah dikaitkan
 async function adopt(){if(S.user||window.EC_PREVIEW)return;try{const c=await(await fetch('/api/config')).json();if(c.v!==2||!c.active||S.user)return;S.user=c.active;fresh=true;watch();go('home');refresh()}catch(_){}}

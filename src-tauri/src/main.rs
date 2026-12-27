@@ -38,6 +38,22 @@ struct Updating {
     busy: AtomicBool,
 }
 
+/// Teks menu di dekat jam; ikut bahasa yang dipilih di dashboard.
+#[derive(Default)]
+struct TrayText(Mutex<Vec<(MenuItem<tauri::Wry>, &'static str, &'static str)>>);
+
+/// Bahasa aplikasi, disimpan mesin di data/bahasa.txt. Belum ada = Indonesia.
+fn english(app: &AppHandle) -> bool {
+    app.path().app_data_dir().ok().and_then(|d| std::fs::read_to_string(d.join("data").join("bahasa.txt")).ok()).is_some_and(|s| s.trim() == "en")
+}
+
+fn tr<'a>(app: &AppHandle, id: &'a str, en: &'a str) -> &'a str { if english(app) { en } else { id } }
+
+fn refresh_tray(app: &AppHandle) {
+    let en = english(app);
+    for (item, a, b) in app.state::<TrayText>().0.lock().unwrap().iter() { let _ = item.set_text(if en { b } else { a }); }
+}
+
 fn show_update(app: &AppHandle, state: serde_json::Value) {
     let js = format!("window.ecUpdate&&ecUpdate({state})");
     *app.state::<Updating>().shown.lock().unwrap() = Some(js.clone());
@@ -112,7 +128,7 @@ fn keep_alive(app: AppHandle) {
                 Err(e) => eprintln!("mesin gagal dijalankan: {e}"),
             }
             fails = if started.elapsed() > Duration::from_secs(60) { 1 } else { fails + 1 };
-            if fails >= 5 { fatal(&app, "Mesin ElementChat berhenti terus. Coba buka ulang aplikasinya. Kalau masih begitu, kirim file log.txt dari folder data ElementChat."); return; }
+            if fails >= 5 { fatal(&app, tr(&app, "Mesin ElementChat berhenti terus. Coba buka ulang aplikasinya. Kalau masih begitu, kirim file log.txt dari folder data ElementChat.", "The ElementChat engine keeps stopping. Try reopening the app. If it still happens, send us log.txt from the ElementChat data folder.")); return; }
             thread::sleep(Duration::from_secs(1));
         }
     });
@@ -141,6 +157,7 @@ fn open_dashboard(app: &AppHandle) {
                 _ => true,
             }})
             .on_page_load(|w, p| if p.event() == PageLoadEvent::Finished {
+                refresh_tray(w.app_handle()); // dashboard memuat ulang setelah bahasanya diganti
                 let js = w.state::<Updating>().shown.lock().unwrap().clone();
                 if let Some(js) = js { let _ = w.eval(js); }
             })
@@ -203,7 +220,7 @@ fn tray_hint(app: &AppHandle) {
     let mark = dir.join("sudah-diberi-tahu");
     if mark.exists() { return }
     let _ = std::fs::write(mark, "");
-    app.dialog().message("ElementChat masih jalan di dekat jam supaya overlay di OBS tidak mati.\n\nUntuk menutupnya, klik kanan ikon ElementChat lalu pilih Keluar.").title("ElementChat").show(|_| {});
+    app.dialog().message(tr(app, "ElementChat masih jalan di dekat jam supaya overlay di OBS tidak mati.\n\nUntuk menutupnya, klik kanan ikon ElementChat lalu pilih Keluar.", "ElementChat keeps running next to the clock so your OBS overlays stay on.\n\nTo close it, right-click the ElementChat icon and choose Quit.")).title("ElementChat").show(|_| {});
 }
 
 fn main() {
@@ -213,14 +230,15 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Engine::default())
         .manage(Updating::default())
+        .manage(TrayText::default())
         .setup(|app| {
             let h = app.handle().clone();
-            let menu = Menu::with_items(app, &[
-                &MenuItem::with_id(app, "buka", "Buka dashboard", true, None::<&str>)?,
-                &MenuItem::with_id(app, "update", "Cek update", true, None::<&str>)?,
-                &PredefinedMenuItem::separator(app)?,
-                &MenuItem::with_id(app, "keluar", "Keluar", true, None::<&str>)?,
-            ])?;
+            let buka = MenuItem::with_id(app, "buka", "Buka dashboard", true, None::<&str>)?;
+            let cek = MenuItem::with_id(app, "update", "Cek update", true, None::<&str>)?;
+            let keluar = MenuItem::with_id(app, "keluar", "Keluar", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&buka, &cek, &PredefinedMenuItem::separator(app)?, &keluar])?;
+            *app.state::<TrayText>().0.lock().unwrap() = vec![(buka, "Buka dashboard", "Open dashboard"), (cek, "Cek update", "Check for updates"), (keluar, "Keluar", "Quit")];
+            refresh_tray(app.handle());
             TrayIconBuilder::with_id("tray").icon(app.default_window_icon().unwrap().clone()).tooltip("ElementChat").menu(&menu).show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id().as_ref() {
                     "buka" => open_dashboard(app),
@@ -232,15 +250,15 @@ fn main() {
                 .build(app)?;
             thread::spawn(move || {
                 match probe() {
-                    Some(true) => return fatal(&h, "ElementChat versi terminal (npm start) masih jalan. Tutup dulu dengan Ctrl + C di terminalnya, lalu buka lagi aplikasi ini."),
-                    Some(false) => return fatal(&h, &format!("Port {PORT} sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu buka lagi ElementChat.")),
+                    Some(true) => return fatal(&h, tr(&h, "ElementChat versi terminal (npm start) masih jalan. Tutup dulu dengan Ctrl + C di terminalnya, lalu buka lagi aplikasi ini.", "The terminal version of ElementChat (npm start) is still running. Close it with Ctrl + C in its terminal, then open this app again.")),
+                    Some(false) => return fatal(&h, &if english(&h) { format!("Port {PORT} is used by another app. Close that app, then open ElementChat again.") } else { format!("Port {PORT} sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu buka lagi ElementChat.") }),
                     None => {}
                 }
                 keep_alive(h.clone());
                 let t0 = Instant::now();
                 while probe() != Some(true) {
                     if h.state::<Engine>().quitting.load(Ordering::SeqCst) { return; }
-                    if t0.elapsed() > Duration::from_secs(40) { return fatal(&h, "ElementChat gagal dijalankan. Coba buka ulang aplikasinya."); }
+                    if t0.elapsed() > Duration::from_secs(40) { return fatal(&h, tr(&h, "ElementChat gagal dijalankan. Coba buka ulang aplikasinya.", "ElementChat could not start. Try reopening the app.")); }
                     thread::sleep(Duration::from_millis(150));
                 }
                 open_dashboard(&h);

@@ -17,7 +17,7 @@ window.EC_PREVIEW=function(file,q,id){{
   document.getElementById(id).srcdoc=EC_SRC[file].replace('<head>',()=>'<head><script>window.PARAMS='+JSON.stringify(String(q))+';window.FRAMES='+JSON.stringify(FRAMES)+';window.ELEMS='+JSON.stringify(ELEMS)+';window.SOUNDS='+JSON.stringify(file==='alert.html'?EC_SOUNDS:{{}})+';<\\/script>');
 }};
 </script>"""
-idx = (P / 'index.html').read_text()
+idx = (P / 'index.html').read_text().replace('<script src="bahasa.js"></script>', '<script>\n' + (P / 'bahasa.js').read_text() + '</script>')
 idx = idx.replace('<div class="app">', '<div style="background:#2b2b30;color:#f2f1ee;text-align:center;padding:7px 12px;font-weight:500;font-size:13px">Mode pratinjau: chat dan gift di sini hanya contoh. Link overlay baru berfungsi setelah aplikasi dijalankan.</div>\n<div class="app">', 1)
 idx = idx.replace('</head>', inject + '\n</head>', 1)
 out = pathlib.Path(__file__).parent / 'dashboard-preview.html'

@@ -34,10 +34,10 @@ svg{width:30px;height:30px;stroke:var(--c1);fill:none;stroke-width:2;stroke-line
 <script>
 const VT=['pil','kartu','polos'].includes(P.get('vt'))?P.get('vt'):'pil', TOT=P.get('isi')==='total', w=document.getElementById('w');
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', NUM='<span class="n">0</span>';
-w.innerHTML={pil:`<div class="pil"><span class="live"><i></i>LIVE</span>${EYE}${NUM}</div>`,kartu:`<div class="kartu"><img src="${elemSrc(ELEM)}" alt=""><div><span class="lb">${TOT?'Total penonton':'Sedang menonton'}</span>${NUM}</div></div>`,polos:`<div class="polos">${EYE}${NUM}</div>`}[VT];
+w.innerHTML={pil:`<div class="pil"><span class="live"><i></i>LIVE</span>${EYE}${NUM}</div>`,kartu:`<div class="kartu"><img src="${elemSrc(ELEM)}" alt=""><div><span class="lb">${TOT?L('Total penonton','Total viewers'):L('Sedang menonton','Watching now')}</span>${NUM}</div></div>`,polos:`<div class="polos">${EYE}${NUM}</div>`}[VT];
 const el=w.querySelector('.n');let cur=0,raf;
 function set(v){const a=cur,t0=performance.now();cancelAnimationFrame(raf);if(v>a){el.classList.remove('up');el.offsetWidth;el.classList.add('up')}
-  (function f(t){const q=Math.max(0,Math.min(1,(t-t0)/700)),e=1-Math.pow(1-q,3);cur=Math.round(a+(v-a)*e);el.textContent=cur.toLocaleString('id-ID');if(q<1)raf=requestAnimationFrame(f)})(t0)}
+  (function f(t){const q=Math.max(0,Math.min(1,(t-t0)/700)),e=1-Math.pow(1-q,3);cur=Math.round(a+(v-a)*e);el.textContent=cur.toLocaleString(LOC);if(q<1)raf=requestAnimationFrame(f)})(t0)}
 let real=0,hold=0;
 function onEvent(m){if(m.type!=='viewers')return;const v=TOT?m.total:m.now;
   if(m.sim){hold=Date.now()+10000;set(v);if(!DEMO)setTimeout(()=>{if(Date.now()>=hold)set(real)},10100);return}   // simulasi: kembali ke angka asli setelah 10 detik
