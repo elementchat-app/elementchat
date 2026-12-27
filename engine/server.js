@@ -54,7 +54,8 @@ for (const [kind, file] of Object.entries(KINDS)) {
   });
 }
 app.use(express.static(PUB));
-app.get('/health', (_, res) => res.json({ ok: true, app: 'ElementChat', rooms: rooms.size }));
+// musik: dashboard harus tetap hidup supaya lagunya tidak berhenti waktu jendelanya ditutup
+app.get('/health', (_, res) => { const u = followed(''), d = u && lagu.get(u); res.json({ ok: true, app: 'ElementChat', rooms: rooms.size, musik: !!d && (!!d.now || (autoLagu() && overlayLagu(u))) }); });
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 
@@ -118,7 +119,7 @@ app.post('/api/simulate', localOnly, express.json({ limit: '4kb' }), (req, res) 
   const role = ['viewer', 'follower', 'friend', 'sub', 'mod', 'host'].includes(mu.role) ? mu.role : 'viewer';
   const ev = { type: m.type, user: { sim: true, id: 'sim:' + txt(mu.name, 40), name: txt(mu.name, 40) || 'Penonton', role, fans: Math.min(99, Math.max(0, Number(mu.fans) || 0)), avatar: '' } };
   if (m.type === 'chat') ev.text = txt(m.text, 200);
-  if (m.type === 'req') ev.text = judulLagu(m.text) || 'Judul lagu';
+  if (m.type === 'req') { ev.text = txt(m.text, 120) || 'Judul lagu'; if (/^[\w-]{11}$/.test((m.video || {}).id || '')) ev.video = { id: m.video.id }; }
   if (m.type === 'like') ev.count = num(m.count, 1000);
   if (m.type === 'viewers') { ev.sim = true; ev.now = num(m.now, 10_000_000); ev.total = num(m.total, 100_000_000); }
   if (m.type === 'gift') ev.gift = { name: txt((m.gift || {}).name, 40) || 'Gift', count: num((m.gift || {}).count, 9999), diamonds: num((m.gift || {}).diamonds, 100000), img: '' };
@@ -128,15 +129,14 @@ app.post('/api/simulate', localOnly, express.json({ limit: '4kb' }), (req, res) 
 });
 
 // ---------- simpan & kirim tampilan ke OBS ----------
+function simpanCfg() { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(CFG_FILE + '.tmp', JSON.stringify(configs)); fs.renameSync(CFG_FILE + '.tmp', CFG_FILE); }
 app.get('/api/config', localOnly, (req, res) => res.json({ ...cfgOf(cleanUser(req.query.u)), active: followed(''), v: 2 }));
 app.post('/api/config', localOnly, express.json({ limit: '32kb' }), (req, res) => {
   const b = req.body || {}, u = cleanUser(b.u); if (!u) return res.status(400).json({ error: 'username kosong' });
   const q = {}; for (const k of ['chat', 'alert', 'top', 'view', 'song']) q[k] = txt((b.q || {})[k], 4000);
   configs[ACTIVE] = u; pusat.pingSoon();
   configs[u] = { q, state: b.state && typeof b.state === 'object' ? b.state : null };
-  fs.mkdirSync(DATA, { recursive: true });
-  fs.writeFileSync(CFG_FILE + '.tmp', JSON.stringify(configs)); fs.renameSync(CFG_FILE + '.tmp', CFG_FILE);
-  isiVideo(u);
+  simpanCfg();
   let n = 0;
   for (const room of rooms.values()) for (const c of room.clients) if (!c.dash && c.readyState === 1) { n++; c.send(JSON.stringify({ type: 'cfg', rev: revOf(u, c.kind) })); }
   res.json({ ok: true, overlays: n });
@@ -178,33 +178,73 @@ function laguOf(username) {
   if (!d) { d = { now: null, q: [], buka: true, no: 0, at: Date.now() }; lagu.set(username, d); }
   return d;
 }
-const laguMsg = (username) => { const d = laguOf(username); return { type: 'lagu', now: d.now, q: d.q, buka: d.buka }; };
+// Putar otomatis: lagu mulai sendiri begitu ada request, dan lanjut sendiri begitu selesai. Yang membunyikan dashboard.
+const autoLagu = () => (configs['@lagu'] || {}).auto !== false;
+const overlayLagu = (username) => { const r = rooms.get(username); return !!r && [...r.clients].some((c) => !c.dash && c.kind === 'song'); };
+const laguMsg = (username) => { const d = laguOf(username); return { type: 'lagu', now: d.now, q: d.q, buka: d.buka, auto: autoLagu(), overlay: overlayLagu(username) }; };
+const bisaMain = (x) => !x.cari && !!x.video;
+// request penonton hanya diputar otomatis kalau overlay-nya terpasang, supaya tidak ada lagu tiba-tiba di stream yang tidak memakainya
+function mulaiOtomatis(username) {
+  const d = laguOf(username); if (d.now || !autoLagu()) return;
+  const on = overlayLagu(username), i = d.q.findIndex((x) => bisaMain(x) && (on || x.user.role === 'host'));
+  if (i >= 0) putarLagu(d, d.q.splice(i, 1)[0]);
+}
 const judulLagu = (v) => String(v || '').replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 80);
-function kirimLagu(username) { const d = laguOf(username), room = rooms.get(username); d.at = Date.now(); isiVideo(username); if (room) broadcast(room, laguMsg(username)); }
-function lanjutLagu(d) { putarLagu(d, d.q.shift() || null); }
-function putarLagu(d, x) { d.now = x && { ...x, mulai: Date.now() }; }
-// Video untuk template yang bergambar: hasil pencarian YouTube teratas yang boleh ditampilkan di luar YouTube.
-const BUTUH_VIDEO = new Set(['video', 'piringan', 'sampul']), videoCache = new Map();
+function kirimLagu(username) { const d = laguOf(username), room = rooms.get(username); d.at = Date.now(); mulaiOtomatis(username); if (!room) return;
+  const m = laguMsg(username), s = JSON.stringify(m), main = [...room.clients].find((c) => c.dash && c.readyState === 1); // satu dashboard saja yang bersuara
+  for (const c of room.clients) if (c.readyState === 1 && (c.dash || c.kind === 'song')) c.send(c === main ? JSON.stringify({ ...m, main: true }) : s);
+}
+function lanjutLagu(d) { const i = d.q.findIndex(bisaMain); putarLagu(d, i >= 0 ? d.q.splice(i, 1)[0] : d.q.shift() || null); }
+function putarLagu(d, x) { if (x) { x.mulai = Date.now(); x.jeda = null; } d.now = x; }
+// Yang diketik penonton dicocokkan ke YouTube: judul lengkap dan gambarnya dipakai di overlay.
+// Diambil hasil teratas yang boleh ditampilkan di luar YouTube.
+const videoCache = new Map();
+const idYouTube = (v) => (String(v || '').match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/) || [])[1];
 const detik = (v) => String(v || '').split(/[.:]/).reduce((a, x) => a * 60 + (Number(x) || 0), 0);
 async function infoVideo(id) {
   const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`, { signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null; // 401 = pemiliknya tidak mengizinkan, 404 = tidak ada
   const j = await r.json(); return { id, judul: txt(j.title, 120), kanal: txt(j.author_name, 60) };
 }
+// Hasil YouTube harus nyambung dengan yang diketik. Salah ketik sedikit tetap dianggap cocok.
+const kataKata = (s) => String(s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu) || [];
+function mirip(a, b) {
+  if (a === b) return true; const n = Math.min(a.length, b.length), batas = n >= 7 ? 2 : n >= 4 ? 1 : 0; if (!batas || Math.abs(a.length - b.length) > batas) return false;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; }
+  return p[b.length] <= batas;
+}
+function cocok(ketik, v) {
+  if (/[^\p{Script=Latin}\P{L}]{2}/u.test(v.judul.replace(/#\S+/g, ''))) return true; // judul Jepang, Mandarin, dll. tidak bisa dibandingkan dengan ketikan latin
+  const A = kataKata(ketik), B = kataKata(v.judul + ' ' + v.kanal), rapat = B.join('');
+  return A.filter((a) => B.some((b) => mirip(a, b)) || (a.length >= 5 && rapat.includes(a))).length >= Math.max(1, A.length / 3);
+}
 async function cariVideo(judul) {
+  const link = idYouTube(judul); if (link) return infoVideo(link);
   const k = judul.toLowerCase(); if (videoCache.has(k)) return videoCache.get(k);
   const r = await fetch('https://www.youtube.com/results?hl=id&search_query=' + encodeURIComponent(judul), { headers: { 'user-agent': UA, cookie: 'SOCS=CAI' }, signal: AbortSignal.timeout(12_000) });
   const m = (await r.text()).match(/var ytInitialData = (\{.*?\});<\/script>/s); if (!m) throw new Error('hasil pencarian tidak terbaca');
   const L = [], jalan = (o) => { if (!o || typeof o !== 'object' || L.length >= 8) return; if (o.videoRenderer) L.push({ id: o.videoRenderer.videoId, durasi: detik(o.videoRenderer.lengthText && o.videoRenderer.lengthText.simpleText) }); else for (const x of Object.values(o)) jalan(x); };
   jalan(JSON.parse(m[1]));
   let v = null; // tanpa durasi = siaran langsung; lebih dari 12 menit biasanya kumpulan lagu
-  for (const x of L.filter((x) => /^[\w-]{11}$/.test(x.id) && x.durasi > 0 && x.durasi <= 720).slice(0, 5)) { const i = await infoVideo(x.id); if (i) { v = { ...i, durasi: x.durasi }; break; } }
+  for (const x of L.filter((x) => /^[\w-]{11}$/.test(x.id) && x.durasi > 0 && x.durasi <= 720).slice(0, 5)) { const i = await infoVideo(x.id); if (i && cocok(judul, i)) { v = { ...i, durasi: x.durasi }; break; } }
   if (videoCache.size > 300) videoCache.clear(); videoCache.set(k, v); return v;
 }
-function isiVideo(username) {
-  const n = laguOf(username).now, c = cfgOf(username); if (!n || n.video !== undefined || n.cari || !BUTUH_VIDEO.has(new URLSearchParams((c && c.q.song) || '').get('lt'))) return;
-  n.cari = true;
-  cariVideo(n.judul).catch((e) => { console.warn('cari video:', e.message); return null; }).then((v) => { n.cari = false; if (n.video !== undefined) return; n.video = v; if (laguOf(username).now === n) kirimLagu(username); });
+let sedangCari = 0; const antreCari = [];
+async function bergiliran(f) { // paling banyak 3 pencarian sekaligus
+  if (sedangCari >= 3) await new Promise((ok) => antreCari.push(ok));
+  sedangCari++; try { return await f(); } finally { sedangCari--; const n = antreCari.shift(); if (n) n(); }
+}
+// Selama "cari", overlay belum menampilkan lagunya. Kalau tidak ketemu, dipakai teks yang diketik.
+function tambahLagu(username, judul, user) {
+  const d = laguOf(username), x = { id: ++d.no, judul, ketik: judul, user, at: Date.now(), cari: true };
+  d.q.push(x); kirimLagu(username);
+  bergiliran(() => (d.now === x || d.q.includes(x) ? cariVideo(judul) : null)).catch((e) => { console.warn('cari video:', e.message); return null; }).then((v) => {
+    x.cari = false; if (x.video === undefined) { x.video = v; if (v) x.judul = v.judul; }
+    // judulnya beda tulisan tapi lagunya sama: yang belakangan dibuang
+    if (v) { const sama = [d.now, ...d.q].filter((y) => y && y.video && y.video.id === v.id), awal = Math.min(...sama.map((y) => y.id)); d.q = d.q.filter((y) => !sama.includes(y) || y.id === awal || y.user.role === 'host'); }
+    kirimLagu(username);
+  });
 }
 const PANGKAT = { viewer: 0, follower: 1, friend: 1, sub: 2, mod: 3, host: 4 };
 function cekLagu(username, user, text) {
@@ -212,32 +252,37 @@ function cekLagu(username, user, text) {
   if (rank >= 3 && /^!skip$/i.test(t)) { if (d.now || d.q.length) { lanjutLagu(d); kirimLagu(username); } return; }
   const c = cfgOf(username), p = new URLSearchParams((c && c.q.song) || ''), cmd = (p.get('cmd') || '!play').toLowerCase();
   if (!t.toLowerCase().startsWith(cmd + ' ') || !d.buka) return;
-  const judul = judulLagu(t.slice(cmd.length)), sama = (x) => x.judul.toLowerCase() === judul.toLowerCase();
+  const judul = judulLagu(t.slice(cmd.length)), sama = (x) => [x.judul, x.ketik].some((y) => y.toLowerCase() === judul.toLowerCase());
   if (!judul || /https?:|www\./i.test(judul) || d.q.length >= MAKS_LAGU || d.q.some(sama) || (d.now && sama(d.now))) return;
   const siapa = p.get('siapa');
   if ((siapa === 'follower' && rank < 1) || (siapa === 'sub' && rank < 2 && !user.fans)) return;
   const id = user.id || user.name;
   if (rank < 4 && d.q.filter((x) => (x.user.id || x.user.name) === id).length >= num(p.get('per') || 2, 20)) return;
-  d.q.push({ id: ++d.no, judul, user, at: Date.now() }); kirimLagu(username);
+  tambahLagu(username, judul, user);
 }
 app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), async (req, res) => {
   const b = req.body || {}, u = cleanUser(b.u), d = laguOf(u); if (!u) return res.status(400).json({ error: 'username kosong' });
   const i = d.q.findIndex((x) => x.id === b.id);
-  if (b.aksi === 'cari') { // membuka hasil pencarian YouTube di browser biasa
-    if (process.env.EC_APP !== '1') return res.json({ buka: false });
-    bukaDiBrowser('https://www.youtube.com/results?search_query=' + encodeURIComponent(judulLagu(b.judul))); return res.json({ buka: true });
+  if (b.aksi === 'cek') return res.json({ video: await cariVideo(judulLagu(b.judul)).catch(() => null) }); // untuk simulasi
+  if (b.aksi === 'posisi') { // dashboard melapor posisi lagu, supaya video di overlay ikut pas
+    const n = d.now, s = Math.max(0, Number(b.detik) || 0); if (!n || n.id !== b.id) return res.json({});
+    const mulai = Date.now() - s * 1000, jeda = b.jeda ? s : null, beda = Math.abs(mulai - n.mulai) > 1200 || (jeda === null) !== (n.jeda == null);
+    if (beda) { n.mulai = mulai; n.jeda = jeda; kirimLagu(u); } return res.json({});
   }
   if (b.aksi === 'putar' && i >= 0) putarLagu(d, d.q.splice(i, 1)[0]);
   else if (b.aksi === 'hapus' && i >= 0) d.q.splice(i, 1);
   else if (b.aksi === 'lanjut') lanjutLagu(d);
+  else if (b.aksi === 'selesai') { if (!d.now || d.now.id !== b.id) return res.json({}); d.now = null; }
+  else if (b.aksi === 'auto') { configs['@lagu'] = { auto: b.nilai !== false }; simpanCfg(); }
   else if (b.aksi === 'kosong') { d.now = null; d.q = []; }
-  else if (b.aksi === 'video' && d.now) { // ganti video dengan link sendiri, atau sembunyikan
-    const n = d.now, m = String(b.link || '').match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/), v = m && await infoVideo(m[1]).catch(() => null);
-    if (b.link && !m) return res.status(400).json({ error: 'Link YouTube tidak dikenal' });
-    if (b.link && !v) return res.status(400).json({ error: 'Video ini tidak bisa ditampilkan di luar YouTube. Coba video lain.' });
-    n.video = v || null; if (v) n.mulai = Date.now();
+  else if (b.aksi === 'video' && d.now) { // ganti video dengan link sendiri
+    const n = d.now, m = idYouTube(b.link), v = m && await infoVideo(m).catch(() => null);
+    if (!m) return res.status(400).json({ error: 'Link YouTube tidak dikenal' });
+    if (!v) return res.status(400).json({ error: 'Video ini tidak bisa ditampilkan di luar YouTube. Coba video lain.' });
+    n.video = v; n.judul = v.judul; n.mulai = Date.now(); n.jeda = null; n.sembunyi = false;
+  } else if (b.aksi === 'gambar') { if (d.now) d.now.sembunyi = b.nilai === false; // hanya gambar di overlay, suaranya tetap
   } else if (b.aksi === 'terima') d.buka = b.nilai !== false;
-  else if (b.aksi === 'tambah' && judulLagu(b.judul)) d.q.push({ id: ++d.no, judul: judulLagu(b.judul), user: { id: u, name: txt(b.nama, 40) || u, role: 'host', fans: 0, avatar: txt(b.foto, 1000) }, at: Date.now() });
+  else if (b.aksi === 'tambah' && judulLagu(b.judul)) tambahLagu(u, judulLagu(b.judul), { id: u, name: txt(b.nama, 40) || u, role: 'host', fans: 0, avatar: txt(b.foto, 1000) });
   kirimLagu(u); res.json(laguMsg(u));
 });
 
@@ -408,11 +453,11 @@ wss.on('connection', (ws, req) => {
   ws.send(JSON.stringify({ type: 'status', status: room.status }));
   if (room.viewers) ws.send(JSON.stringify(room.viewers));
   ws.send(JSON.stringify(boardMsg(username)));
-  if (ws.dash || ws.kind === 'song') ws.send(JSON.stringify(laguMsg(username)));
+  if (ws.dash || ws.kind === 'song') kirimLagu(username);
   if (!room.conn && !room.retryTimer) connectRoom(username);
 
   ws.on('close', () => {
-    room.clients.delete(ws); sendHome(username);
+    room.clients.delete(ws); sendHome(username); if (ws.dash || ws.kind === 'song') kirimLagu(username);
     if (room.clients.size === 0) {
       room.idleTimer = setTimeout(() => {
         if (room.clients.size) return;

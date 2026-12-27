@@ -35,7 +35,7 @@ export const FITUR = [
   ['Ganti tema pas lagi live', 'Coba dulu di pratinjau dengan chat aslimu. Penonton baru melihatnya setelah kamu klik Update di OBS.'],
   ['Border avatar menurut status', 'Follower, teman, subscriber, moderator, dan fans club masing-masing punya bingkai sendiri.'],
   ['Leaderboard tap tap', 'Lima penonton yang paling rajin tap tap, dihitung langsung selama live.'],
-  ['Request lagu', 'Penonton ketik !play judul lagu, lalu antreannya tampil di stream. Kamu yang memilih mana yang diputar.'],
+  ['Request lagu', 'Penonton ketik !play judul lagu, lalu judul lengkap dan gambarnya dari YouTube tampil di antrean. Kamu yang memilih mana yang diputar.'],
   ['Suara dan font sendiri', 'Pasang audio untuk gift, follow, atau tap tap, dan pilih font dari Google Fonts atau PC-mu.'],
   ['Update sendiri', 'Kalau ada versi baru, aplikasinya memberi tahu. Kamu yang menentukan kapan dipasang.'],
 ];
@@ -43,7 +43,7 @@ export const FITUR = [
 export const TANYA = [
   ['Apakah benar-benar gratis?', 'Ya. Tidak ada versi berbayar dan tidak ada iklan.'],
   ['Apakah akun TikTok-ku aman?', 'ElementChat tidak meminta password dan tidak masuk ke akunmu. Yang dibaca hanya chat, gift, dan angka yang memang tampil di live-mu.'],
-  ['Data apa yang dikirim aplikasinya?', 'Satu nomor acak, supaya kami tahu berapa aplikasi yang sedang menyala. Itu bisa dimatikan. Username, nama, foto, status live, jumlah penonton, dan elemenmu hanya dikirim kalau kamu menyalakan "Tampilkan saya di daftar ini". Kalau kamu memakai template request lagu yang bergambar, judul lagunya dicari di YouTube.'],
+  ['Data apa yang dikirim aplikasinya?', 'Satu nomor acak, supaya kami tahu berapa aplikasi yang sedang menyala. Itu bisa dimatikan. Username, nama, foto, status live, jumlah penonton, dan elemenmu hanya dikirim kalau kamu menyalakan "Tampilkan saya di daftar ini". Judul lagu yang di-request penonton dicari di YouTube.'],
   ['Bisa untuk YouTube, Mac, atau HP?', 'Belum. Sekarang baru TikTok, dan aplikasinya baru untuk Windows 64-bit.'],
   ['Kenapa chat-nya tiba-tiba berhenti?', 'TikTok tidak menyediakan cara resmi untuk membaca chat live. Kalau mereka mengubah sistemnya, chat bisa berhenti masuk sampai ElementChat diperbarui. Pastikan kamu memakai versi terbaru.'],
   ['Overlay-nya kosong di OBS, kenapa?', 'Cek apakah ElementChat masih menyala di dekat jam, dan OBS-mu versi 31 ke atas. Lalu klik kanan source-nya, pilih Properties, dan klik Refresh cache of current page.'],

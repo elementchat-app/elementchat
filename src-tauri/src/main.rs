@@ -61,13 +61,15 @@ fn show_update(app: &AppHandle, state: serde_json::Value) {
 }
 
 /// Siapa yang menjawab di port kita: Some(true) = ElementChat, Some(false) = aplikasi lain, None = kosong.
-fn probe() -> Option<bool> {
+fn probe() -> Option<bool> { health().map(|b| b.contains("\"app\":\"ElementChat\"")) }
+
+fn health() -> Option<String> {
     let mut s = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, PORT)), Duration::from_millis(400)).ok()?;
     let _ = s.set_read_timeout(Some(Duration::from_millis(1500)));
     let _ = s.write_all(b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
     let mut b = String::new();
     let _ = s.take(4096).read_to_string(&mut b);
-    Some(b.contains("\"app\":\"ElementChat\""))
+    Some(b)
 }
 
 /// Node.js tidak menerima awalan \\?\ yang dipakai Windows untuk path panjang.
@@ -272,7 +274,14 @@ fn main() {
     app.run(|app, e| match e {
         // jendela ditutup = tetap di tray; benar-benar keluar hanya lewat menu Keluar
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
-        RunEvent::WindowEvent { event: WindowEvent::CloseRequested { .. }, .. } => tray_hint(app),
+        RunEvent::WindowEvent { label, event: WindowEvent::CloseRequested { api, .. }, .. } => {
+            // request lagu dibunyikan oleh dashboard: selama dipakai, jendelanya disembunyikan saja supaya lagunya tidak berhenti
+            if health().is_some_and(|b| b.contains("\"musik\":true")) {
+                api.prevent_close();
+                if let Some(w) = app.get_webview_window(&label) { let _ = w.hide(); }
+            }
+            tray_hint(app)
+        }
         RunEvent::Exit => stop_engine(app),
         _ => {}
     });

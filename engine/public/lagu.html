@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8"><title>ElementChat Request Lagu</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Parameter URL: u, style, lt=strip|video|piringan|sampul|transparan|ringkas, vs=1 (video bersuara), vv=0-100, n=3 (0-6 antrean yang tampil), judul=..., cmd=!play, bg=0-100, scale, frame, fans, demo=1 */
+/* Parameter URL: u, style, lt=strip|video|piringan|sampul|transparan|ringkas, n=3 (0-6 antrean yang tampil), judul=..., cmd=!play, bg=0-100, scale, frame, fans, demo=1 */
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Barlow,sans-serif;color:#fff}
 .fav{position:relative;width:var(--s);height:var(--s);flex:none}
 .fav .av{position:absolute;inset:0;border-radius:50%;background:var(--c3) center/cover no-repeat;display:grid;place-items:center;font:italic 800 calc(var(--s)*.42) 'Barlow Condensed',sans-serif;color:var(--c1)}
@@ -23,7 +23,8 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 #ls{position:relative;margin-top:6px;transition:height .3s}
 .r{position:absolute;left:0;right:0;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:0 24px 0 24px;transition:transform .5s cubic-bezier(.3,1.2,.4,1),opacity .35s}.r:before{inset:3px 0}
 .r .no{width:18px;text-align:center;font:italic 800 26px 'Barlow Condensed',sans-serif}
-.r b{font-size:21px;display:block;white-space:nowrap;text-overflow:ellipsis}.r small{font-size:13px;margin-top:0;color:#d5d9e4}
+.r b{font-size:20px;display:block;white-space:nowrap}.r .cv{width:84px;height:46px;flex:none;clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%);margin:0 -6px 0 -10px}.r .cv img{width:30px}
+.m b span{display:inline-block}.now.pj .m b{font-size:21px;-webkit-line-clamp:3}.now.pj{padding-top:7px;padding-bottom:8px}.now.pj .m small{margin-top:2px}.r small{font-size:13px;margin-top:0;color:#d5d9e4}
 .more{position:absolute;right:26px;font:italic 700 19px 'Barlow Condensed',sans-serif;text-shadow:0 0 3px #000,0 1px 3px #000}
 .tip{margin-top:9px;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 26px 11px 22px;font-size:17px;font-weight:600}.tip b{color:var(--c1);font-weight:800}
 /* video: pemutar resmi YouTube, tidak ditutupi apa pun selama jalan */
@@ -43,7 +44,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 .transparan .now:before,.transparan .r:before,.transparan .tip:before,.transparan .hd:before{display:none}.transparan #w{filter:drop-shadow(0 0 1px #000) drop-shadow(0 2px 3px rgba(0,0,0,.9))}.transparan .hd{padding-left:4px;color:var(--c1)}.transparan .now{padding-left:8px;min-height:80px}.transparan .r{padding-left:6px}.transparan .tip{padding-left:4px}
 /* ringkas: satu baris, antrean cuma angkanya */
 .ringkas #w{width:680px;padding:12px 26px}.ringkas .hd,.ringkas #ls{display:none}.ringkas .now{width:fit-content;max-width:100%;min-height:0;height:52px;margin:0;padding:0 24px 0 24px;gap:14px}.ringkas .eq{height:22px}.ringkas .eq i{width:5px}
-.ringkas .m{display:flex;align-items:baseline;gap:12px}.ringkas .m b{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:25px}.ringkas .m small{margin:0;flex:none;max-width:190px}.ringkas .tip{margin:0}
+.ringkas .m{display:flex;align-items:baseline;gap:12px}.ringkas .now .m b{display:block;white-space:nowrap;font-size:25px}.ringkas .m small{margin:0;flex:none;max-width:190px}.ringkas .tip{margin:0}
 .ringkas .now .fav{display:none}.cnt{flex:none;font:italic 800 19px 'Barlow Condensed',sans-serif;padding-left:12px;border-left:2px solid rgba(255,255,255,.25)}.cnt:empty{display:none}body:not(.ringkas) .cnt{display:none}
 @media(prefers-reduced-motion:reduce){.disc{animation:none}.eq i{animation:none;transform:scaleY(.6)}.eq i:nth-child(2){transform:scaleY(1)}}
 </style></head><body><div id="w"><div class="hd"><img id="ic" alt=""><span id="jd"></span></div><div id="vd"><div id="yt"></div><div class="cv" id="vc"></div></div><div class="now" id="now" hidden></div><div id="ls"></div><div class="tip" id="tip"></div></div>
@@ -51,27 +52,32 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 <script>
 const N=Math.max(0,Math.min(6,+(P.get('n')||3))), CMD=P.get('cmd')||'!play', $=id=>document.getElementById(id), rows=new Map(), H=56;
 $('ic').src=elemSrc(ELEM);$('jd').textContent=P.get('judul')||L('Request Lagu','Song Requests');
-const LT=['strip','video','piringan','sampul','transparan','ringkas'].includes(P.get('lt'))?P.get('lt'):'strip', SUARA=P.get('vs')==='1'&&!DEMO, VOL=Math.max(0,Math.min(100,+(P.get('vv')??60)));
+const LT=['strip','video','piringan','sampul','transparan','ringkas'].includes(P.get('lt'))?P.get('lt'):'strip';
 document.body.classList.add(LT);
 const VID=v=>v&&/^[\w-]{11}$/.test(v.id)?v.id:'', cvS=v=>VID(v)?`style="background-image:url('https://i.ytimg.com/vi/${VID(v)}/mqdefault.jpg')"`:'', cvI=v=>VID(v)?'':`<img src="${elemSrc(ELEM)}" alt="">`, cv=v=>`<div class="cv" ${cvS(v)}>${cvI(v)}</div>`;
 // ---------- pemutar video ----------
 let yt=null, ytApi=null, vNow='', vNo=0;
 const api=()=>ytApi||(ytApi=new Promise(ok=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApi=null};document.head.append(s)}));
+// suaranya dari dashboard; gambar di sini mengikuti posisinya
+function pas(n){if(!yt||!yt.getCurrentTime||!n)return;const mau=n.jeda!=null?n.jeda:(Date.now()-n.mulai)/1000;if(Math.abs(yt.getCurrentTime()-mau)>1.2)yt.seekTo(mau,true);const st=yt.getPlayerState();if(n.jeda!=null){if(st===1)yt.pauseVideo()}else if(st===2)yt.playVideo()}
 const sampul=on=>{$('vc').hidden=!on};
-async function video(n){if(LT!=='video')return;const v=n&&n.video, id=VID(v), k=n?n.id+':'+id:'';$('vd').classList.toggle('on',!!n);if(k===vNow)return;vNow=k;const no=++vNo;
+async function video(n){if(LT!=='video')return;const v=n&&n.video, id=VID(v), k=n?n.id+':'+id:'';$('vd').classList.toggle('on',!!n);if(k===vNow)return pas(n);vNow=k;const no=++vNo;
   if(yt){try{yt.destroy()}catch(_){}yt=null}const old=$('vd').querySelector('#yt');if(old)old.remove();$('vd').insertAdjacentHTML('afterbegin','<div id="yt"></div>');
   $('vc').style.backgroundImage=id?`url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')`:'';$('vc').innerHTML=cvI(v);sampul(true);if(!id)return;
   await api();if(no!==vNo)return;
   const lewat=Math.floor((Date.now()-(n.mulai||Date.now()))/1000), start=lewat>4&&(!v.durasi||lewat<v.durasi-5)?lewat:0;   // overlay dimuat ulang di tengah lagu: lanjut dari situ
-  yt=new YT.Player('yt',{videoId:id,playerVars:{autoplay:1,mute:SUARA?0:1,controls:0,rel:0,playsinline:1,disablekb:1,fs:0,iv_load_policy:3,start,origin:location.origin},
-    events:{onReady:e=>{if(no!==vNo)return;if(SUARA){e.target.unMute();e.target.setVolume(VOL)}else e.target.mute();e.target.playVideo()},onStateChange:e=>{if(no===vNo&&(e.data===1||e.data===0))sampul(e.data===0)},onError:()=>{if(no===vNo)sampul(true)}}})}
+  yt=new YT.Player('yt',{videoId:id,playerVars:{autoplay:1,mute:1,controls:0,rel:0,playsinline:1,disablekb:1,fs:0,iv_load_policy:3,start,origin:location.origin},
+    events:{onReady:e=>{if(no!==vNo)return;e.target.mute();e.target.playVideo()},onStateChange:e=>{if(no!==vNo)return;if(e.data===1||e.data===0)sampul(e.data===0);if(e.data===1)pas(D.now)},onError:()=>{if(no===vNo)sampul(true)}}})}
 let D={now:null,q:[],buka:true}, sims=[], nowK='', nowId=0;   // request simulasi disimpan terpisah, tidak masuk antrean asli
+// judul yang tidak muat digeser pelan bolak-balik, supaya tetap terbaca lengkap
+function geser(b){const s=b.firstElementChild;setTimeout(()=>{const d=s.offsetWidth-b.clientWidth;if(d<4)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){s.style.display='inline';b.style.textOverflow='ellipsis';return}
+  s.animate([{transform:'none'},{transform:'none',offset:.18},{transform:`translateX(${-d}px)`,offset:.5},{transform:`translateX(${-d}px)`,offset:.68},{transform:'none'}],{duration:5000+d*45,iterations:Infinity,easing:'ease-in-out'})},document.fonts.status==='loaded'?0:900)}
 const dari=u=>L('dari ','from ')+esc(u.name);
-function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.judul+(LT==='piringan'||LT==='sampul'?VID(n.video):''):'', el=$('now');
-  const kid=n?n.id:0;video(n);if(k!==nowK){const baru=nowId!==kid;nowId=kid;nowK=k;el.hidden=!n;if(n){el.innerHTML=`${LT==='piringan'?`<div class="disc">${cv(n.video)}</div>`:LT==='sampul'?cv(n.video):'<div class="eq"><i></i><i></i><i></i></div>'}<div class="m"><b>${esc(n.judul)}</b><small>${dari(n.user)}</small></div>${fav(n.user,42)}<div class="cnt"></div>`;if(baru&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.2,.4,1)'})}}
+function draw(){const R=[...D.q.filter(x=>!x.cari),...sims], n=D.now&&D.now.cari?{...D.now,judul:L('Mencari lagunya…','Finding the song…')}:D.now, k=n?n.id+n.judul+(LT==='piringan'||LT==='sampul'?VID(n.video):''):'', el=$('now');
+  const kid=n?n.id:0;video(n);if(k!==nowK){const baru=nowId!==kid;nowId=kid;nowK=k;el.hidden=!n;if(n){el.innerHTML=`${LT==='piringan'?`<div class="disc">${cv(n.video)}</div>`:LT==='sampul'?cv(n.video):'<div class="eq"><i></i><i></i><i></i></div>'}<div class="m"><b><span>${esc(n.judul)}</span></b><small>${dari(n.user)}</small></div>${fav(n.user,42)}<div class="cnt"></div>`;el.classList.toggle('pj',n.judul.length>44);if(LT==='ringkas')geser(el.querySelector('b'));if(baru&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.2,.4,1)'})}}
   const V=R.slice(0,N), seen=new Set(), more=R.length-V.length;
   V.forEach((x,i)=>{seen.add(x.id);let r=rows.get(x.id);
-    if(!r){r=document.createElement('div');r.className='r';r.style.cssText=`transform:translate(60px,${i*H}px);opacity:0`;r.innerHTML=`<div class="no"></div>${fav(x.user,30)}<div class="m"><b>${esc(x.judul)}</b><small>${dari(x.user)}</small></div>`;$('ls').append(r);rows.set(x.id,r)}
+    if(!r){r=document.createElement('div');r.className='r';r.style.cssText=`transform:translate(60px,${i*H}px);opacity:0`;r.innerHTML=`<div class="no"></div>${cv(x.video)}<div class="m"><b><span>${esc(x.judul)}</span></b><small>${dari(x.user)}</small></div>`;$('ls').append(r);rows.set(x.id,r);geser(r.querySelector('b'))}
     r.offsetWidth;r.style.transform=`translate(0,${i*H}px)`;r.style.opacity=1;r.querySelector('.no').textContent=i+1});
   rows.forEach((r,id)=>{if(!seen.has(id)){rows.delete(id);r.style.opacity=0;setTimeout(()=>r.remove(),380)}});
   let m=$('ls').querySelector('.more');if(more>0&&N){if(!m){m=document.createElement('div');m.className='more';$('ls').append(m)}m.textContent=`+${more} ${L('lagu lagi','more')}`;m.style.top=V.length*H+4+'px'}else if(m)m.remove();
@@ -79,8 +85,8 @@ function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.judul+(LT==='pirin
   const ct=el.querySelector('.cnt');if(ct)ct.textContent=R.length?`+${R.length}`:'';
   $('tip').innerHTML=D.buka===false?L('Request lagu sedang ditutup','Song requests are closed'):L(`Ketik <b>${esc(CMD)} judul lagu</b> di chat`,`Type <b>${esc(CMD)} song title</b> in chat`);$('tip').hidden=D.buka!==false&&!!(n||R.length)}
 function onEvent(m){
-  if(m.type==='lagu'){D=m;draw()}
-  else if(m.type==='req'&&m.user&&m.user.sim){const x={id:'s'+Date.now()+Math.random(),judul:m.text,user:{...m.user,avatar:m.user.avatar||demoAva(m.user.name)}};
+  if(m.type==='lagu'){D=m;if(D.now&&D.now.sembunyi)D.now.video=null;draw()}
+  else if(m.type==='req'&&m.user&&m.user.sim){const x={id:'s'+Date.now()+Math.random(),judul:m.text,video:m.video,user:{...m.user,avatar:m.user.avatar||demoAva(m.user.name)}};
     if(DEMO&&!D.now&&!D.q.length&&!sims.length)D={...D,now:x};else{sims.push(x);if(!DEMO)setTimeout(()=>{sims=sims.filter(y=>y!==x);draw()},20000)}
     if(DEMO&&sims.length>N+3)sims.shift();draw()}}
 if(DEMO&&AUTO){const u=(name,role,fans=0)=>({name,role,fans,avatar:demoAva(name)});
