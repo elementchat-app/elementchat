@@ -1,9 +1,9 @@
 // Semua yang paling sering diubah ada di sini.
-export const ALAMAT = 'https://elementchat-web.wily-roxy69.workers.dev'; // ganti kalau sudah punya domain
+export const ALAMAT = 'https://elementchat.my.id'; // ganti kalau sudah punya domain
 export const REPO = 'elementchat-app/elementchat';
 export const GITHUB = `https://github.com/${REPO}`;
 export const UNDUH = `${GITHUB}/releases/latest/download/ElementChat-setup.exe`; // langsung mengunduh versi terbaru
-export const DAFTAR = 'https://elementchat.wily-roxy69.workers.dev/daftar';
+export const DAFTAR = 'https://api.elementchat.my.id/daftar';
 
 // kode, nama, warna terang, warna utama
 export const ELEMEN = [
