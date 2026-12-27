@@ -38,7 +38,7 @@ export default function Atas({ elemen, pilih, rilis }) {
     <div className="top">
       <main className="hero">
         <div className="say">
-          <h1>Overlay chat TikTok bertema elemen</h1>
+          <h1>Overlay chat TikTok bertema Genshin Impact</h1>
           <p>Chat, gift, follow, dan tap tap dari live-mu tampil di OBS dengan gaya yang kamu pilih. Gratis, dan kamu tidak perlu login.</p>
           <div className="act"><a className="btn" href={rilis.link}>Download untuk Windows</a><a className="btn q" href="/demo/">Coba demo di browser</a></div>
           <p className="need">Butuh Windows 10 atau 11 (64-bit) dan OBS 31 ke atas.{rilis.teks}</p>
