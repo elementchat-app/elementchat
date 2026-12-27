@@ -241,7 +241,7 @@ function demoAva(n,h){if(!h)h=[...String(n)].reduce((a,c)=>(a*31+c.charCodeAt(0)
 addEventListener('message',e=>{if(parent!==window&&e.source===parent&&e.data&&e.data.ecSim){if(!window.MAN){window.MAN=true;if(DEMO)feed.innerHTML=''}render(e.data.ecSim)}});
 if(DEMO){
   const names=['Lumine','Kaeya Fans','rex_lapis','paimon.bukan.makanan','Furina99','Ayaka_Main','zhongli.pillar'];
-  const texts=['halo bang, joki spiral abyss berapa?','gacha Anastasya gak nih','!play kaze no uta','mantap bang 🔥','skip skip skip','primo gua tinggal 160 😭','pity berapa bang?'];
+  const texts=['bang, tim abyss-nya siapa aja?','gacha Anastasya gak nih','!play kaze no uta','mantap bang 🔥','skip skip skip','primo gua tinggal 160 😭','pity berapa bang?'];
   const gifts=[['Rose',1,1],['Finger Heart',5,3],['Galaxy',1000,1],['Perfume',20,6]];
   let i=0;const step=()=>{const n=names[i%names.length];const k=i%9;const av=demoAva(n,(i*47)%360);
     if(k===3)render({type:'gift',user:{name:n,avatar:av,role:'follower',fans:[0,5,15,30][(i/9|0)%4]},gift:{name:gifts[(i/9|0)%4][0],diamonds:gifts[(i/9|0)%4][1],count:gifts[(i/9|0)%4][2]}});

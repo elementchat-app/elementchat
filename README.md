@@ -35,6 +35,18 @@ Server kecil di Cloudflare Workers. Dipasang sekali:
 
 Yang disimpan: nomor acak per aplikasi, dan (hanya kalau user menyalakan "Tampilkan saya") username, nama, foto, elemen, status live, serta jumlah penonton. Alamat IP tidak disimpan. Persetujuan berlaku untuk pasangan akun dan aplikasi, jadi orang lain yang mengetik username yang sama tetap harus disetujui lagi.
 
+## Landing page (folder `situs/`)
+
+React + Vite. Teks, fitur, dan tanya jawab ada di `situs/src/data.js`, bagian lainnya di `situs/src/bagian/`.
+
+- Melihat di PC sambil mengubah: `npm run situs`, lalu buka alamat yang muncul (biasanya http://localhost:5173).
+- Memasang: `npm run kirim -- "apa yang diubah"`. Kode terkirim ke GitHub, lalu Cloudflare membangun dan memasangnya sendiri. Perintah ini tidak merilis aplikasi.
+
+Overlay di landing page dan halaman `/demo/` disalin dari `engine/public/` tiap situs dibangun. Nomor versi dan tombol download mengikuti rilis terbaru di GitHub.
+
+Pengaturan di Cloudflare (Workers & Pages, proyek `elementchat-web`): Path `situs`, build command `npm run build`, deploy command `npx wrangler deploy`.
+Kalau sudah punya domain: sambungkan di proyek itu (Settings, Domains & Routes), lalu ganti `ALAMAT` di `situs/src/data.js`.
+
 ## Data
 
 Pengaturan dan audio ada di `%APPDATA%\id.elementchat.desktop\data`. Kalau ada masalah, cek `log.txt` di folder di atasnya.

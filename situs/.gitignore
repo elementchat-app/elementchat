@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.cetak/
+.wrangler/
+# disalin dari ../engine/public waktu dibangun
+public/o/
+public/demo/
+public/logo.svg
+public/favicon.svg

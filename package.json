@@ -1,6 +1,6 @@
 {
   "name": "elementchat",
-  "version": "0.9.9",
+  "version": "0.9.10",
   "private": true,
   "description": "Overlay chat live TikTok bertema elemen untuk OBS",
   "scripts": {
@@ -8,7 +8,9 @@
     "mesin": "node scripts/mesin.mjs",
     "aplikasi": "tauri build",
     "siapkan": "node scripts/siapkan.mjs",
-    "rilis": "node scripts/rilis.mjs"
+    "rilis": "node scripts/rilis.mjs",
+    "kirim": "node scripts/kirim.mjs",
+    "situs": "npm --prefix situs install && npm --prefix situs run dev"
   },
   "dependencies": {
     "express": "^5.3.0",

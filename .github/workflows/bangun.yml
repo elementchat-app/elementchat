@@ -38,4 +38,5 @@ jobs:
         run: |
           D=src-tauri/target/release/bundle/nsis
           node scripts/latest-json.mjs "$D" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+          cp "$D"/*-setup.exe "$D/ElementChat-setup.exe"   # nama tetap, dipakai tombol download di landing page
           gh release create "$GITHUB_REF_NAME" "$D"/*-setup.exe "$D/latest.json" --title "ElementChat ${GITHUB_REF_NAME#v}" --generate-notes
