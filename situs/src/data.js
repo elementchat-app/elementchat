@@ -43,7 +43,7 @@ export const FITUR = [
 export const TANYA = [
   ['Apakah benar-benar gratis?', 'Ya. Tidak ada versi berbayar dan tidak ada iklan.'],
   ['Apakah akun TikTok-ku aman?', 'ElementChat tidak meminta password dan tidak masuk ke akunmu. Yang dibaca hanya chat, gift, dan angka yang memang tampil di live-mu.'],
-  ['Data apa yang dikirim aplikasinya?', 'Satu nomor acak, supaya kami tahu berapa aplikasi yang sedang menyala. Itu bisa dimatikan. Username, nama, foto, status live, jumlah penonton, dan elemenmu hanya dikirim kalau kamu menyalakan "Tampilkan saya di daftar ini".'],
+  ['Data apa yang dikirim aplikasinya?', 'Satu nomor acak, supaya kami tahu berapa aplikasi yang sedang menyala. Itu bisa dimatikan. Username, nama, foto, status live, jumlah penonton, dan elemenmu hanya dikirim kalau kamu menyalakan "Tampilkan saya di daftar ini". Kalau kamu memakai template request lagu yang bergambar, judul lagunya dicari di YouTube.'],
   ['Bisa untuk YouTube, Mac, atau HP?', 'Belum. Sekarang baru TikTok, dan aplikasinya baru untuk Windows 64-bit.'],
   ['Kenapa chat-nya tiba-tiba berhenti?', 'TikTok tidak menyediakan cara resmi untuk membaca chat live. Kalau mereka mengubah sistemnya, chat bisa berhenti masuk sampai ElementChat diperbarui. Pastikan kamu memakai versi terbaru.'],
   ['Overlay-nya kosong di OBS, kenapa?', 'Cek apakah ElementChat masih menyala di dekat jam, dan OBS-mu versi 31 ke atas. Lalu klik kanan source-nya, pilih Properties, dan klik Refresh cache of current page.'],

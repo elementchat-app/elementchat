@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8"><title>ElementChat Request Lagu</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Parameter URL: u, style, n=3 (0-6 antrean yang tampil), judul=..., cmd=!play, bg=0-100, scale, frame, fans, demo=1 */
+/* Parameter URL: u, style, lt=strip|video|piringan|sampul|transparan|ringkas, vs=1 (video bersuara), vv=0-100, n=3 (0-6 antrean yang tampil), judul=..., cmd=!play, bg=0-100, scale, frame, fans, demo=1 */
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Barlow,sans-serif;color:#fff}
 .fav{position:relative;width:var(--s);height:var(--s);flex:none}
 .fav .av{position:absolute;inset:0;border-radius:50%;background:var(--c3) center/cover no-repeat;display:grid;place-items:center;font:italic 800 calc(var(--s)*.42) 'Barlow Condensed',sans-serif;color:var(--c1)}
@@ -26,16 +26,49 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 .r b{font-size:21px;display:block;white-space:nowrap;text-overflow:ellipsis}.r small{font-size:13px;margin-top:0;color:#d5d9e4}
 .more{position:absolute;right:26px;font:italic 700 19px 'Barlow Condensed',sans-serif;text-shadow:0 0 3px #000,0 1px 3px #000}
 .tip{margin-top:9px;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 26px 11px 22px;font-size:17px;font-weight:600}.tip b{color:var(--c1);font-weight:800}
-@media(prefers-reduced-motion:reduce){.eq i{animation:none;transform:scaleY(.6)}.eq i:nth-child(2){transform:scaleY(1)}}
-</style></head><body><div id="w"><div class="hd"><img id="ic" alt=""><span id="jd"></span></div><div class="now" id="now" hidden></div><div id="ls"></div><div class="tip" id="tip"></div></div>
+/* video: pemutar resmi YouTube, tidak ditutupi apa pun selama jalan */
+#vd{display:none;position:relative;margin-top:9px;width:484px;height:272px;background:#0d0e12;overflow:hidden}#vd:before{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--c2) 45%,#0d0e12)}
+#vd iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cv{background:color-mix(in srgb,var(--c2) 55%,#0d0e12) center/cover no-repeat;display:grid;place-items:center}.cv img{width:46%;opacity:.55}
+#vd .cv{position:absolute;inset:0}#vd .cv[hidden]{display:none}#vd .cv img{width:auto;height:62%}
+.video #w{width:540px}.video #vd.on{display:block}
+/* piringan */
+.piringan #w,.sampul #w{width:520px}
+.disc{position:relative;flex:none;width:128px;height:128px;border-radius:50%;margin:-14px 0 -14px -16px;background:repeating-radial-gradient(circle,#15161b 0 3px,#24262e 3px 5px);box-shadow:0 0 0 4px var(--c1);animation:sp 6s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.disc .cv{position:absolute;inset:26px;border-radius:50%}.disc:after{content:'';position:absolute;inset:57px;border-radius:50%;background:#0d0e12;box-shadow:0 0 0 3px var(--c1)}
+.piringan .now{margin-top:24px;margin-bottom:20px;min-height:100px}
+/* sampul */
+.sampul .now{padding:0 26px 0 0;gap:20px;min-height:108px}.sampul .now .cv{width:192px;height:108px;flex:none;clip-path:polygon(27px 0,100% 0,calc(100% - 27px) 100%,0 100%);margin-left:-13px}.sampul .now:before{border-left:0}
+/* transparan */
+.transparan .now:before,.transparan .r:before,.transparan .tip:before,.transparan .hd:before{display:none}.transparan #w{filter:drop-shadow(0 0 1px #000) drop-shadow(0 2px 3px rgba(0,0,0,.9))}.transparan .hd{padding-left:4px;color:var(--c1)}.transparan .now{padding-left:8px;min-height:80px}.transparan .r{padding-left:6px}.transparan .tip{padding-left:4px}
+/* ringkas: satu baris, antrean cuma angkanya */
+.ringkas #w{width:680px;padding:12px 26px}.ringkas .hd,.ringkas #ls{display:none}.ringkas .now{width:fit-content;max-width:100%;min-height:0;height:52px;margin:0;padding:0 24px 0 24px;gap:14px}.ringkas .eq{height:22px}.ringkas .eq i{width:5px}
+.ringkas .m{display:flex;align-items:baseline;gap:12px}.ringkas .m b{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:25px}.ringkas .m small{margin:0;flex:none;max-width:190px}.ringkas .tip{margin:0}
+.ringkas .now .fav{display:none}.cnt{flex:none;font:italic 800 19px 'Barlow Condensed',sans-serif;padding-left:12px;border-left:2px solid rgba(255,255,255,.25)}.cnt:empty{display:none}body:not(.ringkas) .cnt{display:none}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}.eq i{animation:none;transform:scaleY(.6)}.eq i:nth-child(2){transform:scaleY(1)}}
+</style></head><body><div id="w"><div class="hd"><img id="ic" alt=""><span id="jd"></span></div><div id="vd"><div id="yt"></div><div class="cv" id="vc"></div></div><div class="now" id="now" hidden></div><div id="ls"></div><div class="tip" id="tip"></div></div>
 <script src="common.js"></script>
 <script>
 const N=Math.max(0,Math.min(6,+(P.get('n')||3))), CMD=P.get('cmd')||'!play', $=id=>document.getElementById(id), rows=new Map(), H=56;
 $('ic').src=elemSrc(ELEM);$('jd').textContent=P.get('judul')||L('Request Lagu','Song Requests');
-let D={now:null,q:[],buka:true}, sims=[], nowK='';   // request simulasi disimpan terpisah, tidak masuk antrean asli
+const LT=['strip','video','piringan','sampul','transparan','ringkas'].includes(P.get('lt'))?P.get('lt'):'strip', SUARA=P.get('vs')==='1'&&!DEMO, VOL=Math.max(0,Math.min(100,+(P.get('vv')??60)));
+document.body.classList.add(LT);
+const VID=v=>v&&/^[\w-]{11}$/.test(v.id)?v.id:'', cvS=v=>VID(v)?`style="background-image:url('https://i.ytimg.com/vi/${VID(v)}/mqdefault.jpg')"`:'', cvI=v=>VID(v)?'':`<img src="${elemSrc(ELEM)}" alt="">`, cv=v=>`<div class="cv" ${cvS(v)}>${cvI(v)}</div>`;
+// ---------- pemutar video ----------
+let yt=null, ytApi=null, vNow='', vNo=0;
+const api=()=>ytApi||(ytApi=new Promise(ok=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApi=null};document.head.append(s)}));
+const sampul=on=>{$('vc').hidden=!on};
+async function video(n){if(LT!=='video')return;const v=n&&n.video, id=VID(v), k=n?n.id+':'+id:'';$('vd').classList.toggle('on',!!n);if(k===vNow)return;vNow=k;const no=++vNo;
+  if(yt){try{yt.destroy()}catch(_){}yt=null}const old=$('vd').querySelector('#yt');if(old)old.remove();$('vd').insertAdjacentHTML('afterbegin','<div id="yt"></div>');
+  $('vc').style.backgroundImage=id?`url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')`:'';$('vc').innerHTML=cvI(v);sampul(true);if(!id)return;
+  await api();if(no!==vNo)return;
+  const lewat=Math.floor((Date.now()-(n.mulai||Date.now()))/1000), start=lewat>4&&(!v.durasi||lewat<v.durasi-5)?lewat:0;   // overlay dimuat ulang di tengah lagu: lanjut dari situ
+  yt=new YT.Player('yt',{videoId:id,playerVars:{autoplay:1,mute:SUARA?0:1,controls:0,rel:0,playsinline:1,disablekb:1,fs:0,iv_load_policy:3,start,origin:location.origin},
+    events:{onReady:e=>{if(no!==vNo)return;if(SUARA){e.target.unMute();e.target.setVolume(VOL)}else e.target.mute();e.target.playVideo()},onStateChange:e=>{if(no===vNo&&(e.data===1||e.data===0))sampul(e.data===0)},onError:()=>{if(no===vNo)sampul(true)}}})}
+let D={now:null,q:[],buka:true}, sims=[], nowK='', nowId=0;   // request simulasi disimpan terpisah, tidak masuk antrean asli
 const dari=u=>L('dari ','from ')+esc(u.name);
-function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.judul:'', el=$('now');
-  if(k!==nowK){nowK=k;el.hidden=!n;if(n){el.innerHTML=`<div class="eq"><i></i><i></i><i></i></div><div class="m"><b>${esc(n.judul)}</b><small>${dari(n.user)}</small></div>${fav(n.user,42)}`;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.2,.4,1)'})}}
+function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.judul+(LT==='piringan'||LT==='sampul'?VID(n.video):''):'', el=$('now');
+  const kid=n?n.id:0;video(n);if(k!==nowK){const baru=nowId!==kid;nowId=kid;nowK=k;el.hidden=!n;if(n){el.innerHTML=`${LT==='piringan'?`<div class="disc">${cv(n.video)}</div>`:LT==='sampul'?cv(n.video):'<div class="eq"><i></i><i></i><i></i></div>'}<div class="m"><b>${esc(n.judul)}</b><small>${dari(n.user)}</small></div>${fav(n.user,42)}<div class="cnt"></div>`;if(baru&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.2,.4,1)'})}}
   const V=R.slice(0,N), seen=new Set(), more=R.length-V.length;
   V.forEach((x,i)=>{seen.add(x.id);let r=rows.get(x.id);
     if(!r){r=document.createElement('div');r.className='r';r.style.cssText=`transform:translate(60px,${i*H}px);opacity:0`;r.innerHTML=`<div class="no"></div>${fav(x.user,30)}<div class="m"><b>${esc(x.judul)}</b><small>${dari(x.user)}</small></div>`;$('ls').append(r);rows.set(x.id,r)}
@@ -43,6 +76,7 @@ function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.judul:'', el=$('no
   rows.forEach((r,id)=>{if(!seen.has(id)){rows.delete(id);r.style.opacity=0;setTimeout(()=>r.remove(),380)}});
   let m=$('ls').querySelector('.more');if(more>0&&N){if(!m){m=document.createElement('div');m.className='more';$('ls').append(m)}m.textContent=`+${more} ${L('lagu lagi','more')}`;m.style.top=V.length*H+4+'px'}else if(m)m.remove();
   $('ls').style.height=V.length*H+(more>0&&N?28:0)+'px';
+  const ct=el.querySelector('.cnt');if(ct)ct.textContent=R.length?`+${R.length}`:'';
   $('tip').innerHTML=D.buka===false?L('Request lagu sedang ditutup','Song requests are closed'):L(`Ketik <b>${esc(CMD)} judul lagu</b> di chat`,`Type <b>${esc(CMD)} song title</b> in chat`);$('tip').hidden=D.buka!==false&&!!(n||R.length)}
 function onEvent(m){
   if(m.type==='lagu'){D=m;draw()}

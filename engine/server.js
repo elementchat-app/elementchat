@@ -136,6 +136,7 @@ app.post('/api/config', localOnly, express.json({ limit: '32kb' }), (req, res) =
   configs[u] = { q, state: b.state && typeof b.state === 'object' ? b.state : null };
   fs.mkdirSync(DATA, { recursive: true });
   fs.writeFileSync(CFG_FILE + '.tmp', JSON.stringify(configs)); fs.renameSync(CFG_FILE + '.tmp', CFG_FILE);
+  isiVideo(u);
   let n = 0;
   for (const room of rooms.values()) for (const c of room.clients) if (!c.dash && c.readyState === 1) { n++; c.send(JSON.stringify({ type: 'cfg', rev: revOf(u, c.kind) })); }
   res.json({ ok: true, overlays: n });
@@ -179,8 +180,32 @@ function laguOf(username) {
 }
 const laguMsg = (username) => { const d = laguOf(username); return { type: 'lagu', now: d.now, q: d.q, buka: d.buka }; };
 const judulLagu = (v) => String(v || '').replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 80);
-function kirimLagu(username) { const d = laguOf(username), room = rooms.get(username); d.at = Date.now(); if (room) broadcast(room, laguMsg(username)); }
-function lanjutLagu(d) { d.now = d.q.shift() || null; }
+function kirimLagu(username) { const d = laguOf(username), room = rooms.get(username); d.at = Date.now(); isiVideo(username); if (room) broadcast(room, laguMsg(username)); }
+function lanjutLagu(d) { putarLagu(d, d.q.shift() || null); }
+function putarLagu(d, x) { d.now = x && { ...x, mulai: Date.now() }; }
+// Video untuk template yang bergambar: hasil pencarian YouTube teratas yang boleh ditampilkan di luar YouTube.
+const BUTUH_VIDEO = new Set(['video', 'piringan', 'sampul']), videoCache = new Map();
+const detik = (v) => String(v || '').split(/[.:]/).reduce((a, x) => a * 60 + (Number(x) || 0), 0);
+async function infoVideo(id) {
+  const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return null; // 401 = pemiliknya tidak mengizinkan, 404 = tidak ada
+  const j = await r.json(); return { id, judul: txt(j.title, 120), kanal: txt(j.author_name, 60) };
+}
+async function cariVideo(judul) {
+  const k = judul.toLowerCase(); if (videoCache.has(k)) return videoCache.get(k);
+  const r = await fetch('https://www.youtube.com/results?hl=id&search_query=' + encodeURIComponent(judul), { headers: { 'user-agent': UA, cookie: 'SOCS=CAI' }, signal: AbortSignal.timeout(12_000) });
+  const m = (await r.text()).match(/var ytInitialData = (\{.*?\});<\/script>/s); if (!m) throw new Error('hasil pencarian tidak terbaca');
+  const L = [], jalan = (o) => { if (!o || typeof o !== 'object' || L.length >= 8) return; if (o.videoRenderer) L.push({ id: o.videoRenderer.videoId, durasi: detik(o.videoRenderer.lengthText && o.videoRenderer.lengthText.simpleText) }); else for (const x of Object.values(o)) jalan(x); };
+  jalan(JSON.parse(m[1]));
+  let v = null; // tanpa durasi = siaran langsung; lebih dari 12 menit biasanya kumpulan lagu
+  for (const x of L.filter((x) => /^[\w-]{11}$/.test(x.id) && x.durasi > 0 && x.durasi <= 720).slice(0, 5)) { const i = await infoVideo(x.id); if (i) { v = { ...i, durasi: x.durasi }; break; } }
+  if (videoCache.size > 300) videoCache.clear(); videoCache.set(k, v); return v;
+}
+function isiVideo(username) {
+  const n = laguOf(username).now, c = cfgOf(username); if (!n || n.video !== undefined || n.cari || !BUTUH_VIDEO.has(new URLSearchParams((c && c.q.song) || '').get('lt'))) return;
+  n.cari = true;
+  cariVideo(n.judul).catch((e) => { console.warn('cari video:', e.message); return null; }).then((v) => { n.cari = false; if (n.video !== undefined) return; n.video = v; if (laguOf(username).now === n) kirimLagu(username); });
+}
 const PANGKAT = { viewer: 0, follower: 1, friend: 1, sub: 2, mod: 3, host: 4 };
 function cekLagu(username, user, text) {
   const t = String(text).trim(), d = laguOf(username), rank = PANGKAT[user.role] || 0;
@@ -195,18 +220,23 @@ function cekLagu(username, user, text) {
   if (rank < 4 && d.q.filter((x) => (x.user.id || x.user.name) === id).length >= num(p.get('per') || 2, 20)) return;
   d.q.push({ id: ++d.no, judul, user, at: Date.now() }); kirimLagu(username);
 }
-app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), (req, res) => {
+app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), async (req, res) => {
   const b = req.body || {}, u = cleanUser(b.u), d = laguOf(u); if (!u) return res.status(400).json({ error: 'username kosong' });
   const i = d.q.findIndex((x) => x.id === b.id);
   if (b.aksi === 'cari') { // membuka hasil pencarian YouTube di browser biasa
     if (process.env.EC_APP !== '1') return res.json({ buka: false });
     bukaDiBrowser('https://www.youtube.com/results?search_query=' + encodeURIComponent(judulLagu(b.judul))); return res.json({ buka: true });
   }
-  if (b.aksi === 'putar' && i >= 0) [d.now] = d.q.splice(i, 1);
+  if (b.aksi === 'putar' && i >= 0) putarLagu(d, d.q.splice(i, 1)[0]);
   else if (b.aksi === 'hapus' && i >= 0) d.q.splice(i, 1);
   else if (b.aksi === 'lanjut') lanjutLagu(d);
   else if (b.aksi === 'kosong') { d.now = null; d.q = []; }
-  else if (b.aksi === 'terima') d.buka = b.nilai !== false;
+  else if (b.aksi === 'video' && d.now) { // ganti video dengan link sendiri, atau sembunyikan
+    const n = d.now, m = String(b.link || '').match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/), v = m && await infoVideo(m[1]).catch(() => null);
+    if (b.link && !m) return res.status(400).json({ error: 'Link YouTube tidak dikenal' });
+    if (b.link && !v) return res.status(400).json({ error: 'Video ini tidak bisa ditampilkan di luar YouTube. Coba video lain.' });
+    n.video = v || null; if (v) n.mulai = Date.now();
+  } else if (b.aksi === 'terima') d.buka = b.nilai !== false;
   else if (b.aksi === 'tambah' && judulLagu(b.judul)) d.q.push({ id: ++d.no, judul: judulLagu(b.judul), user: { id: u, name: txt(b.nama, 40) || u, role: 'host', fans: 0, avatar: txt(b.foto, 1000) }, at: Date.now() });
   kirimLagu(u); res.json(laguMsg(u));
 });
