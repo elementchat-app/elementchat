@@ -1,6 +1,6 @@
 {
   "name": "elementchat",
-  "version": "0.9.10",
+  "version": "0.9.11",
   "private": true,
   "description": "Overlay chat live TikTok bertema elemen untuk OBS",
   "scripts": {

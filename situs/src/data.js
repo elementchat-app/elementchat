@@ -35,8 +35,8 @@ export const FITUR = [
   ['Ganti tema pas lagi live', 'Coba dulu di pratinjau dengan chat aslimu. Penonton baru melihatnya setelah kamu klik Update di OBS.'],
   ['Border avatar menurut status', 'Follower, teman, subscriber, moderator, dan fans club masing-masing punya bingkai sendiri.'],
   ['Leaderboard tap tap', 'Lima penonton yang paling rajin tap tap, dihitung langsung selama live.'],
-  ['Suaramu sendiri', 'Pasang audio untuk gift, follow, atau tiap sekian ratus tap.'],
-  ['Font bebas', 'Pilih dari Google Fonts atau font yang ada di PC-mu.'],
+  ['Request lagu', 'Penonton ketik !play judul lagu, lalu antreannya tampil di stream. Kamu yang memilih mana yang diputar.'],
+  ['Suara dan font sendiri', 'Pasang audio untuk gift, follow, atau tap tap, dan pilih font dari Google Fonts atau PC-mu.'],
   ['Update sendiri', 'Kalau ada versi baru, aplikasinya memberi tahu. Kamu yang menentukan kapan dipasang.'],
 ];
 

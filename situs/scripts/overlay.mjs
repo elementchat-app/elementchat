@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), app = path.join(root, '..', 'engine', 'public'), out = path.join(root, 'public');
 const read = (f) => fs.readFileSync(path.join(app, f), 'utf8').replace(/\r\n/g, '\n'), j = (v) => JSON.stringify(v).replace(/<\//g, '<\\/');
-const FILES = ['overlay.html', 'alert.html', 'leaderboard.html', 'viewers.html'];
+const FILES = ['overlay.html', 'alert.html', 'leaderboard.html', 'viewers.html', 'lagu.html'];
 
 for (const d of ['o', 'demo']) { fs.rmSync(path.join(out, d), { recursive: true, force: true }); fs.mkdirSync(path.join(out, d), { recursive: true }); }
 for (const f of ['logo.svg', 'favicon.svg']) fs.copyFileSync(path.join(app, f), path.join(out, f));
