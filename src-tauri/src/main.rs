@@ -83,7 +83,14 @@ fn stop_engine(app: &AppHandle) {
     let st = app.state::<Engine>();
     st.quitting.store(true, Ordering::SeqCst);
     let child = st.child.lock().unwrap().take();
-    if let Some(mut c) = child { let _ = c.kill(); let _ = c.wait(); }
+    if let Some(mut c) = child {
+        // stdin ditutup = tanda untuk berhenti; mesin sempat melapor ke daftar streamer, lalu keluar sendiri
+        drop(c.stdin.take());
+        let t0 = Instant::now();
+        while t0.elapsed() < Duration::from_millis(1800) && matches!(c.try_wait(), Ok(None)) { thread::sleep(Duration::from_millis(50)); }
+        let _ = c.kill();
+        let _ = c.wait();
+    }
 }
 
 /// Menjaga mesin tetap hidup. Kalau berhenti sendiri, dinyalakan lagi.

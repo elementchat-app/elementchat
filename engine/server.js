@@ -343,5 +343,8 @@ server.on('error', (e) => {
 });
 process.on('unhandledRejection', (e) => console.warn('unhandledRejection:', e && (e.message || e)));
 // Di aplikasi desktop: ikut mati kalau aplikasinya tertutup, supaya tidak ada proses yang tertinggal.
-if (process.env.EC_APP === '1') { process.stdin.resume(); process.stdin.on('end', () => process.exit(0)); process.stdin.on('error', () => process.exit(0)); }
+let menutup = false;
+async function tutup() { if (menutup) return; menutup = true; await pusat.tutup(); process.exit(0); }
+if (process.env.EC_APP === '1') { process.stdin.resume(); process.stdin.on('end', tutup); process.stdin.on('error', tutup); }
+process.on('SIGINT', tutup); process.on('SIGTERM', tutup);
 server.listen(PORT, () => console.log(`ElementChat jalan di http://localhost:${PORT}`));
