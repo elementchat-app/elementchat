@@ -50,7 +50,7 @@ function draw(){const L=[...top0,...sims.values()].sort((a,b)=>b.n-a.n).slice(0,
   rows.forEach((r,id)=>{if(!seen.has(id)){rows.delete(id);r.el.style.opacity=0;setTimeout(()=>r.el.remove(),400)}})}
 function onEvent(m){if(m.type==='board'){top0=m.top||[];if(m.reset)sims.clear();draw()}
   else if(m.type==='like'&&m.user&&m.user.sim){const u=m.user,id=u.id||u.name,x=sims.get(id)||{n:0};clearTimeout(x.to);sims.set(id,{...u,avatar:u.avatar||demoAva(u.name),n:x.n+(m.count||1),to:DEMO?0:setTimeout(()=>{sims.delete(id);draw()},60000)});draw()}}
-if(DEMO&&AUTO){const D=[['rex_lapis','friend',0,820],['Furina99','sub',0,640],['zhongli.pillar','follower',25,590],['Ayaka_Main','mod',0,410],['Lumine','viewer',0,300],['Kaeya Fans','follower',3,260],['Nahida_Main','follower',12,190],['paimon.bukan.makanan','follower',0,150],['Traveler','viewer',0,90],['klee.boom','viewer',0,40]].map(([name,role,fans,n])=>({name,role,fans,n,avatar:demoAva(name)}));
+if(DEMO&&AUTO){const D=[['Furina','friend',0,820],['Zhongli','sub',0,640],['Mavuika','follower',25,590],['Anastasya','mod',0,410],['Nahida','viewer',0,300],['Venti','follower',3,260],['Raiden','follower',12,190],['Hu Tao','follower',0,150],['Xiao','viewer',0,90],['Klee','viewer',0,40]].map(([name,role,fans,n])=>({name,role,fans,n,avatar:demoAva(name)}));
   window.onManual=()=>{top0=[]};
   const go=()=>{if(window.MAN)return;D.forEach(x=>x.n+=Math.random()<.4?Math.random()*90|0:0);onEvent({type:'board',top:[...D].sort((a,b)=>b.n-a.n)})};go();setInterval(go,1400)}
 draw();start();

@@ -6,7 +6,7 @@ const MAKS = 7;
 const chat = ([name, role, text]) => ({ type: 'chat', user: { name, role, sim: true }, text });
 
 function OverlayChat({ elemen }) {
-  const ref = useRef(null), isi = useRef(CHAT.slice(0, 6).map(chat)), urut = useRef(6), jeda = useRef(0), [teks, setTeks] = useState('');
+  const ref = useRef(null), isi = useRef(CHAT.slice(0, 5).map(chat)), urut = useRef(5), jeda = useRef(0), [teks, setTeks] = useState('');
   const tambah = (m) => { isi.current = [...isi.current, m].slice(-MAKS); kirim(ref, m); };
   const contoh = () => tambah(chat(CHAT[urut.current++ % CHAT.length]));
   useEffect(() => {

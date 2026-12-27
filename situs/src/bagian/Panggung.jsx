@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FITUR } from '../data.js';
 import { kirim } from '../kait.js';
 
-const GIFT = { 5: ['zhongli.pillar', 'Galaxy', 1000], 4: ['Furina99', 'Confetti', 100], 3: ['Lumine', 'Rose', 1] };
+const GIFT = { 5: ['Zhongli', 'Galaxy', 1000], 4: ['Furina', 'Confetti', 100], 3: ['Nahida', 'Rose', 1] };
 const gift = (k) => ({ type: 'gift', user: { name: GIFT[k][0], role: 'follower', sim: true }, gift: { name: GIFT[k][1], diamonds: GIFT[k][2], count: 1 } });
-const follow = { type: 'follow', user: { name: 'Kaeya Fans', sim: true } };
+const follow = { type: 'follow', user: { name: 'Mavuika', sim: true } };
 const useUkur = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // overlay digambar di ukuran aslinya (sama seperti di OBS), lalu dikecilkan sesuai lebar panel

@@ -395,7 +395,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
     <div class="box" id="box"><iframe id="pv" title="Pratinjau overlay" allow="autoplay"></iframe><p id="pvW" hidden></p></div>
     <div class="simp" id="simp">
       <div class="sh"><b>Simulasi</b><label id="sObsW" title="Overlay di OBS ikut menampilkan. Matikan kalau kamu sedang live."><input type="checkbox" id="sObs"> Kirim juga ke OBS</label></div>
-      <div class="sr" data-for="chat alert top"><input type="text" id="sNm" value="Lumine" maxlength="40" aria-label="Nama penonton contoh"><select id="sRl" aria-label="Status penonton contoh"><option value="viewer">Penonton biasa</option><option value="follower">Follower</option><option value="friend">Teman</option><option value="sub">Subscriber</option><option value="mod">Moderator</option><option value="host">Host</option><option value="t1">Fans club tier 1</option><option value="t2">Fans club tier 2</option><option value="t3">Fans club tier 3</option></select></div>
+      <div class="sr" data-for="chat alert top"><input type="text" id="sNm" value="Furina" maxlength="40" aria-label="Nama penonton contoh"><select id="sRl" aria-label="Status penonton contoh"><option value="viewer">Penonton biasa</option><option value="follower">Follower</option><option value="friend">Teman</option><option value="sub">Subscriber</option><option value="mod">Moderator</option><option value="host">Host</option><option value="t1">Fans club tier 1</option><option value="t2">Fans club tier 2</option><option value="t3">Fans club tier 3</option></select></div>
       <form class="sr" id="sC" data-for="chat"><input type="text" id="sT" value="halo bang!" maxlength="200" aria-label="Isi komentar"><button class="btn">Kirim</button></form>
       <div class="chips" data-for="chat" data-ev><button data-s="rose">Gift kecil</button><button data-s="join">Penonton masuk</button><button data-s="follow">Follow</button><button data-s="share">Share</button></div>
       <p data-for="border">Klik salah satu border di kiri untuk melihatnya di chat.</p>
@@ -414,14 +414,14 @@ const MARK='<svg viewBox="0 0 376 180" fill="#fff" aria-hidden="true"><g transfo
 const elemSrc=k=>(window.ELEMS&&ELEMS[k])||`elements/${k}.png`;
 const EL=[['pyro','Pyro','#ffb27a','#e0482c'],['hydro','Hydro','#7fd4ff','#1f7fe0'],['anemo','Anemo','#9ff5d9','#2fb394'],['electro','Electro','#e2b6ff','#9a4fe0'],['dendro','Dendro','#c4f27a','#5aa62c'],['cryo','Cryo','#8ff3ff','#3f78c4'],['geo','Geo','#ffe08a','#d19a2a']];
 const TP=[['dialog','Dialog','Kotak gelap'],['transparan','Transparan','Tanpa background'],['kaca','Kaca','Buram terang'],['pita','Pita nama','Nama berwarna'],['kertas','Kertas','Catatan quest'],['ringkas','Ringkas','Satu baris']];
-const ATP=[['wish','Wish','Meteor dan bintang','<div class="al"><svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg><div class="s">★★★</div><div class="p">Lumine</div></div>'],
- ['banner','Banner','Pita dari atas','<div class="al bn"><div class="o a"></div>Lumine<svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg></div>'],
- ['pop','Pop','Avatar besar','<div class="al pp"><div class="s">★★★</div><div class="o a"></div><div class="p">Lumine</div></div>']];
+const ATP=[['wish','Wish','Meteor dan bintang','<div class="al"><svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg><div class="s">★★★</div><div class="p">Furina</div></div>'],
+ ['banner','Banner','Pita dari atas','<div class="al bn"><div class="o a"></div>Furina<svg class="ecl" viewBox="0 0 376 180" fill="currentColor" aria-hidden="true"><g transform="translate(76 0) skewX(-23)"><path d="M0 0H300A40 40 0 0 1 260 40H40V70H126A40 40 0 0 1 86 110H40V140H132V180H0Z"/><path d="M152 60H192V140H290A40 40 0 0 1 250 180H192A40 40 0 0 1 152 140Z"/></g></svg></div>'],
+ ['pop','Pop','Avatar besar','<div class="al pp"><div class="s">★★★</div><div class="o a"></div><div class="p">Furina</div></div>']];
 const VTS=[['pil','Strip','Dengan tanda LIVE'],['kartu','Kartu','Dengan logo elemen'],['polos','Polos','Tanpa background']];
 const FONTS=['Barlow Condensed','Barlow','Lilita One','Poppins','Baloo 2','Fredoka','Nunito','Quicksand','Comfortaa','Varela Round','Chewy','Luckiest Guy','Bangers','Titan One','Bungee','Black Ops One','Russo One','Orbitron','Audiowide','Teko','Bebas Neue','Anton','Oswald','Rajdhani','Exo 2','Montserrat','Inter','Roboto','Open Sans','Plus Jakarta Sans','Outfit','Lexend','Signika','Cinzel','Cormorant Garamond','Philosopher','Marcellus','Playfair Display','Merriweather','MedievalSharp','Uncial Antiqua','Pacifico','Lobster','Caveat','Patrick Hand','Kalam','Permanent Marker','Press Start 2P','VT323','Pixelify Sans','Silkscreen','Mochiy Pop One','Dela Gothic One','Zen Maru Gothic','Noto Sans JP'];
-const FTP=[['lencana','Lencana','Foto besar di atas nama','<div class="al fw"><div class="o a"></div><div class="p"><i>FOLLOWER BARU</i>Lumine</div></div>'],
- ['banner','Banner','Pita dari atas','<div class="al bn fw"><div class="o a"></div><div><i>FOLLOWER BARU</i>Lumine</div></div>'],
- ['ringkas','Ringkas','Kecil di atas layar','<div class="al fw rk"><div class="o a"></div><div><i>FOLLOWER BARU</i>Lumine</div></div>']];
+const FTP=[['lencana','Lencana','Foto besar di atas nama','<div class="al fw"><div class="o a"></div><div class="p"><i>FOLLOWER BARU</i>Furina</div></div>'],
+ ['banner','Banner','Pita dari atas','<div class="al bn fw"><div class="o a"></div><div><i>FOLLOWER BARU</i>Furina</div></div>'],
+ ['ringkas','Ringkas','Kecil di atas layar','<div class="al fw rk"><div class="o a"></div><div><i>FOLLOWER BARU</i>Furina</div></div>']];
 const FR=[[1,'Penonton biasa'],[2,'Follower'],[3,'Teman','Saling follow'],[4,'Subscriber'],[5,'Moderator'],[6,'Host','Kamu sendiri'],[7,'Fans club tier 1','t1'],[8,'Fans club tier 2','t2'],[9,'Fans club tier 3','t3']];
 const NAV=[['home','Beranda','<path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/>'],['tema','Tema elemen','<path d="M12 3l9 9-9 9-9-9zM12 8l4 4-4 4-4-4z"/>'],['chat','Overlay chat','<path d="M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5"/>'],
  ['border','Border avatar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 3-4 5-4s4 1 5 4"/>'],['alert','Alert gift & follow','<path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C7 9 7 4 9.500 4S12 9 12 9s0-5 2.500-5S17 9 12 9"/>'],['top','Leaderboard tap tap','<path d="M4 20v-7h5v7M9.500 20V6h5v14M15 20v-9h5v9M3 20h18"/>'],['view','Jumlah penonton','<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],['str','Streamer','<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2 .9 3 2.700 3 5.400"/>'],['obs','Pasang di OBS','<path d="M4 5h16v11H4zM9 20h6M12 16v4"/>']];
@@ -436,7 +436,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(getAll()))}catch(_){
 // ----- bangun isi -----
 $('nav').innerHTML=NAV.map(([k,n,i])=>`<button data-p="${k}" title="${n.replace('&','&amp;')}"><svg viewBox="0 0 24 24">${i}</svg>${n.replace('&','&amp;')}</button>`).join('');
 $('els').innerHTML=EL.map(([k,n,a,b])=>`<button class="el" data-k="${k}" style="background:${b}"><img src="${elemSrc(k)}" alt="">${n}</button>`).join('');
-$('tpls').innerHTML=TP.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="b ${k}"><u>Lumine</u><span>halo bang!</span></div></div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
+$('tpls').innerHTML=TP.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="b ${k}"><u>Furina</u><span>halo bang!</span></div></div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
 $('atpls').innerHTML=ATP.map(([k,n,s,h])=>`<button class="tp" data-k="${k}"><div class="sm">${h}</div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
 $('ftpls').innerHTML=FTP.map(([k,n,s,x])=>`<button class="tp" data-k="${k}"><div class="sm">${x}</div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
 $('vts').innerHTML=VTS.map(([k,n,s])=>`<button class="tp" data-k="${k}"><div class="sm"><div class="vw ${k}">1.250</div></div><div class="nm">${n}<small>${s}</small></div></button>`).join('');
@@ -463,7 +463,7 @@ $('upd').addEventListener('cancel',e=>{if(!UPD||UPD.tahap==='unduh'||UPD.tahap==
 // ----- streamer -----
 let SD=null;
 const SME={mati:'Sekarang mati.',menunggu:'Menunggu persetujuan pembuat ElementChat, cukup sekali.',tampil:'Aktif. Namamu tampil selama kamu live.',ditolak:'Akun ini tidak disetujui untuk tampil di daftar.'};
-async function strLoad(body){if(window.EC_PREVIEW)SD={aktif:true,online:42,tampil:!!(body&&body.tampil),hitung:true,saya:body&&body.tampil?'menunggu':'mati',streamer:[['Aether','pyro',214],['Lumine','anemo',87],['zhongli.pillar','geo',1250],['Nahida Fans','dendro',46],['paimon_lapar','cryo',19]].map(([nama,el,penonton])=>({u:nama.toLowerCase().replace(/ /g,''),nama,el,penonton}))};
+async function strLoad(body){if(window.EC_PREVIEW)SD={aktif:true,online:42,tampil:!!(body&&body.tampil),hitung:true,saya:body&&body.tampil?'menunggu':'mati',streamer:[['Anastasya','pyro',214],['Furina','anemo',87],['Zhongli','geo',1250],['Nahida','dendro',46],['Mavuika','cryo',19]].map(([nama,el,penonton])=>({u:nama.toLowerCase().replace(/ /g,''),nama,el,penonton}))};
   else try{const r=await fetch('/api/streamer',body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw 0;SD=await r.json()}catch(_){SD={aktif:true,gagal:true,saya:'mati',tampil:$('sTa').checked,hitung:$('sHi').checked}}strUI()}
 function strUI(){const d=SD||{},L=d.streamer||[];$('sMe').classList.toggle('off',!d.aktif);$('sTa').checked=!!d.tampil;$('sHi').checked=!!d.hitung;$('sSt').textContent=d.tampil&&d.saya==='mati'?'Menghubungkan…':SME[d.saya||'mati'];
   $('sOn').innerHTML=!d.aktif||d.gagal||d.online==null?'':window.EC_PREVIEW?`<b>${idn(d.online)}</b> streamer lagi memakai ElementChat (contoh)`:`<b>${idn(d.online)}</b> streamer lagi memakai ElementChat`;
@@ -506,8 +506,8 @@ $('applyB').onclick=()=>apply();
 let ws,wsT;
 // ----- beranda: angka live -----
 const EMPTY=()=>({v:null,h:{gifts:[],coins:0,follows:0,on:[]},top:[]});let HM=EMPTY();
-if(window.EC_PREVIEW)HM={v:{now:128,total:2431},top:[['Aether',1840],['Lumine',1275],['zhongli.pillar',960],['Nahida Fans',512],['paimon_lapar',344]].map(([name,n])=>({name,n})),
-  h:{coins:1236,follows:17,on:['chat','alert'],gifts:[['Aether','Galaxy',1000,1,.5],['Lumine','Rose',1,36,2],['Nahida Fans','Perfume',20,10,6]].map(([name,g,diamonds,count,m])=>({user:{name},gift:{name:g,diamonds,count},at:Date.now()-m*6e4}))}};
+if(window.EC_PREVIEW)HM={v:{now:128,total:2431},top:[['Anastasya',1840],['Furina',1275],['Zhongli',960],['Nahida',512],['Mavuika',344]].map(([name,n])=>({name,n})),
+  h:{coins:1236,follows:17,on:['chat','alert'],gifts:[['Anastasya','Galaxy',1000,1,.5],['Furina','Rose',1,36,2],['Nahida','Perfume',20,10,6]].map(([name,g,diamonds,count,m])=>({user:{name},gift:{name:g,diamonds,count},at:Date.now()-m*6e4}))}};
 const hx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),idn=n=>Number(n||0).toLocaleString('id-ID');
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'baru saja':m<60?m+' menit lalu':Math.floor(m/60)+' jam lalu'};
 const face=u=>`<span class="ph0" style="--z:38px"><span class="im">${hx([...(u.name||'?')][0].toUpperCase())}${/^https:/.test(u.avatar||'')?`<img src="${hx(u.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span></span>`;
@@ -581,7 +581,7 @@ function draw(now){const L=!!S.user, al=$('al').checked, E=EL.find(x=>x[0]===S.s
   const a=+$('f2').value,b=+$('f3').value;$('frs').querySelector('[data-t=t1]').textContent=`Level 1-${a-1}`;$('frs').querySelector('[data-t=t2]').textContent=`Level ${a}-${b-1}`;$('frs').querySelector('[data-t=t3]').textContent=`Level ${b} ke atas`;
   const lk=(f,q)=>`${BASE}/${f}.html${cfgOk?'':'?'+q}`;
   $('out').value=lk('overlay',chatQ());const a2=(k)=>al?cfgOk?lk(k,''):`${BASE}/alert.html?${alertQ()}&isi=${k}`:'';$('gout').value=a2('gift');$('aout').value=a2('follow');$('tout').value=lk('leaderboard',topQ());$('vout').value=lk('viewers',viewQ());
-  $('jtw').classList.toggle('off',!$('join').checked);$('jtx').textContent='Lumine '+($('jt').value.trim()||'join');dirtyUI();
+  $('jtw').classList.toggle('off',!$('join').checked);$('jtx').textContent='Furina '+($('jt').value.trim()||'join');dirtyUI();
   $('obsT').textContent=wh(420,110+62*$('tn').value,+$('tsc').value);$('obsV').textContent=wh(400,120,+$('vsc').value);
   $('tbgv').textContent=$('tbg').value+'%';$('vbgv').textContent=$('vbg').value+'%';$('vbw').classList.toggle('off',S.vt==='polos');$('tbox').classList.toggle('off',!$('tapon').checked);
   const mati='Alert sedang mati. Nyalakan di menu Alert gift & follow.';$('obsA').classList.toggle('off',!al);$('obsF').classList.toggle('off',!al);$('obsAp').textContent=al?'Width 900, Height 600. Hanya gift.':mati;$('obsFp').textContent=al?'Width 900, Height 600. Follow, subscribe, share, dan tap tap.':mati;
@@ -645,12 +645,12 @@ $('sG').onclick=e=>{const b=e.target.closest('button');if(b)sim({type:'gift',gif
 all('[data-ev]').forEach(x=>x.onclick=e=>{const b=e.target.closest('button');if(b)sim(b.dataset.s==='rose'?{type:'gift',gift:{name:'Rose',diamonds:1,count:1}}:{type:b.dataset.s})});
 $('sC').onsubmit=e=>{e.preventDefault();const t=$('sT').value.trim();if(t)sim({type:'chat',text:t})};
 $('frs').onclick=e=>{const b=e.target.closest('.fr');if(!b)return;const n=+b.dataset.n,f=FR.find(x=>x[0]===n);
-  sim({type:'chat',text:f[1],user:{sim:true,name:'Lumine',role:['','viewer','follower','friend','sub','mod','host'][n]||'follower',fans:tier('t'+(n-6))}})};
+  sim({type:'chat',text:f[1],user:{sim:true,name:'Furina',role:['','viewer','follower','friend','sub','mod','host'][n]||'follower',fans:tier('t'+(n-6))}})};
 $('sVb').onclick=()=>{const n=Math.max(0,+$('sV').value||0);sim({type:'viewers',now:n,total:n*9})};
 let pq=0,pT;$('pad').onclick=()=>{pc++;pq++;$('padN').textContent=pc+'x';if(!pT)pT=setTimeout(()=>{sim({type:'like',count:pq});pq=0;pT=0},180)};
 let rT;const rEnd=()=>{clearInterval(rT);rT=0;$('sR').textContent='Mulai tes 20 detik'};
 $('sR').onclick=()=>{if(rT)return rEnd();
-  const N=['Kaeya Fans','rex_lapis','Furina99','Ayaka_Main','zhongli.pillar','Nahida_Main'],C=['halo bang!','gacha dong','mantap bang','primo gua tinggal 160','pity berapa?','gas abyss'],R=['viewer','follower','friend','sub','mod'],p=a=>a[Math.random()*a.length|0];let n=0;$('sR').textContent='Berhenti';
+  const N=['Furina','Zhongli','Mavuika','Anastasya','Nahida'],C=['halo bang!','gacha dong','mantap bang','primo gua tinggal 160','pity berapa?','gas abyss'],R=['viewer','follower','friend','sub','mod'],p=a=>a[Math.random()*a.length|0];let n=0;$('sR').textContent='Berhenti';
   rT=setInterval(()=>{if(++n>40)return rEnd();
     if(n%4===1)sim({type:'viewers',now:1200+(Math.random()*200|0),total:9000+n*13},true);
     const u={sim:true,name:p(N),role:p(R),fans:Math.random()<.3?p([3,12,25]):0},x=Math.random();

@@ -19,14 +19,16 @@ export const cariElemen = (k) => ELEMEN.find((e) => e[0] === k) || ELEMEN[5];
 
 // chat contoh di bagian atas: nama, status, isi
 export const CHAT = [
-  ['Lumine', 'viewer', 'halo bang!'],
-  ['Kaeya Fans', 'follower', 'gacha Anastasya gak nih'],
-  ['rex_lapis', 'friend', '!play kaze no uta'],
-  ['Ayaka_Main', 'sub', 'primo gua tinggal 160 😭'],
-  ['Furina99', 'mod', 'jangan lupa minum ya'],
-  ['zhongli.pillar', 'viewer', 'pity berapa bang?'],
-  ['paimon.bukan.makanan', 'follower', 'mantap bang 🔥'],
-  ['Nahida Fans', 'friend', 'bang, tim abyss-nya siapa aja?'],
+  ['Furina', 'viewer', 'halo bang!'],
+  ['Zhongli', 'follower', 'gacha Anastasya gak nih'],
+  ['Mavuika', 'friend', '!play kaze no uta'],
+  ['Anastasya', 'sub', 'primo gua tinggal 160 😭'],
+  ['Nahida', 'mod', 'jangan lupa minum ya'],
+  ['Furina', 'viewer', 'pity berapa bang?'],
+  ['Zhongli', 'follower', 'mantap bang 🔥'],
+  ['Mavuika', 'friend', 'bang, tim abyss-nya siapa aja?'],
+  ['Anastasya', 'sub', 'akhirnya live juga'],
+  ['Nahida', 'mod', 'spill build dong'],
 ];
 
 export const FITUR = [

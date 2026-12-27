@@ -10,7 +10,7 @@ export function useRilis() {
   useEffect(() => {
     fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((x) => (x.ok ? x.json() : null)).then((d) => {
       const a = d?.assets.find((x) => /-setup\.exe$/.test(x.name));
-      if (a) setR({ link: a.browser_download_url, teks: ` Versi ${d.tag_name.replace('v', '')}, ${Math.round(a.size / 1048576)} MB.` });
+      if (a) setR({ link: a.browser_download_url, teks: ` Versi ${d.tag_name.replace('v', '')}, ${Math.round(a.size / 1048576)}\u00a0MB.` });
     }).catch(() => {});
   }, []);
   return r;
