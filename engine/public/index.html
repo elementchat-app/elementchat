@@ -73,6 +73,16 @@ input[type=range]{width:100%;accent-color:var(--c1)}
 
 .apply{margin-top:auto;padding:0 6px 14px}.apply p{margin:0 0 9px;font-size:13.5px;color:var(--mut)}.apply .btn{width:calc(100% - 12px);margin:0 6px}.apply:not([hidden])+.acct{margin-top:0}.apply[hidden],.apply [hidden]{display:none}.apply .btn:disabled{opacity:.55;cursor:default}
 .jt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.jt>input{width:180px;flex:none}
+/* jendela update (dibuka oleh aplikasi desktop) */
+.upd{border:0;padding:0;background:var(--card);color:var(--tx);width:min(440px,calc(100vw - 32px));border-radius:3px 3px 28px 3px;overflow:hidden}.upd::backdrop{background:#0b0b0dcc}
+.upd .hd{position:relative;height:112px;background:color-mix(in srgb,var(--c2) 40%,#101014);overflow:hidden;isolation:isolate}
+.upd .hd:before{content:'';position:absolute;z-index:-1;inset:-2px -40% -2px 56%;transform:skewX(-14deg);background:var(--c2)}
+.upd .hd:after{content:'';position:absolute;z-index:-1;right:-6px;top:50%;height:130%;aspect-ratio:1;transform:translateY(-50%);background:var(--c1);opacity:.28;-webkit-mask:var(--elm) center/contain no-repeat;mask:var(--elm) center/contain no-repeat}
+.upd .hd b{position:absolute;left:24px;bottom:18px;font:italic 800 46px/1 'Barlow Condensed',sans-serif;color:#fff}
+.upd .bd{padding:22px 24px 24px}.upd h2{margin:0 0 8px;font-size:26px}.upd p{margin:0;color:var(--mut);line-height:1.5}.upd p.wr{color:var(--tx);border-left:3px solid var(--c1);padding-left:12px;margin-top:12px}
+.upd .ac{display:flex;gap:12px;margin-top:22px;justify-content:flex-end}.upd .ac:empty{display:none}
+.upd .pg{height:10px;margin-top:18px;background:#0e0e10;transform:skewX(-14deg);overflow:hidden}.upd .pg i{display:block;height:100%;background:var(--c1);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.upd .pg i{transition:none}}
 /* streamer */
 .son{margin:-10px 0 22px;color:var(--mut)}.son b{font:italic 800 30px/1 'Barlow Condensed',sans-serif;color:var(--c1);margin-right:4px}
 .sl{list-style:none;margin:0 0 34px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -396,6 +406,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
     </div></aside>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
+<dialog class="upd" id="upd" aria-labelledby="updH"><div class="hd"><b id="updV"></b></div><div class="bd"><h2 id="updH"></h2><p id="updP"></p><p class="wr" id="updW" hidden></p><div class="pg" id="updG" hidden><i></i></div><div class="ac" id="updA"></div></div></dialog>
 <script>
 const $=id=>document.getElementById(id), all=(s,r=document)=>[...r.querySelectorAll(s)];
 const BASE=window.EC_BASE||location.origin, KEY='elementchat';
@@ -436,6 +447,19 @@ let pc=0;
 function go(p){if(!S.user)p='home';pc=0;$('padN').textContent='';page=p;all('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
   $('main').classList.toggle('pv',p in PV);if(PV[p])tab=PV[p];$('segT').style.display=p==='tema'?'':'none';all('[data-for]',$('simp')).forEach(x=>x.hidden=!x.dataset.for.split(' ').includes(p));$('simp').style.display=p==='tema'?'none':'';if(p==='chat')fontUI();if(p==='alert')soundUI();if(p==='str')strLoad();
   $('p-'+p).scrollTop=0;draw(true);}
+// ----- jendela update -----
+let UPD=null;const app2=x=>{location.href='/__aplikasi/'+x};
+window.ecUpdate=d=>{UPD=d;const E=$('upd'),v=d.versi||(UPD.versi=E.dataset.v||''),live=status==='live';if(d.versi)E.dataset.v=d.versi;
+  const T={ada:['Versi baru sudah siap',`Kamu sekarang memakai ${hx(d.sekarang)}. Akun, tampilan, dan link di OBS tetap sama.`],unduh:['Mengunduh update',`${+d.persen||0}% selesai. Overlay masih jalan seperti biasa.`],pasang:['Memasang update','ElementChat menutup sebentar, lalu terbuka lagi sendiri.'],terbaru:['Sudah versi terbaru',`Kamu memakai ElementChat ${hx(d.sekarang)}.`],gagal:[d.cek?'Belum bisa mengecek update':'Update belum berhasil','Cek internetmu, lalu coba lagi. Versi yang sekarang tetap bisa dipakai.']}[d.tahap];if(!T)return;
+  $('updV').textContent=d.tahap==='terbaru'?d.sekarang:v;$('updH').textContent=T[0];$('updP').innerHTML=T[1];
+  $('updW').hidden=d.tahap!=='ada';$('updW').textContent=live?'Kamu sedang live. Kalau diupdate sekarang, overlay di OBS hilang beberapa detik. Lebih aman setelah live selesai.':'Waktu dipasang, overlay di OBS hilang beberapa detik lalu muncul lagi.';
+  $('updG').hidden=d.tahap!=='unduh'&&d.tahap!=='pasang';$('updG').firstElementChild.style.width=(d.tahap==='pasang'?100:+d.persen||0)+'%';
+  const B=(t,a,m)=>`<button class="btn ${m?'':'s'}" data-a="${a}">${t}</button>`;
+  $('updA').innerHTML=d.tahap==='ada'?(live?B('Update sekarang','update')+B('Nanti saja','nanti',1):B('Nanti','nanti')+B('Update sekarang','update',1)):d.tahap==='gagal'&&!d.cek?B('Tutup','nanti')+B('Coba lagi','update',1):d.tahap==='unduh'||d.tahap==='pasang'?'':B('Tutup','nanti',1);
+  if(!E.open)E.showModal();const m=$('updA').querySelector('.btn:not(.s)');if(m)m.focus()};
+$('updA').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='nanti')$('upd').close();app2(b.dataset.a)};
+$('upd').addEventListener('cancel',e=>{if(!UPD||UPD.tahap==='unduh'||UPD.tahap==='pasang')e.preventDefault();else app2('nanti')});
+
 // ----- streamer -----
 let SD=null;
 const SME={mati:'Sekarang mati.',menunggu:'Menunggu persetujuan pembuat ElementChat, cukup sekali.',tampil:'Aktif. Namamu tampil selama kamu live.',ditolak:'Akun ini tidak disetujui untuk tampil di daftar.'};

@@ -11,13 +11,15 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+use serde_json::json;
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    webview::PageLoadEvent,
     AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
-use tauri_plugin_updater::UpdaterExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_updater::{Update, UpdaterExt};
 
 // Jangan diganti: link yang sudah terpasang di OBS memakai port ini.
 const PORT: u16 = 3000;
@@ -26,6 +28,20 @@ const PORT: u16 = 3000;
 struct Engine {
     child: Mutex<Option<Child>>,
     quitting: AtomicBool,
+}
+
+/// Keadaan update. Tampilannya digambar oleh dashboard (fungsi ecUpdate di index.html).
+#[derive(Default)]
+struct Updating {
+    shown: Mutex<Option<String>>,
+    found: Mutex<Option<Update>>,
+    busy: AtomicBool,
+}
+
+fn show_update(app: &AppHandle, state: serde_json::Value) {
+    let js = format!("window.ecUpdate&&ecUpdate({state})");
+    *app.state::<Updating>().shown.lock().unwrap() = Some(js.clone());
+    if let Some(w) = app.get_webview_window("dashboard") { let _ = w.eval(js); }
 }
 
 /// Siapa yang menjawab di port kita: Some(true) = ElementChat, Some(false) = aplikasi lain, None = kosong.
@@ -111,6 +127,16 @@ fn open_dashboard(app: &AppHandle) {
         }
         let url = format!("http://localhost:{PORT}/").parse().unwrap();
         if let Err(e) = WebviewWindowBuilder::new(&app, "dashboard", WebviewUrl::External(url))
+            // tombol di jendela update "membuka" alamat ini; ditangkap di sini, tidak pernah benar-benar dibuka
+            .on_navigation({ let app = app.clone(); move |u| match u.path() {
+                "/__aplikasi/update" => { install_update(&app); false }
+                "/__aplikasi/nanti" => { *app.state::<Updating>().shown.lock().unwrap() = None; false }
+                _ => true,
+            }})
+            .on_page_load(|w, p| if p.event() == PageLoadEvent::Finished {
+                let js = w.state::<Updating>().shown.lock().unwrap().clone();
+                if let Some(js) = js { let _ = w.eval(js); }
+            })
             .title("ElementChat").inner_size(1360.0, 860.0).min_inner_size(420.0, 520.0).center().build()
         {
             eprintln!("jendela gagal dibuka: {e}");
@@ -119,9 +145,9 @@ fn open_dashboard(app: &AppHandle) {
 }
 
 fn check_update(app: &AppHandle, manual: bool) {
+    if app.state::<Updating>().busy.load(Ordering::SeqCst) { if manual { open_dashboard(app) } return; }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let say = |m: &str| app.dialog().message(m).title("ElementChat").show(|_| {});
         let h = app.clone();
         let found = match app.updater_builder().on_before_exit(move || stop_engine(&h)).build() {
             Ok(u) => u.check().await.map_err(|e| e.to_string()),
@@ -129,20 +155,38 @@ fn check_update(app: &AppHandle, manual: bool) {
         };
         match found {
             Ok(Some(up)) => {
-                let text = format!("ElementChat {} sudah tersedia (sekarang {}).\n\nWaktu diupdate, overlay di OBS mati sebentar lalu menyala lagi. Kalau sedang live, pilih Nanti.", up.version, up.current_version);
-                let d = app.dialog().clone();
-                let yes = tauri::async_runtime::spawn_blocking(move || d.message(text).title("Versi baru")
-                    .buttons(MessageDialogButtons::OkCancelCustom("Update sekarang".into(), "Nanti".into())).blocking_show()).await.unwrap_or(false);
-                if yes {
-                    if let Err(e) = up.download_and_install(|_, _| {}, || {}).await {
-                        eprintln!("update gagal: {e}");
-                        say("Update gagal. Cek internetmu, lalu coba lagi dari ikon ElementChat di dekat jam.");
-                    }
-                }
+                let state = json!({ "tahap": "ada", "versi": up.version, "sekarang": up.current_version });
+                *app.state::<Updating>().found.lock().unwrap() = Some(up);
+                show_update(&app, state);
             }
-            Ok(None) => if manual { say("Kamu sudah memakai versi terbaru.") },
-            Err(e) => { eprintln!("cek update gagal: {e}"); if manual { say("Belum bisa mengecek update. Coba lagi nanti.") } }
+            Ok(None) => if manual { show_update(&app, json!({ "tahap": "terbaru", "sekarang": app.package_info().version.to_string() })) },
+            Err(e) => { eprintln!("cek update gagal: {e}"); if manual { show_update(&app, json!({ "tahap": "gagal", "cek": true })) } }
         }
+        if manual { open_dashboard(&app) }
+    });
+}
+
+fn install_update(app: &AppHandle) {
+    let st = app.state::<Updating>();
+    let Some(up) = st.found.lock().unwrap().clone() else { return };
+    if st.busy.swap(true, Ordering::SeqCst) { return }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        show_update(&app, json!({ "tahap": "unduh", "persen": 0 }));
+        let (a, b, mut got, mut last) = (app.clone(), app.clone(), 0u64, 0u64);
+        let done = up.download_and_install(
+            move |n, total| {
+                got += n as u64;
+                let pct = total.filter(|t| *t > 0).map_or(0, |t| (got * 100 / t).min(100));
+                if pct != last { last = pct; show_update(&a, json!({ "tahap": "unduh", "persen": pct })) }
+            },
+            move || show_update(&b, json!({ "tahap": "pasang" })),
+        ).await;
+        if let Err(e) = done {
+            eprintln!("update gagal: {e}");
+            show_update(&app, json!({ "tahap": "gagal" }));
+        }
+        app.state::<Updating>().busy.store(false, Ordering::SeqCst);
     });
 }
 
@@ -161,6 +205,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Engine::default())
+        .manage(Updating::default())
         .setup(|app| {
             let h = app.handle().clone();
             let menu = Menu::with_items(app, &[
