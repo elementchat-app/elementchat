@@ -7,12 +7,10 @@ pf = pathlib.Path(__file__).parent / 'preview-profile.json'  # opsional: contoh 
 prof = json.loads(pf.read_text()) if pf.exists() else {}
 common = '<script>\n' + (P / 'common.js').read_text() + '</script>'
 src = {f: (P / f).read_text().replace('<script src="common.js"></script>', common) for f in ['overlay.html', 'alert.html', 'leaderboard.html', 'viewers.html']}
-bgs = {p.stem: 'data:image/jpeg;base64,' + base64.b64encode(p.read_bytes()).decode() for p in sorted((P / 'bg').glob('*.jpg'))}
 inject = f"""<script>
 window.EC_BASE='http://localhost:3000';
 window.FRAMES={json.dumps(frames)};
 window.EC_PROFILE={json.dumps(prof)};
-window.BGS={json.dumps(bgs)};
 window.ELEMS={json.dumps(elems)};
 window.EC_SRC={json.dumps(src).replace('</','<\\/')};
 window.EC_PREVIEW=function(file,q,id){{

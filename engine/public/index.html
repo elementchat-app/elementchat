@@ -391,7 +391,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
 
   <!-- PRATINJAU -->
   <aside class="prev"><div class="bar"><div class="seg" id="segT"><button data-t="chat">Chat</button><button data-t="alert">Alert</button></div><div class="seg" id="segL" hidden><button data-l="1" title="Chat, gift, dan angka asli dari live-mu"><i class="ld"></i>Live</button><button data-l="0">Contoh</button></div><span class="sp"></span>
-    <div class="seg" id="segB"><button data-b="tema">Tema</button><button data-b="gelap">Gelap</button><button data-b="ramai">Ramai</button><button data-b="terang">Terang</button></div><button class="btn s" id="ulang" style="padding:9px 14px;font-size:13px">Ulangi</button></div>
+    <button class="btn s" id="ulang" style="padding:9px 14px;font-size:13px">Ulangi</button></div>
     <div class="box" id="box"><iframe id="pv" title="Pratinjau overlay" allow="autoplay"></iframe><p id="pvW" hidden></p></div>
     <div class="simp" id="simp">
       <div class="sh"><b>Simulasi</b><label id="sObsW" title="Overlay di OBS ikut menampilkan. Matikan kalau kamu sedang live."><input type="checkbox" id="sObs"> Kirim juga ke OBS</label></div>
@@ -552,10 +552,7 @@ let pend=null;$('pv').onload=()=>{setTimeout(fillPv,120);if(!pend)return;const e
 FIELDS.forEach(k=>$(k).addEventListener('input',()=>draw()));
 $('segT').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;draw(true)}};
 function segOn(){all('#segT button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
-const BG=k=>(window.BGS&&BGS[k])||`bg/${k}.jpg`;let bgk='tema';try{localStorage.removeItem(KEY+'-bg');bgk=localStorage.getItem(KEY+'-bgk2')||'tema'}catch(_){}
-function setBg(k){bgk=k;$('box').classList.toggle('tm',k==='tema');$('box').style.backgroundImage=k==='tema'?'none':`url("${BG(k)}")`;all('button',$('segB')).forEach(x=>x.classList.toggle('on',x.dataset.b===k));try{localStorage.setItem(KEY+'-bgk2',k)}catch(_){}}
-$('segB').onclick=e=>{const b=e.target.dataset.b;if(b)setBg(b)};
-setBg(bgk);
+$('box').classList.add('tm'); // latar pratinjau selalu mengikuti elemen
 $('ulang').onclick=()=>draw(true);
 
 // ----- link -----
