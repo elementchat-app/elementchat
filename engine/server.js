@@ -454,9 +454,38 @@ function setStatus(room, status, info) {
   broadcast(room, { type: 'status', status, info: info || '' });
 }
 
+// Setelah live selesai, TikTok masih mengizinkan tersambung ke ruang lamanya, jadi "tersambung" belum tentu live.
+// Status 2 = sedang live, 4 = selesai. null = TikTok tidak menjawab dengan jelas.
+async function cekLive(username) {
+  try {
+    const r = await fetch(`https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=${username}`, { headers: { 'user-agent': UA, referer: 'https://www.tiktok.com/' }, signal: AbortSignal.timeout(10_000) });
+    const d = (await r.json()).data || {}, l = d.liveRoom || {}, st = l.status || (d.user || {}).status;
+    return st ? { live: st === 2, room: String((d.user || {}).roomId || ''), mulai: Number(l.startTime) * 1000 || 0 } : null;
+  } catch { return null; }
+}
+const jamRuang = (id) => { try { return Number(BigInt(id) >> 32n) * 1000; } catch { return 0; } }; // nomor ruang menyimpan jam dibuatnya
+// sampai 0.9.15, ruang lama ikut tercatat sebagai live baru; catatan yang jamnya tidak cocok dibuang
+for (const j of Object.values(jam)) for (const [id, [a]] of Object.entries(j)) if (Math.abs(a - jamRuang(id)) > 15 * 60_000) delete j[id];
+function liveSelesai(username, room) {
+  catatJam(username, room); room.mulai = 0; room.viewers = null; setStatus(room, 'ended'); sendHome(username);
+  broadcast(room, { type: 'viewers', now: 0, total: 0 }); dropConn(room); scheduleRetry(username);
+}
+// siaran yang putus tanpa pemberitahuan: kalau lama tidak ada kabar, tanyakan lagi
+setInterval(async () => {
+  for (const [u, room] of rooms) {
+    if (room.status !== 'live' || Date.now() - (room.kabar || 0) < 60_000) continue;
+    const c = room.conn, k = await cekLive(u); room.kabar = Date.now();
+    if (k && !k.live && room.status === 'live' && room.conn === c) liveSelesai(u, room);
+  }
+}, 30_000).unref();
+
 async function connectRoom(username) {
   const room = rooms.get(username);
-  if (!room || room.conn) return;
+  if (!room || room.conn || room.cek) return;
+  room.cek = true; if (room.status !== 'offline') setStatus(room, 'connecting');
+  const kini = await cekLive(username); room.cek = false;
+  if (room.conn || rooms.get(username) !== room) return;
+  if (kini && !kini.live) { room.mulai = 0; if (room.status !== 'offline') { setStatus(room, 'offline'); sendHome(username); } scheduleRetry(username); return; }
   const conn = new TikTokLiveConnection(username, { processInitialData: false, enableExtendedGiftInfo: true });
   room.conn = conn;
   setStatus(room, 'connecting');
@@ -478,6 +507,7 @@ async function connectRoom(username) {
     broadcast(room, { type: 'like', user, count, total: addTaps(username, user, count) });
   });
   conn.on(WebcastEvent.ROOM_USER, (d) => {
+    room.kabar = Date.now();
     room.viewers = { type: 'viewers', now: Number(d.total) || 0, total: Number(d.totalUser) || 0 };
     broadcast(room, room.viewers);
   });
@@ -500,15 +530,15 @@ async function connectRoom(username) {
     const b = boardOf(username); b.at = Date.now(); b.coins += ev.gift.diamonds * ev.gift.count;
     b.gifts = [{ user: ev.user, gift: ev.gift, at: Date.now() }, ...b.gifts].slice(0, 6); sendHome(username);
   });
-  conn.on(WebcastEvent.STREAM_END, () => { catatJam(username, room); setStatus(room, 'ended'); sendHome(username); room.viewers = null; broadcast(room, { type: 'viewers', now: 0, total: 0 }); dropConn(room); scheduleRetry(username); /* live berikutnya terdeteksi sendiri */ });
+  conn.on(WebcastEvent.STREAM_END, () => { if (room.conn === conn) liveSelesai(username, room); /* live berikutnya terdeteksi sendiri */ });
   conn.on(ControlEvent.DISCONNECTED, () => { if (room.conn === conn) { dropConn(room); scheduleRetry(username); } });
   conn.on(ControlEvent.ERROR, (e) => console.warn(`[${username}] error:`, e && (e.info || e.message || e)));
 
   try {
     await conn.connect();
-    room.retry = 0;
     const info = (conn.roomInfo && conn.roomInfo.data) || {}, id = String(conn.roomId || info.id_str || Date.now()), b = boardOf(username);
-    const mulai = Number(info.create_time) * 1000; room.roomId = id; room.mulai = mulai > 0 && mulai <= Date.now() ? mulai : Date.now();
+    if (!kini && info.status !== 2) throw new Error('belum pasti live: ' + (info.status || 'TikTok tidak memberi status'));
+    const mulai = Number(info.create_time) * 1000 || (kini && kini.mulai) || jamRuang(id); room.retry = 0; room.kabar = Date.now(); room.roomId = id; room.mulai = mulai > 0 && mulai <= Date.now() ? mulai : Date.now();
     if (b.roomId !== id) { b.roomId = id; b.likes = 0; } // total like dihitung per live
     setStatus(room, 'live'); catatJam(username, room); sendHome(username);
     console.log(`[${username}] tersambung`);
