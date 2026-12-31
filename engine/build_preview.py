@@ -6,7 +6,7 @@ elems = {p.stem: 'data:image/png;base64,' + base64.b64encode(p.read_bytes()).dec
 pf = pathlib.Path(__file__).parent / 'preview-profile.json'  # opsional: contoh profil untuk pratinjau
 prof = json.loads(pf.read_text()) if pf.exists() else {}
 common = '<script>\n' + (P / 'common.js').read_text() + '</script>'
-src = {f: (P / f).read_text().replace('<script src="common.js"></script>', common) for f in ['overlay.html', 'alert.html', 'leaderboard.html', 'viewers.html', 'lagu.html']}
+src = {f: (P / f).read_text().replace('<script src="common.js"></script>', common) for f in ['overlay.html', 'alert.html', 'leaderboard.html', 'viewers.html', 'lagu.html', 'uid.html']}
 inject = f"""<script>
 window.EC_BASE='http://localhost:3000';
 window.FRAMES={json.dumps(frames)};

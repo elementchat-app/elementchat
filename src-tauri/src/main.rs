@@ -18,6 +18,7 @@ use tauri::{
     webview::PageLoadEvent,
     AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
+use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
@@ -62,6 +63,8 @@ fn show_update(app: &AppHandle, state: serde_json::Value) {
 
 /// Siapa yang menjawab di port kita: Some(true) = ElementChat, Some(false) = aplikasi lain, None = kosong.
 fn probe() -> Option<bool> { health().map(|b| b.contains("\"app\":\"ElementChat\"")) }
+
+fn musik() -> bool { health().is_some_and(|b| b.contains("\"musik\":true")) }
 
 fn health() -> Option<String> {
     let mut s = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, PORT)), Duration::from_millis(400)).ok()?;
@@ -143,10 +146,15 @@ fn fatal(app: &AppHandle, msg: &str) {
 }
 
 /// Membuka dashboard. Selalu di thread sendiri: membuat jendela dari event tray bisa macet di Windows.
-fn open_dashboard(app: &AppHandle) {
+fn nyala_js(app: &AppHandle) -> String { format!("window.ecNyala&&ecNyala({})", app.autolaunch().is_enabled().unwrap_or(false)) }
+fn open_dashboard(app: &AppHandle) { jendela(app, true) }
+
+/// `tampil` = false: jendela disiapkan tersembunyi, hanya supaya request lagu ada suaranya.
+fn jendela(app: &AppHandle, tampil: bool) {
     let app = app.clone();
     thread::spawn(move || {
         if let Some(w) = app.get_webview_window("dashboard") {
+            if !tampil { return; }
             let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus();
             return;
         }
@@ -155,6 +163,14 @@ fn open_dashboard(app: &AppHandle) {
             // tombol di jendela update "membuka" alamat ini; ditangkap di sini, tidak pernah benar-benar dibuka
             .on_navigation({ let app = app.clone(); move |u| match u.path() {
                 "/__aplikasi/update" => { install_update(&app); false }
+                // nyala bersama Windows, diatur dari halaman Pasang di OBS
+                p @ ("/__aplikasi/nyala/0" | "/__aplikasi/nyala/1") => {
+                    let a = app.autolaunch();
+                    let r = if p.ends_with('1') { a.enable() } else { a.disable() };
+                    if let Err(e) = r { eprintln!("nyala otomatis: {e}"); }
+                    if let Some(w) = app.get_webview_window("dashboard") { let _ = w.eval(nyala_js(&app)); }
+                    false
+                }
                 "/__aplikasi/nanti" => { *app.state::<Updating>().shown.lock().unwrap() = None; false }
                 _ => true,
             }})
@@ -162,8 +178,9 @@ fn open_dashboard(app: &AppHandle) {
                 refresh_tray(w.app_handle()); // dashboard memuat ulang setelah bahasanya diganti
                 let js = w.state::<Updating>().shown.lock().unwrap().clone();
                 if let Some(js) = js { let _ = w.eval(js); }
+                let _ = w.eval(nyala_js(w.app_handle()));
             })
-            .title("ElementChat").inner_size(1360.0, 860.0).min_inner_size(420.0, 520.0).center().build()
+            .title("ElementChat").inner_size(1360.0, 860.0).min_inner_size(420.0, 520.0).center().visible(tampil).build()
         {
             eprintln!("jendela gagal dibuka: {e}");
         }
@@ -228,6 +245,7 @@ fn tray_hint(app: &AppHandle) {
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| open_dashboard(app)))
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--diam"])))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Engine::default())
@@ -263,8 +281,13 @@ fn main() {
                     if t0.elapsed() > Duration::from_secs(40) { return fatal(&h, tr(&h, "ElementChat gagal dijalankan. Coba buka ulang aplikasinya.", "ElementChat could not start. Try reopening the app.")); }
                     thread::sleep(Duration::from_millis(150));
                 }
-                open_dashboard(&h);
+                if !std::env::args().any(|a| a == "--diam") { open_dashboard(&h); } // dinyalakan Windows: cukup di tray
                 check_update(&h, false);
+                loop {
+                    thread::sleep(Duration::from_secs(4));
+                    if h.state::<Engine>().quitting.load(Ordering::SeqCst) { return; }
+                    if h.get_webview_window("dashboard").is_none() && musik() { jendela(&h, false) }
+                }
             });
             Ok(())
         })
@@ -276,7 +299,7 @@ fn main() {
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         RunEvent::WindowEvent { label, event: WindowEvent::CloseRequested { api, .. }, .. } => {
             // request lagu dibunyikan oleh dashboard: selama dipakai, jendelanya disembunyikan saja supaya lagunya tidak berhenti
-            if health().is_some_and(|b| b.contains("\"musik\":true")) {
+            if musik() {
                 api.prevent_close();
                 if let Some(w) = app.get_webview_window(&label) { let _ = w.hide(); }
             }

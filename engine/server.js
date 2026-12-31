@@ -23,7 +23,7 @@ const PUB = path.join(__dirname, 'public');
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const CFG_FILE = path.join(DATA, 'config.json');
 // gift & follow memakai alert.html yang sama, isinya dipisah. 'alert' = link lama, isinya dua-duanya.
-const KINDS = { chat: 'overlay.html', gift: 'gift.html', follow: 'follow.html', alert: 'alert.html', top: 'leaderboard.html', view: 'viewers.html', song: 'lagu.html' };
+const KINDS = { chat: 'overlay.html', gift: 'gift.html', follow: 'follow.html', alert: 'alert.html', top: 'leaderboard.html', view: 'viewers.html', song: 'lagu.html', uid: 'uid.html' };
 const FILE = (k) => (k === 'gift' || k === 'follow' ? 'alert.html' : KINDS[k]);
 const LOOK = (k) => (k === 'gift' || k === 'follow' ? 'alert' : k); // tampilan yang dipakai
 let configs = {};
@@ -115,7 +115,7 @@ const txt = (v, n) => String(v === undefined || v === null ? '' : v).slice(0, n)
 const num = (v, max) => Math.min(max, Math.max(1, Math.floor(Number(v)) || 1));
 app.post('/api/simulate', localOnly, express.json({ limit: '4kb' }), (req, res) => {
   const b = req.body || {}, m = b.event || {}, mu = m.user || {};
-  if (!['chat', 'gift', 'follow', 'sub', 'share', 'join', 'like', 'viewers', 'req'].includes(m.type)) return res.status(400).json({ error: 'jenis event tidak dikenal' });
+  if (!['chat', 'gift', 'follow', 'sub', 'share', 'join', 'like', 'viewers', 'req', 'antre'].includes(m.type)) return res.status(400).json({ error: 'jenis event tidak dikenal' });
   const role = ['viewer', 'follower', 'friend', 'sub', 'mod', 'host'].includes(mu.role) ? mu.role : 'viewer';
   const ev = { type: m.type, user: { sim: true, id: 'sim:' + txt(mu.name, 40), name: txt(mu.name, 40) || 'Penonton', role, fans: Math.min(99, Math.max(0, Number(mu.fans) || 0)), avatar: '' } };
   if (m.type === 'chat') ev.text = txt(m.text, 200);
@@ -133,7 +133,7 @@ function simpanCfg() { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync
 app.get('/api/config', localOnly, (req, res) => res.json({ ...cfgOf(cleanUser(req.query.u)), active: followed(''), v: 2 }));
 app.post('/api/config', localOnly, express.json({ limit: '32kb' }), (req, res) => {
   const b = req.body || {}, u = cleanUser(b.u); if (!u) return res.status(400).json({ error: 'username kosong' });
-  const q = {}; for (const k of ['chat', 'alert', 'top', 'view', 'song']) q[k] = txt((b.q || {})[k], 4000);
+  const q = {}; for (const k of ['chat', 'alert', 'top', 'view', 'song', 'uid']) q[k] = txt((b.q || {})[k], 4000);
   configs[ACTIVE] = u; pusat.pingSoon();
   configs[u] = { q, state: b.state && typeof b.state === 'object' ? b.state : null };
   simpanCfg();
@@ -179,9 +179,11 @@ function laguOf(username) {
   return d;
 }
 // Putar otomatis: lagu mulai sendiri begitu ada request, dan lanjut sendiri begitu selesai. Yang membunyikan dashboard.
-const autoLagu = () => (configs['@lagu'] || {}).auto !== false;
+const laguCfg = () => ({ auto: true, maks: 12, larang: [], ...configs['@lagu'] });
+const aturLagu = (x) => { configs['@lagu'] = { ...laguCfg(), ...x }; simpanCfg(); };
+const autoLagu = () => laguCfg().auto !== false;
 const overlayLagu = (username) => { const r = rooms.get(username); return !!r && [...r.clients].some((c) => !c.dash && c.kind === 'song'); };
-const laguMsg = (username) => { const d = laguOf(username); return { type: 'lagu', now: d.now, q: d.q, buka: d.buka, auto: autoLagu(), overlay: overlayLagu(username) }; };
+const laguMsg = (username) => { const d = laguOf(username); return { type: 'lagu', now: d.now, q: d.q, buka: d.buka, auto: autoLagu(), overlay: overlayLagu(username), maks: laguCfg().maks, larang: laguCfg().larang, tolak: d.tolak || [] }; };
 const bisaMain = (x) => !x.cari && !!x.video;
 // request penonton hanya diputar otomatis kalau overlay-nya terpasang, supaya tidak ada lagu tiba-tiba di stream yang tidak memakainya
 function mulaiOtomatis(username) {
@@ -243,22 +245,34 @@ async function hasilYouTube(q) {
     for (const x of Object.values(o)) jalan(x);
   };
   jalan(JSON.parse(m[1]));
-  // tanpa durasi = siaran langsung; lebih dari 12 menit biasanya kumpulan lagu
-  return L.filter((x) => /^[\w-]{11}$/.test(x.id) && x.durasi > 0 && x.durasi <= 720);
+  // tanpa durasi = siaran langsung
+  return L.filter((x) => /^[\w-]{11}$/.test(x.id) && x.durasi > 0);
 }
 async function cariVideo(judul) {
   const link = idYouTube(judul); if (link) return infoVideo(link);
-  const k = judul.toLowerCase(); if (videoCache.has(k)) return videoCache.get(k);
+  const k = judul.toLowerCase(), batas = laguCfg().maks * 60; let lama = false;
+  if (videoCache.has(k) && videoCache.get(k).durasi <= batas) return videoCache.get(k);
   // banyak video resmi tidak boleh diputar di luar YouTube, jadi versi liriknya ikut dicoba
   for (const q of [judul, judul + ' lirik']) {
-    const L = (await hasilYouTube(q)).filter((x) => cocok(judul, x)).slice(0, 10);
+    const semua = (await hasilYouTube(q)).filter((x) => cocok(judul, x)), L = semua.filter((x) => x.durasi <= batas).slice(0, 10);
+    if (semua.length && !L.length) lama = true;
     for (let i = 0; i < L.length; i++) {
       const v = await infoVideo(L[i].id); if (!v) continue;
       const jadi = { ...v, durasi: L[i].durasi, lain: L.slice(i + 1, i + 5).map(({ id, judul: j, kanal, durasi }) => ({ id, judul: txt(j, 120), kanal: txt(kanal, 60), durasi })) };
       if (videoCache.size > 300) videoCache.clear(); videoCache.set(k, jadi); return jadi; // yang tidak ketemu tidak diingat, supaya bisa dicoba lagi
     }
   }
-  return null;
+  return lama ? { tolak: 'durasi' } : null;
+}
+// Lagu terlarang: cocok kalau videonya sama, atau semua kata di daftar ada di judul, nama kanal, atau ketikannya.
+const intiJudul = (s) => kataKata(String(s).replace(/[([{][^)\]}]*[)\]}]/g, ' ')).filter((k) => !/^(official|video|music|musik|lyrics?|lirik|audio|mv|hd|4k|ft|feat)$/.test(k));
+function dilarang(v, ketik) {
+  const B = new Set(kataKata([v && v.judul, v && v.kanal, ketik].filter(Boolean).join(' ')));
+  return laguCfg().larang.some((e) => (e.id && v && e.id === v.id) || (intiJudul(e.teks).length > 0 && intiJudul(e.teks).every((k) => B.has(k))));
+}
+function tolakLagu(username, x, alasan) {
+  const d = laguOf(username); d.q = d.q.filter((y) => y !== x); if (d.now === x) d.now = null;
+  d.tolak = [{ judul: x.judul, user: x.user.name, alasan, at: Date.now() }, ...(d.tolak || [])].slice(0, 20); kirimLagu(username);
 }
 let sedangCari = 0; const antreCari = [];
 async function bergiliran(f) { // paling banyak 3 pencarian sekaligus
@@ -274,7 +288,10 @@ function cariUntuk(username, x) {
   const d = laguOf(username), { user } = x; x.cari = true; x.gagal = false; x.video = undefined; kirimLagu(username);
   bergiliran(() => (d.now === x || d.q.includes(x) ? cariVideo(x.ketik) : null)).catch((e) => { console.warn('cari video:', e.message); x.gagal = true; return null; }).then((v) => {
     if (x.gagal && !x.ulang) { x.ulang = true; setTimeout(() => { if ((d.now === x || d.q.includes(x)) && !x.video && !x.cari) cariUntuk(username, x); }, 15_000); }
-    x.cari = false; if (x.video === undefined) { x.video = v; if (v) x.judul = v.judul; }
+    x.cari = false; if (d.now !== x && !d.q.includes(x)) return;
+    if (v && v.tolak) return tolakLagu(username, x, v.tolak);
+    if (x.video === undefined) { x.video = v; if (v) x.judul = v.judul; }
+    if (user.role !== 'host' && dilarang(x.video, x.ketik)) return tolakLagu(username, x, 'dilarang');
     // judulnya beda tulisan tapi lagunya sama: yang belakangan dibuang
     if (v) { const sama = [d.now, ...d.q].filter((y) => y && y.video && y.video.id === v.id), awal = Math.min(...sama.map((y) => y.id)); d.q = d.q.filter((y) => !sama.includes(y) || y.id === awal || y.user.role === 'host'); }
     kirimLagu(username);
@@ -297,7 +314,7 @@ function cekLagu(username, user, text) {
 app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), async (req, res) => {
   const b = req.body || {}, u = cleanUser(b.u), d = laguOf(u); if (!u) return res.status(400).json({ error: 'username kosong' });
   const i = d.q.findIndex((x) => x.id === b.id);
-  if (b.aksi === 'cek') return res.json({ video: await cariVideo(judulLagu(b.judul)).catch(() => null) }); // untuk simulasi
+  if (b.aksi === 'cek') { const v = await cariVideo(judulLagu(b.judul)).catch(() => null); return res.json({ video: v && !v.tolak ? v : null }); } // untuk simulasi
   if (b.aksi === 'posisi') { // dashboard melapor posisi lagu, supaya video di overlay ikut pas
     const n = d.now, s = Math.max(0, Number(b.detik) || 0); if (!n || n.id !== b.id) return res.json({});
     const mulai = Date.now() - s * 1000, jeda = b.jeda ? s : null, beda = Math.abs(mulai - n.mulai) > 1200 || (jeda === null) !== (n.jeda == null);
@@ -308,10 +325,17 @@ app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), async (req, res
   else if (b.aksi === 'lanjut') lanjutLagu(d);
   else if (b.aksi === 'ulang') { const x = d.now && d.now.id === b.id ? d.now : d.q[i]; if (x && !x.cari && !x.video) cariUntuk(u, x); return res.json({}); }
   else if (b.aksi === 'gagal') { // ditolak pemutar YouTube: coba hasil pencarian berikutnya
-    const n = d.now; if (!n || n.id !== b.id) return res.json({}); const lain = [...((n.video && n.video.lain) || [])], v = lain.shift();
-    if (v) { n.video = { ...v, lain }; n.judul = v.judul; n.mulai = Date.now(); n.jeda = null; } else d.now = null;
+    const n = d.now; if (!n || n.id !== b.id) return res.json({}); const lain = ((n.video && n.video.lain) || []).filter((x) => n.user.role === 'host' || !dilarang(x)), v = lain.shift();
+    if (v) { n.video = { ...v, lain }; n.judul = v.judul; n.mulai = Date.now(); n.jeda = null; } else { tolakLagu(u, n, 'embed'); return res.json({}); }
   } else if (b.aksi === 'selesai') { if (!d.now || d.now.id !== b.id) return res.json({}); d.now = null; }
-  else if (b.aksi === 'auto') { configs['@lagu'] = { auto: b.nilai !== false }; simpanCfg(); }
+  else if (b.aksi === 'auto') aturLagu({ auto: b.nilai !== false });
+  else if (b.aksi === 'maks') aturLagu({ maks: Math.min(60, Math.max(1, Math.floor(Number(b.nilai)) || 12)) });
+  else if (b.aksi === 'larang') { // tanpa teks = lagu yang sedang diputar
+    const n = b.teks ? null : d.now, link = idYouTube(b.teks), v = link ? await infoVideo(link).catch(() => null) : n && n.video, teks = txt((v && v.judul) || judulLagu(b.teks) || (n && n.judul), 120);
+    if (!teks || !intiJudul(teks).length) return res.status(400).json({ error: 'Isi judul, penyanyi, atau link lagunya' });
+    if (!laguCfg().larang.some((e) => e.teks === teks)) aturLagu({ larang: [{ teks, id: (v && v.id) || '' }, ...laguCfg().larang].slice(0, 200) });
+    d.q = d.q.filter((x) => !dilarang(x.video, x.ketik)); if (d.now && (n || dilarang(d.now.video, d.now.ketik))) { d.now = null; if (d.q.length) lanjutLagu(d); }
+  } else if (b.aksi === 'bolehkan') aturLagu({ larang: laguCfg().larang.filter((e) => e.teks !== b.teks) });
   else if (b.aksi === 'kosong') { d.now = null; d.q = []; }
   else if (b.aksi === 'video' && d.now) { // ganti video dengan link sendiri
     const n = d.now, m = idYouTube(b.link), v = m && await infoVideo(m).catch(() => null);
@@ -335,9 +359,19 @@ function uidOf(username) {
 }
 const uidCfg = () => ({ buka: true, per: 2, ...configs['@uid'] });
 const uidMsg = (username) => ({ type: 'uid', L: uidOf(username).L, ...uidCfg() });
+const serverUid = (u) => (u.length === 10 ? (/^18/.test(u) ? 'Asia' : 'ZZZ') : { 6: 'America', 7: 'Europe', 8: 'Asia', 9: 'TW, HK, MO' }[u[0]] || 'China');
+const sensor = (u) => u.slice(0, 4) + '•••' + u.slice(-2), sensorTeks = (s) => String(s).replace(UID_RE, (m) => sensor(m.replace(/\D/g, '')));
+const uidPenuh = () => { const c = cfgOf(followed('')); return new URLSearchParams((c && c.q.uid) || '').get('penuh') === '1'; };
+// Untuk overlay yang dilihat penonton. UID utuh tidak ikut dikirim kecuali streamer memilih menampilkannya.
+function antreMsg(username) {
+  const L = uidOf(username).L, penuh = uidPenuh();
+  const x = ({ id, uid, user }) => ({ id, uid: penuh ? uid : sensor(uid), server: serverUid(uid), user: { name: user.name, avatar: user.avatar, role: user.role, fans: user.fans } });
+  const now = L.find((y) => y.status === 'salin'); return { type: 'antre', now: now ? x(now) : null, q: L.filter((y) => !y.status).map(x), buka: uidCfg().buka };
+}
 function kirimUid(username) {
   const room = rooms.get(username), s = JSON.stringify(uidMsg(username)); uidOf(username).at = Date.now();
-  if (room) for (const c of room.clients) if (c.dash && c.readyState === 1) c.send(s);
+  const a = JSON.stringify(antreMsg(username));
+  if (room) for (const c of room.clients) if (c.readyState === 1) { if (c.dash) c.send(s); if (c.dash || c.kind === 'uid') c.send(a); }
   clearTimeout(uidT); uidT = setTimeout(() => { try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(UID_FILE, JSON.stringify(uids)); } catch (e) { console.warn('uid tidak tersimpan:', e.message); } }, 1000);
 }
 function cekUid(username, user, text, sendiri) {
@@ -355,7 +389,10 @@ function cekUid(username, user, text, sendiri) {
 app.post('/api/uid', localOnly, express.json({ limit: '2kb' }), (req, res) => {
   const b = req.body || {}, u = cleanUser(b.u); if (!u) return res.status(400).json({ error: 'username kosong' });
   const d = uidOf(u), x = d.L.find((y) => y.id === b.id);
-  if (b.aksi === 'status' && x) x.status = ['', 'salin', 'selesai'].includes(b.nilai) ? b.nilai : '';
+  if (b.aksi === 'status' && x) {
+    if (b.nilai === 'salin') for (const y of d.L) if (y !== x && y.status === 'salin') y.status = 'selesai'; // menyalin yang berikutnya = yang tadi sudah selesai
+    x.status = ['', 'salin', 'selesai'].includes(b.nilai) ? b.nilai : '';
+  }
   else if (b.aksi === 'hapus') d.L = d.L.filter((y) => y !== x);
   else if (b.aksi === 'bersih') d.L = d.L.filter((y) => y.status !== 'selesai');
   else if (b.aksi === 'kosong') d.L = [];
@@ -444,8 +481,8 @@ function sendHome(username) {
 }
 
 function broadcast(room, msg) {
-  const s = JSON.stringify(msg);
-  for (const c of room.clients) if (c.readyState === 1) c.send(s);
+  const s = JSON.stringify(msg), teks = msg.type === 'chat' && uidCfg().buka && !uidPenuh() ? sensorTeks(msg.text) : msg.text, o = teks === msg.text ? s : JSON.stringify({ ...msg, text: teks });
+  for (const c of room.clients) if (c.readyState === 1) c.send(c.dash ? s : o); // UID di overlay chat ikut disensor
 }
 
 function setStatus(room, status, info) {
@@ -585,6 +622,7 @@ wss.on('connection', (ws, req) => {
   ws.send(JSON.stringify(boardMsg(username)));
   if (ws.dash || ws.kind === 'song') kirimLagu(username);
   if (ws.dash) ws.send(JSON.stringify(uidMsg(username)));
+  if (ws.dash || ws.kind === 'uid') ws.send(JSON.stringify(antreMsg(username)));
   if (!room.conn && !room.retryTimer) connectRoom(username);
 
   ws.on('close', () => {

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>ElementChat Antrean UID</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Parameter URL: u, style, lt=strip|transparan|ringkas, n=3 (0-6 antrean yang tampil), judul=..., penuh=1 (UID tidak disensor), bg=0-100, scale, frame, fans, demo=1 */
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Barlow,sans-serif;color:#fff}
+.fav{position:relative;width:var(--s);height:var(--s);flex:none}
+.fav .av{position:absolute;inset:0;border-radius:50%;background:var(--c3) center/cover no-repeat;display:grid;place-items:center;font:italic 800 calc(var(--s)*.42) 'Barlow Condensed',sans-serif;color:var(--c1)}
+.fav .fr{position:absolute;left:50%;top:50%;width:160%;height:160%;transform:translate(-50%,-50%)}
+.fav.nf .av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c2)}
+#w{position:absolute;left:0;top:0;width:460px;transform:scale(var(--scale));transform-origin:0 0;padding:14px 28px;box-sizing:border-box}
+.hd,.now,.r,.tip{position:relative;isolation:isolate}
+.hd:before,.now:before,.r:before,.tip:before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-14deg);border-radius:2px 2px 16px 2px;background:rgba(13,14,18,var(--bga))}
+.hd{display:flex;align-items:center;gap:10px;width:fit-content;max-width:92%;box-sizing:border-box;padding:7px 28px 8px 20px;font:italic 800 29px/1.1 'Barlow Condensed',sans-serif}
+.hd:before{background:var(--c2)}.hd img{width:28px;height:28px}.hd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now{display:flex;align-items:center;gap:22px;min-height:96px;box-sizing:border-box;margin-top:9px;padding:12px 28px 12px 30px}
+.now:before{border-left:6px solid var(--c1);background:color-mix(in srgb,color-mix(in srgb,var(--c2) 38%,#0d0e12) calc(var(--bga)*100%),transparent)}
+.now[hidden],.tip[hidden]{display:none}
+.m{flex:1;min-width:0}.m b{display:block;font:italic 800 27px/1.08 'Barlow Condensed',sans-serif;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;text-shadow:0 1px 2px #000}
+.m small{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--c1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
+#ls{position:relative;margin-top:6px;transition:height .3s}
+.r{position:absolute;left:0;right:0;height:56px;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:0 24px 0 24px;transition:transform .5s cubic-bezier(.3,1.2,.4,1),opacity .35s}.r:before{inset:3px 0}
+.r .no{width:18px;text-align:center;font:italic 800 26px 'Barlow Condensed',sans-serif}
+.more{position:absolute;right:26px;font:italic 700 19px 'Barlow Condensed',sans-serif;text-shadow:0 0 3px #000,0 1px 3px #000}
+.tip{margin-top:9px;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 26px 11px 22px;font-size:17px;font-weight:600}.tip b{color:var(--c1);font-weight:800}
+
+.r b{font-size:21px;display:block;white-space:nowrap;text-overflow:ellipsis}.r small{flex:none;color:#d5d9e4;font-size:14px;font-weight:600}.r .m{overflow:hidden}
+.now .m em{display:block;font:600 15px/1.2 Barlow,sans-serif;color:var(--c1);margin-bottom:3px;text-shadow:0 1px 2px #000}.now .m b{font-size:30px;-webkit-line-clamp:1}.now .m small{color:#fff;font-size:17px;font-variant-numeric:tabular-nums}
+.transparan .now:before,.transparan .r:before,.transparan .tip:before,.transparan .hd:before{display:none}.transparan #w{filter:drop-shadow(0 0 1px #000) drop-shadow(0 2px 3px rgba(0,0,0,.9))}.transparan .hd{padding-left:4px;color:var(--c1)}.transparan .now{padding-left:12px;min-height:80px}.transparan .r{padding-left:6px}.transparan .tip{padding-left:4px}
+.ringkas #w{width:680px;padding:12px 26px}.ringkas .hd,.ringkas #ls{display:none}.ringkas .now{width:fit-content;max-width:100%;min-height:0;height:54px;margin:0;padding:0 24px;gap:14px}.ringkas .now .fav{display:none}.ringkas .m{display:flex;align-items:baseline;gap:12px}.ringkas .now .m em{margin:0;flex:none}.ringkas .now .m b{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:26px}.ringkas .now .m small{margin:0;flex:none}.ringkas .tip{margin:0}
+.cnt{flex:none;font:italic 800 19px 'Barlow Condensed',sans-serif;padding-left:12px;border-left:2px solid rgba(255,255,255,.25)}.cnt:empty,body:not(.ringkas) .cnt{display:none}
+</style></head><body><div id="w"><div class="hd"><img id="ic" alt=""><span id="jd"></span></div><div class="now" id="now" hidden></div><div id="ls"></div><div class="tip" id="tip"></div></div>
+<script src="common.js"></script>
+<script>
+const N=Math.max(0,Math.min(6,+(P.get('n')||3))), PENUH=P.get('penuh')==='1', $=id=>document.getElementById(id), rows=new Map(), H=56, DIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LT=['strip','transparan','ringkas'].includes(P.get('lt'))?P.get('lt'):'strip';document.body.classList.add(LT);
+$('ic').src=elemSrc(ELEM);$('jd').textContent=P.get('judul')||L('Antrean Review','Review Queue');
+let D={now:null,q:[],buka:true}, sims=[], nowK=null;
+function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.uid:null, el=$('now');
+  if(k!==nowK){nowK=k;el.hidden=!n;if(n){el.innerHTML=`${fav(n.user,58)}<div class="m"><em>${L('Sedang direview','Reviewing now')}</em><b>${esc(n.user.name)}</b><small>${esc(n.uid)}, ${esc(n.server)}</small></div><div class="cnt"></div>`;
+    if(!DIAM)el.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.2,.4,1)'})}}
+  const V=R.slice(0,N), seen=new Set(), more=R.length-V.length;
+  V.forEach((x,i)=>{seen.add(x.id);let r=rows.get(x.id);
+    if(!r){r=document.createElement('div');r.className='r';r.style.cssText=`transform:translate(60px,${i*H}px);opacity:0`;r.innerHTML=`<div class="no"></div>${fav(x.user,30)}<div class="m"><b>${esc(x.user.name)}</b></div><small>${esc(x.server)}</small>`;$('ls').append(r);rows.set(x.id,r)}
+    r.offsetWidth;r.style.transform=`translate(0,${i*H}px)`;r.style.opacity=1;r.querySelector('.no').textContent=i+1});
+  rows.forEach((r,id)=>{if(!seen.has(id)){rows.delete(id);r.style.opacity=0;setTimeout(()=>r.remove(),380)}});
+  let m=$('ls').querySelector('.more');if(more>0&&N){if(!m){m=document.createElement('div');m.className='more';$('ls').append(m)}m.textContent=`+${more} ${L('orang lagi','more')}`;m.style.top=V.length*H+4+'px'}else if(m)m.remove();
+  $('ls').style.height=V.length*H+(more>0&&N?28:0)+'px';
+  const ct=el.querySelector('.cnt');if(ct)ct.textContent=R.length?L(`${R.length} antre`,`${R.length} waiting`):'';
+  const kosong=!n&&!R.length;$('tip').hidden=LT==='ringkas'?!!n:D.buka!==false&&!kosong;
+  $('tip').textContent=D.buka===false?L('Antrean UID sedang ditutup','UID queue is closed'):LT==='ringkas'&&!kosong?L(`${R.length} orang antre review`,`${R.length} waiting for review`):L('Kirim UID di chat buat ikut antre','Send your UID in chat to join')}
+const sensor=u=>PENUH?u:u.slice(0,4)+'•••'+u.slice(-2);
+function onEvent(m){
+  if(m.type==='antre'&&!m.user){D=m;draw()}
+  else if(m.type==='antre'&&m.user&&m.user.sim){const x={id:'s'+Date.now()+Math.random(),uid:sensor('812345678'),server:'Asia',user:{...m.user,avatar:m.user.avatar||demoAva(m.user.name)}};sims.push(x);if(!DEMO)setTimeout(()=>{sims=sims.filter(y=>y!==x);draw()},20000);else if(sims.length>N+3)sims.shift();draw()}}
+if(DEMO&&AUTO){const o=(id,uid,server,name,role,fans=0)=>({id,uid:sensor(uid),server,user:{name,role,fans,avatar:demoAva(name)}});
+  onEvent({type:'antre',buka:true,now:o(1,'812345678','Asia','Furina','sub'),q:[o(2,'700112233','Europe','Zhongli','mod'),o(3,'1805551234','Asia','Nahida','follower'),o(4,'611223344','America','Mavuika','friend'),o(5,'899887766','Asia','Anastasya','viewer',12)]})}
+draw();start();
+</script></body></html>
