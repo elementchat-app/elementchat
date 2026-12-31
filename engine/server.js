@@ -179,24 +179,34 @@ function laguOf(username) {
   return d;
 }
 // Putar otomatis: lagu mulai sendiri begitu ada request, dan lanjut sendiri begitu selesai. Yang membunyikan dashboard.
-const laguCfg = () => ({ auto: true, maks: 12, larang: [], ...configs['@lagu'] });
+const laguCfg = () => ({ auto: true, maks: 12, larang: [], playlist: [], acak: false, ...configs['@lagu'] });
 const aturLagu = (x) => { configs['@lagu'] = { ...laguCfg(), ...x }; simpanCfg(); };
 const autoLagu = () => laguCfg().auto !== false;
 const overlayLagu = (username) => { const r = rooms.get(username); return !!r && [...r.clients].some((c) => !c.dash && c.kind === 'song'); };
-const laguMsg = (username) => { const d = laguOf(username); return { type: 'lagu', now: d.now, q: d.q, buka: d.buka, auto: autoLagu(), overlay: overlayLagu(username), maks: laguCfg().maks, larang: laguCfg().larang, tolak: d.tolak || [] }; };
+const laguMsg = (username) => { const d = laguOf(username); return { type: 'lagu', now: d.now, q: d.q, buka: d.buka, auto: autoLagu(), overlay: overlayLagu(username) }; };
+// daftar panjang hanya untuk dashboard
+const laguDash = (username) => { const d = laguOf(username), { maks, larang, playlist, acak } = laguCfg(); return { ...laguMsg(username), maks, larang, tolak: d.tolak || [], playlist, acak, pl: !!d.pl }; };
 const bisaMain = (x) => !x.cari && !!x.video;
 // request penonton hanya diputar otomatis kalau overlay-nya terpasang, supaya tidak ada lagu tiba-tiba di stream yang tidak memakainya
 function mulaiOtomatis(username) {
-  const d = laguOf(username); if (d.now || !autoLagu()) return;
+  const d = laguOf(username); if (d.now) return;
   const on = overlayLagu(username), i = d.q.findIndex((x) => bisaMain(x) && (on || x.user.role === 'host'));
-  if (i >= 0) putarLagu(d, d.q.splice(i, 1)[0]);
+  if (i >= 0 && autoLagu()) return putarLagu(d, d.q.splice(i, 1)[0]);
+  if (d.pl) dariPlaylist(d);
+}
+// Playlist streamer mengisi waktu tidak ada request. Harus dimulai sendiri tiap live, supaya tidak tiba-tiba berbunyi waktu aplikasi menyala.
+function dariPlaylist(d, id) {
+  const { playlist: L, acak } = laguCfg(), k = L.findIndex((x) => x.id === d.plId); let j = L.findIndex((x) => x.id === id);
+  if (!L.length) { d.pl = false; return; }
+  if (j < 0) j = acak && L.length > 1 ? (Math.max(k, 0) + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length : (k + 1) % L.length;
+  d.plId = L[j].id; putarLagu(d, { id: ++d.no, judul: L[j].judul, ketik: L[j].judul, video: L[j], user: { fans: 0, role: 'host', name: 'Playlist', ...d.host }, pl: true, at: Date.now() });
 }
 const judulLagu = (v) => String(v || '').replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 80);
 function kirimLagu(username) { const d = laguOf(username), room = rooms.get(username); d.at = Date.now(); mulaiOtomatis(username); if (!room) return;
-  const m = laguMsg(username), s = JSON.stringify(m), main = [...room.clients].find((c) => c.dash && c.readyState === 1); // satu dashboard saja yang bersuara
-  for (const c of room.clients) if (c.readyState === 1 && (c.dash || c.kind === 'song')) c.send(c === main ? JSON.stringify({ ...m, main: true }) : s);
+  const m = laguDash(username), s = JSON.stringify(m), o = JSON.stringify(laguMsg(username)), main = [...room.clients].find((c) => c.dash && c.readyState === 1); // satu dashboard saja yang bersuara
+  for (const c of room.clients) if (c.readyState === 1 && (c.dash || c.kind === 'song')) c.send(c === main ? JSON.stringify({ ...m, main: true }) : c.dash ? s : o);
 }
-function lanjutLagu(d) { const i = d.q.findIndex(bisaMain); putarLagu(d, i >= 0 ? d.q.splice(i, 1)[0] : d.q.shift() || null); }
+function lanjutLagu(d) { const i = d.q.findIndex(bisaMain); putarLagu(d, i >= 0 ? d.q.splice(i, 1)[0] : d.pl ? null : d.q.shift() || null); }
 function putarLagu(d, x) { if (x) { x.mulai = Date.now(); x.jeda = null; } d.now = x; }
 // Yang diketik penonton dicocokkan ke YouTube: judul lengkap dan gambarnya dipakai di overlay.
 // Diambil hasil teratas yang boleh ditampilkan di luar YouTube.
@@ -229,6 +239,7 @@ function cocok(ketik, v) {
   return A.filter((a) => B.some((b) => mirip(a, b)) || (a.length >= 5 && rapat.includes(a))).length >= Math.max(1, A.length / 3);
 }
 const teks = (o) => (o && (o.simpleText || o.content || (o.runs || []).map((x) => x.text).join(''))) || '';
+function dariLockup(k) { const md = (k.metadata || {}).lockupMetadataViewModel || {}, d = JSON.stringify(k.contentImage || '').match(/"text":"(\d+(?:[.:]\d\d)+)"/); return { id: k.contentId, judul: teks(md.title), kanal: (JSON.stringify(md.metadata || '').match(/"content":"([^"]+)"/) || [])[1] || '', durasi: detik(d && d[1]) }; }
 async function hasilYouTube(q) {
   let m = null;
   for (let i = 0; i < 3 && !m; i++) { // kadang halamannya datang terpotong
@@ -241,20 +252,33 @@ async function hasilYouTube(q) {
     if (!o || typeof o !== 'object' || L.length >= 20) return;
     const v = o.videoRenderer, k = o.lockupViewModel; // YouTube memakai dua bentuk data
     if (v) return L.push({ id: v.videoId, judul: teks(v.title), kanal: teks(v.ownerText || v.longBylineText), durasi: detik(teks(v.lengthText)) });
-    if (k) { if (/VIDEO$/.test(k.contentType || '')) { const md = (k.metadata || {}).lockupMetadataViewModel || {}, d = JSON.stringify(k.contentImage || '').match(/"text":"(\d+(?:[.:]\d\d)+)"/); L.push({ id: k.contentId, judul: teks(md.title), kanal: (JSON.stringify(md.metadata || '').match(/"content":"([^"]+)"/) || [])[1] || '', durasi: detik(d && d[1]) }); } return; }
+    if (k) { if (/VIDEO$/.test(k.contentType || '')) L.push(dariLockup(k)); return; }
     for (const x of Object.values(o)) jalan(x);
   };
   jalan(JSON.parse(m[1]));
   // tanpa durasi = siaran langsung
   return L.filter((x) => /^[\w-]{11}$/.test(x.id) && x.durasi > 0);
 }
-async function cariVideo(judul) {
+// isi playlist YouTube (maksimal 100 lagu pertama)
+async function isiPlaylist(list) {
+  const r = await ambil('https://www.youtube.com/playlist?hl=id&list=' + encodeURIComponent(list), { headers: { 'user-agent': UA, cookie: 'SOCS=CAI' } });
+  const m = (await r.text()).match(/var ytInitialData = (\{.*?\});<\/script>/s); if (!m) return [];
+  const L = [], jalan = (o) => {
+    if (!o || typeof o !== 'object') return; const v = o.playlistVideoRenderer, k = o.lockupViewModel;
+    if (v) { if (v.isPlayable !== false) L.push({ id: v.videoId, judul: teks(v.title), kanal: teks(v.shortBylineText), durasi: detik(teks(v.lengthText)) }); return; }
+    if (k) { if (/VIDEO$/.test(k.contentType || '')) L.push(dariLockup(k)); return; }
+    for (const x of Object.values(o)) jalan(x);
+  };
+  jalan(JSON.parse(m[1]));
+  return L.filter((x) => /^[\w-]{11}$/.test(x.id) && x.judul && x.durasi > 0);
+}
+async function cariVideo(judul, bebas) { // bebas = ditambah streamer sendiri, batas durasi hanya jadi pilihan pertama
   const link = idYouTube(judul); if (link) return infoVideo(link);
-  const k = judul.toLowerCase(), batas = laguCfg().maks * 60; let lama = false;
+  const k = judul.toLowerCase(), batas = (bebas ? Math.max(12, laguCfg().maks) : laguCfg().maks) * 60; let lama = false;
   if (videoCache.has(k) && videoCache.get(k).durasi <= batas) return videoCache.get(k);
   // banyak video resmi tidak boleh diputar di luar YouTube, jadi versi liriknya ikut dicoba
   for (const q of [judul, judul + ' lirik']) {
-    const semua = (await hasilYouTube(q)).filter((x) => cocok(judul, x)), L = semua.filter((x) => x.durasi <= batas).slice(0, 10);
+    const semua = (await hasilYouTube(q)).filter((x) => cocok(judul, x)), pas = semua.filter((x) => x.durasi <= batas), L = (pas.length || !bebas ? pas : semua).slice(0, 10);
     if (semua.length && !L.length) lama = true;
     for (let i = 0; i < L.length; i++) {
       const v = await infoVideo(L[i].id); if (!v) continue;
@@ -286,7 +310,7 @@ function tambahLagu(username, judul, user) {
 }
 function cariUntuk(username, x) {
   const d = laguOf(username), { user } = x; x.cari = true; x.gagal = false; x.video = undefined; kirimLagu(username);
-  bergiliran(() => (d.now === x || d.q.includes(x) ? cariVideo(x.ketik) : null)).catch((e) => { console.warn('cari video:', e.message); x.gagal = true; return null; }).then((v) => {
+  bergiliran(() => (d.now === x || d.q.includes(x) ? cariVideo(x.ketik, user.role === 'host') : null)).catch((e) => { console.warn('cari video:', e.message); x.gagal = true; return null; }).then((v) => {
     if (x.gagal && !x.ulang) { x.ulang = true; setTimeout(() => { if ((d.now === x || d.q.includes(x)) && !x.video && !x.cari) cariUntuk(username, x); }, 15_000); }
     x.cari = false; if (d.now !== x && !d.q.includes(x)) return;
     if (v && v.tolak) return tolakLagu(username, x, v.tolak);
@@ -317,6 +341,7 @@ app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), async (req, res
   if (b.aksi === 'cek') { const v = await cariVideo(judulLagu(b.judul)).catch(() => null); return res.json({ video: v && !v.tolak ? v : null }); } // untuk simulasi
   if (b.aksi === 'posisi') { // dashboard melapor posisi lagu, supaya video di overlay ikut pas
     const n = d.now, s = Math.max(0, Number(b.detik) || 0); if (!n || n.id !== b.id) return res.json({});
+    d.plGagal = 0;
     const mulai = Date.now() - s * 1000, jeda = b.jeda ? s : null, beda = Math.abs(mulai - n.mulai) > 1200 || (jeda === null) !== (n.jeda == null);
     if (beda) { n.mulai = mulai; n.jeda = jeda; kirimLagu(u); } return res.json({});
   }
@@ -326,17 +351,31 @@ app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), async (req, res
   else if (b.aksi === 'ulang') { const x = d.now && d.now.id === b.id ? d.now : d.q[i]; if (x && !x.cari && !x.video) cariUntuk(u, x); return res.json({}); }
   else if (b.aksi === 'gagal') { // ditolak pemutar YouTube: coba hasil pencarian berikutnya
     const n = d.now; if (!n || n.id !== b.id) return res.json({}); const lain = ((n.video && n.video.lain) || []).filter((x) => n.user.role === 'host' || !dilarang(x)), v = lain.shift();
-    if (v) { n.video = { ...v, lain }; n.judul = v.judul; n.mulai = Date.now(); n.jeda = null; } else { tolakLagu(u, n, 'embed'); return res.json({}); }
+    if (v) { n.video = { ...v, lain }; n.judul = v.judul; n.mulai = Date.now(); n.jeda = null; } else { if (n.pl && ++d.plGagal >= Math.min(10, laguCfg().playlist.length)) d.pl = false; tolakLagu(u, n, 'embed'); return res.json({}); } // semuanya gagal: jangan berputar terus
   } else if (b.aksi === 'selesai') { if (!d.now || d.now.id !== b.id) return res.json({}); d.now = null; }
   else if (b.aksi === 'auto') aturLagu({ auto: b.nilai !== false });
   else if (b.aksi === 'maks') aturLagu({ maks: Math.min(60, Math.max(1, Math.floor(Number(b.nilai)) || 12)) });
-  else if (b.aksi === 'larang') { // tanpa teks = lagu yang sedang diputar
-    const n = b.teks ? null : d.now, link = idYouTube(b.teks), v = link ? await infoVideo(link).catch(() => null) : n && n.video, teks = txt((v && v.judul) || judulLagu(b.teks) || (n && n.judul), 120);
+  else if (b.aksi === 'plTambah') { // judul, link video, link playlist, atau tanpa teks = lagu yang sedang diputar
+    const T = txt(b.teks, 300).trim(), list = (T.match(/[?&]list=([\w-]{10,})/) || [])[1]; let L = [];
+    try { if (!T) L = d.now && d.now.video ? [d.now.video] : []; else if (list && !/^RD/.test(list)) L = await isiPlaylist(list); if (!L.length && T && (idYouTube(T) || !/^https?:|list=/i.test(T))) { const v = await cariVideo(idYouTube(T) ? T : judulLagu(T), true); if (v && v.id) L = [v]; } } catch (e) { console.warn('playlist:', e.message); return res.status(400).json({ error: 'YouTube tidak bisa dibuka. Cek internetmu, lalu coba lagi' }); }
+    if (!L.length) return res.status(400).json({ error: list ? 'Playlist tidak terbaca. Pastikan tidak privat' : 'Lagunya tidak ketemu di YouTube' });
+    const P = laguCfg().playlist, ada = new Set(P.map((x) => x.id)), baru = L.filter((x) => !ada.has(x.id) && ada.add(x.id)).slice(0, 300 - P.length);
+    if (!baru.length) return res.status(400).json({ error: P.length >= 300 ? 'Playlist penuh, maksimal 300 lagu' : 'Lagu itu sudah ada di playlist' });
+    aturLagu({ playlist: [...P, ...baru.map(({ id, judul, kanal, durasi, lain }) => ({ id, judul: txt(judul, 120), kanal: txt(kanal, 60), durasi: durasi || 0, ...(lain && lain.length ? { lain } : {}) }))] });
+    kirimLagu(u); return res.json({ jumlah: baru.length });
+  } else if (b.aksi === 'plHapus') aturLagu({ playlist: laguCfg().playlist.filter((x) => x.id !== b.v) });
+  else if (b.aksi === 'plKosong') { aturLagu({ playlist: [] }); d.pl = false; }
+  else if (b.aksi === 'plAcak') aturLagu({ acak: !!b.nilai });
+  else if (b.aksi === 'plHenti') { d.pl = false; if (d.now && d.now.pl) d.now = null; }
+  else if (b.aksi === 'plMulai' && laguCfg().playlist.length) { d.pl = true; d.plGagal = 0; d.host = { id: u, name: txt(b.nama, 40) || u, avatar: txt(b.foto, 1000) }; if (b.v) dariPlaylist(d, b.v); }
+  else if (b.aksi === 'larang') { // tanpa teks = lagu di antrean yang dipilih, atau yang sedang diputar
+    const n = b.teks ? null : i >= 0 ? d.q[i] : d.now, link = idYouTube(b.teks), v = link ? await infoVideo(link).catch(() => null) : n && n.video, teks = txt((v && v.judul) || judulLagu(b.teks) || (n && n.judul), 120);
     if (!teks || !intiJudul(teks).length) return res.status(400).json({ error: 'Isi judul, penyanyi, atau link lagunya' });
     if (!laguCfg().larang.some((e) => e.teks === teks)) aturLagu({ larang: [{ teks, id: (v && v.id) || '' }, ...laguCfg().larang].slice(0, 200) });
-    d.q = d.q.filter((x) => !dilarang(x.video, x.ketik)); if (d.now && (n || dilarang(d.now.video, d.now.ketik))) { d.now = null; if (d.q.length) lanjutLagu(d); }
+    d.q = d.q.filter((x) => !dilarang(x.video, x.ketik)); if (n && n.video) aturLagu({ playlist: laguCfg().playlist.filter((x) => x.id !== n.video.id) });
+    if (d.now && (n === d.now || (!d.now.pl && dilarang(d.now.video, d.now.ketik)))) { d.now = null; if (d.q.length) lanjutLagu(d); }
   } else if (b.aksi === 'bolehkan') aturLagu({ larang: laguCfg().larang.filter((e) => e.teks !== b.teks) });
-  else if (b.aksi === 'kosong') { d.now = null; d.q = []; }
+  else if (b.aksi === 'kosong') { if (!(d.now && d.now.pl)) d.now = null; d.q = []; }
   else if (b.aksi === 'video' && d.now) { // ganti video dengan link sendiri
     const n = d.now, m = idYouTube(b.link), v = m && await infoVideo(m).catch(() => null);
     if (!m) return res.status(400).json({ error: 'Link YouTube tidak dikenal' });
@@ -345,7 +384,7 @@ app.post('/api/lagu', localOnly, express.json({ limit: '2kb' }), async (req, res
   } else if (b.aksi === 'gambar') { if (d.now) d.now.sembunyi = b.nilai === false; // hanya gambar di overlay, suaranya tetap
   } else if (b.aksi === 'terima') d.buka = b.nilai !== false;
   else if (b.aksi === 'tambah' && judulLagu(b.judul)) tambahLagu(u, judulLagu(b.judul), { id: u, name: txt(b.nama, 40) || u, role: 'host', fans: 0, avatar: txt(b.foto, 1000) });
-  kirimLagu(u); res.json(laguMsg(u));
+  kirimLagu(u); res.json(laguDash(u));
 });
 
 // ---------- UID dari chat, untuk review akun ----------
@@ -360,12 +399,10 @@ function uidOf(username) {
 const uidCfg = () => ({ buka: true, per: 2, ...configs['@uid'] });
 const uidMsg = (username) => ({ type: 'uid', L: uidOf(username).L, ...uidCfg() });
 const serverUid = (u) => (u.length === 10 ? (/^18/.test(u) ? 'Asia' : 'ZZZ') : { 6: 'America', 7: 'Europe', 8: 'Asia', 9: 'TW, HK, MO' }[u[0]] || 'China');
-const sensor = (u) => u.slice(0, 4) + '•••' + u.slice(-2), sensorTeks = (s) => String(s).replace(UID_RE, (m) => sensor(m.replace(/\D/g, '')));
-const uidPenuh = () => { const c = cfgOf(followed('')); return new URLSearchParams((c && c.q.uid) || '').get('penuh') === '1'; };
-// Untuk overlay yang dilihat penonton. UID utuh tidak ikut dikirim kecuali streamer memilih menampilkannya.
+// Untuk overlay yang dilihat penonton.
 function antreMsg(username) {
-  const L = uidOf(username).L, penuh = uidPenuh();
-  const x = ({ id, uid, user }) => ({ id, uid: penuh ? uid : sensor(uid), server: serverUid(uid), user: { name: user.name, avatar: user.avatar, role: user.role, fans: user.fans } });
+  const L = uidOf(username).L;
+  const x = ({ id, uid, user }) => ({ id, uid, server: serverUid(uid), user: { name: user.name, avatar: user.avatar, role: user.role, fans: user.fans } });
   const now = L.find((y) => y.status === 'salin'); return { type: 'antre', now: now ? x(now) : null, q: L.filter((y) => !y.status).map(x), buka: uidCfg().buka };
 }
 function kirimUid(username) {
@@ -481,8 +518,8 @@ function sendHome(username) {
 }
 
 function broadcast(room, msg) {
-  const s = JSON.stringify(msg), teks = msg.type === 'chat' && uidCfg().buka && !uidPenuh() ? sensorTeks(msg.text) : msg.text, o = teks === msg.text ? s : JSON.stringify({ ...msg, text: teks });
-  for (const c of room.clients) if (c.readyState === 1) c.send(c.dash ? s : o); // UID di overlay chat ikut disensor
+  const s = JSON.stringify(msg);
+  for (const c of room.clients) if (c.readyState === 1) c.send(s);
 }
 
 function setStatus(room, status, info) {

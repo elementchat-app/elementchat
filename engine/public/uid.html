@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8"><title>ElementChat Antrean UID</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,700;1,800&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Parameter URL: u, style, lt=strip|transparan|ringkas, n=3 (0-6 antrean yang tampil), judul=..., penuh=1 (UID tidak disensor), bg=0-100, scale, frame, fans, demo=1 */
+/* Parameter URL: u, style, lt=strip|transparan|ringkas, n=3 (0-6 antrean yang tampil), judul=..., bg=0-100, scale, frame, fans, demo=1 */
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:Barlow,sans-serif;color:#fff}
 .fav{position:relative;width:var(--s);height:var(--s);flex:none}
 .fav .av{position:absolute;inset:0;border-radius:50%;background:var(--c3) center/cover no-repeat;display:grid;place-items:center;font:italic 800 calc(var(--s)*.42) 'Barlow Condensed',sans-serif;color:var(--c1)}
@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 </style></head><body><div id="w"><div class="hd"><img id="ic" alt=""><span id="jd"></span></div><div class="now" id="now" hidden></div><div id="ls"></div><div class="tip" id="tip"></div></div>
 <script src="common.js"></script>
 <script>
-const N=Math.max(0,Math.min(6,+(P.get('n')||3))), PENUH=P.get('penuh')==='1', $=id=>document.getElementById(id), rows=new Map(), H=56, DIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N=Math.max(0,Math.min(6,+(P.get('n')||3))), $=id=>document.getElementById(id), rows=new Map(), H=56, DIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LT=['strip','transparan','ringkas'].includes(P.get('lt'))?P.get('lt'):'strip';document.body.classList.add(LT);
 $('ic').src=elemSrc(ELEM);$('jd').textContent=P.get('judul')||L('Antrean Review','Review Queue');
 let D={now:null,q:[],buka:true}, sims=[], nowK=null;
@@ -49,11 +49,10 @@ function draw(){const R=[...D.q,...sims], n=D.now, k=n?n.id+n.uid:null, el=$('no
   const ct=el.querySelector('.cnt');if(ct)ct.textContent=R.length?L(`${R.length} antre`,`${R.length} waiting`):'';
   const kosong=!n&&!R.length;$('tip').hidden=LT==='ringkas'?!!n:D.buka!==false&&!kosong;
   $('tip').textContent=D.buka===false?L('Antrean UID sedang ditutup','UID queue is closed'):LT==='ringkas'&&!kosong?L(`${R.length} orang antre review`,`${R.length} waiting for review`):L('Kirim UID di chat buat ikut antre','Send your UID in chat to join')}
-const sensor=u=>PENUH?u:u.slice(0,4)+'•••'+u.slice(-2);
 function onEvent(m){
   if(m.type==='antre'&&!m.user){D=m;draw()}
-  else if(m.type==='antre'&&m.user&&m.user.sim){const x={id:'s'+Date.now()+Math.random(),uid:sensor('812345678'),server:'Asia',user:{...m.user,avatar:m.user.avatar||demoAva(m.user.name)}};sims.push(x);if(!DEMO)setTimeout(()=>{sims=sims.filter(y=>y!==x);draw()},20000);else if(sims.length>N+3)sims.shift();draw()}}
-if(DEMO&&AUTO){const o=(id,uid,server,name,role,fans=0)=>({id,uid:sensor(uid),server,user:{name,role,fans,avatar:demoAva(name)}});
+  else if(m.type==='antre'&&m.user&&m.user.sim){const x={id:'s'+Date.now()+Math.random(),uid:'812345678',server:'Asia',user:{...m.user,avatar:m.user.avatar||demoAva(m.user.name)}};sims.push(x);if(!DEMO)setTimeout(()=>{sims=sims.filter(y=>y!==x);draw()},20000);else if(sims.length>N+3)sims.shift();draw()}}
+if(DEMO&&AUTO){const o=(id,uid,server,name,role,fans=0)=>({id,uid,server,user:{name,role,fans,avatar:demoAva(name)}});
   onEvent({type:'antre',buka:true,now:o(1,'812345678','Asia','Furina','sub'),q:[o(2,'700112233','Europe','Zhongli','mod'),o(3,'1805551234','Asia','Nahida','follower'),o(4,'611223344','America','Mavuika','friend'),o(5,'899887766','Asia','Anastasya','viewer',12)]})}
 draw();start();
 </script></body></html>

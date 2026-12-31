@@ -35,7 +35,7 @@ export const FITUR = [
   ['Ganti tema pas lagi live', 'Coba dulu di pratinjau dengan chat aslimu. Penonton baru melihatnya setelah kamu klik Update di OBS.'],
   ['Border avatar menurut status', 'Follower, teman, subscriber, moderator, dan fans club masing-masing punya bingkai sendiri.'],
   ['Leaderboard tap tap', 'Lima penonton yang paling rajin tap tap, dihitung langsung selama live.'],
-  ['Request lagu', 'Penonton ketik !play judul lagu, lalu judul lengkap dan gambarnya dari YouTube tampil di antrean. Lagunya diputar bergiliran, dan kamu bisa melarang judul atau penyanyi tertentu.'],
+  ['Request lagu', 'Penonton ketik !play judul lagu, lalu judul lengkap dan gambarnya dari YouTube tampil di antrean. Lagi sepi request? Playlist-mu yang jalan. Judul atau penyanyi tertentu bisa di-blacklist.'],
   ['Antrean review akun', 'UID yang dikirim penonton di chat terkumpul sendiri. Tinggal klik salin, dan penonton melihat giliran siapa sekarang.'],
   ['Suara dan font sendiri', 'Pasang audio untuk gift, follow, atau tap tap, dan pilih font dari Google Fonts atau PC-mu.'],
   ['Indonesia dan Inggris', 'Dashboard dan overlay punya pilihan bahasa sendiri-sendiri.'],
