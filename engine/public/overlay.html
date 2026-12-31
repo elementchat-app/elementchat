@@ -8,10 +8,11 @@
    max=8 (jumlah pesan)  hide=0 (detik sebelum pesan hilang, 0 = tidak hilang)
    join=1  gift=1  follow=1  side=left|right  scale=1  demo=1 (pesan contoh)
    gmax=0 (kalau diisi, gift dengan total koin >= gmax tidak tampil di chat karena sudah jadi alert)
+   ns=100  ts=100 (ukuran font nama dan komentar, %)
    fn=Barlow Condensed (font nama)  ft=Barlow (font komentar): nama font Google Fonts atau font yang terpasang di PC
    tpl=dialog|transparan|kaca|pita|kertas|ringkas   bg=0-100 (opacity background teks, %)
    frame=1 (border avatar per status, 0 = cincin polos)  fans=10,20 (batas level fans club tier 2 & 3) */
-:root{--bga:1;--c1:#8ff3ff;--c2:#3f78c4;--c3:#14234a;--glow:transparent;--scale:1}
+:root{--ns:1;--ts:1;--bga:1;--c1:#8ff3ff;--c2:#3f78c4;--c3:#14234a;--glow:transparent;--scale:1}
 .cryo{--c1:#8ff3ff;--c2:#3f78c4;--c3:#14234a;--glow:transparent}
 .pyro{--c1:#ffb27a;--c2:#e0482c;--c3:#3a120c;--glow:transparent}
 .hydro{--c1:#7fd4ff;--c2:#1f7fe0;--c3:#0b2142;--glow:transparent}
@@ -25,7 +26,7 @@ body{font-family:var(--ft,Barlow),Barlow,sans-serif}
 #feed{position:absolute;left:0;right:0;bottom:0;padding:18px;display:flex;flex-direction:column;gap:calc(10px*var(--scale));
   transform-origin:left bottom;}
 .right #feed{align-items:flex-end}
-.item{position:relative;max-width:min(560px,92vw);animation:masuk .55s cubic-bezier(.2,1.3,.4,1) both}
+.item{position:relative;max-width:min(calc(560px*max(1,var(--scale))),92vw);animation:masuk .55s cubic-bezier(.2,1.3,.4,1) both}
 .right .item{animation-name:masukR}
 .item.keluar{animation:keluar .45s ease-in both}
 @keyframes masuk{from{opacity:0;transform:translateX(-40px) scale(.92);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
@@ -49,10 +50,10 @@ body{font-family:var(--ft,Barlow),Barlow,sans-serif}
 .right .box{border-radius:16px 4px 16px 16px}
 .box:before{content:'';position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:2px;
   background:linear-gradient(90deg,transparent,var(--c1),#fff,var(--c1),transparent);box-shadow:0 0 8px var(--glow)}
-.nm{display:flex;align-items:center;gap:6px;font-family:var(--fn,'Barlow Condensed'),'Barlow Condensed',sans-serif;font-size:calc(19px*var(--scale));letter-spacing:.5px;
+.nm{display:flex;align-items:center;gap:6px;font-family:var(--fn,'Barlow Condensed'),'Barlow Condensed',sans-serif;font-size:calc(19px*var(--scale)*var(--ns));letter-spacing:.5px;
   color:var(--c1);text-shadow:0 0 10px var(--glow),0 2px 0 rgba(0,0,0,.5);line-height:1.15}
-.nm .dia{width:calc(20px*var(--scale));height:calc(20px*var(--scale));background:var(--c1);-webkit-mask:var(--elem) center/contain no-repeat;mask:var(--elem) center/contain no-repeat;flex:none}
-.tx{color:#f4f7ff;font-weight:600;font-size:calc(18px*var(--scale));line-height:1.35;margin-top:2px;word-wrap:break-word;
+.nm .dia{width:calc(20px*var(--scale)*var(--ns));height:calc(20px*var(--scale)*var(--ns));background:var(--c1);-webkit-mask:var(--elem) center/contain no-repeat;mask:var(--elem) center/contain no-repeat;flex:none}
+.tx{color:#f4f7ff;font-weight:600;font-size:calc(18px*var(--scale)*var(--ts));line-height:1.35;margin-top:2px;word-wrap:break-word;
   text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .right .nm{justify-content:flex-end}
 .right .tx{text-align:right}
@@ -88,9 +89,9 @@ body{font-family:var(--ft,Barlow),Barlow,sans-serif}
 .tpl-ringkas .chat{align-items:center}
 .tpl-ringkas .box{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 14px!important;border-radius:999px!important}
 .tpl-ringkas .box:before{display:none}
-.tpl-ringkas .nm{font-size:calc(17px*var(--scale))}
+.tpl-ringkas .nm{font-size:calc(17px*var(--scale)*var(--ns))}
 .tpl-ringkas .nm:after{content:':';color:#fff;opacity:.7;margin-left:-2px}
-.tpl-ringkas .tx{margin:0;font-size:calc(17px*var(--scale))}
+.tpl-ringkas .tx{margin:0;font-size:calc(17px*var(--scale)*var(--ts))}
 
 /* --- notifikasi kecil (join/follow/share) --- */
 .note{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;border-radius:999px;
@@ -101,7 +102,7 @@ body{font-family:var(--ft,Barlow),Barlow,sans-serif}
 
 /* --- gift: kartu wish --- */
 .wish{position:relative;display:flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:14px;overflow:hidden;
-  min-width:320px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 24px var(--rg),0 8px 20px rgba(0,0,0,.4);
+  min-width:calc(320px*var(--scale));color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 24px var(--rg),0 8px 20px rgba(0,0,0,.4);
   background:linear-gradient(110deg,var(--r1),var(--r2))}
 .wish.r3{--r1:#1b3d78;--r2:#3f78c4;--rg:transparent;--rs:#9cc8ff}
 .wish.r4{--r1:#3b1a6e;--r2:#8b55d6;--rg:transparent;--rs:#e2c6ff}
@@ -117,9 +118,9 @@ body:not(.framed) .wish .wav .av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rs)}
 .wish .gsm img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px var(--rg))}
 .wish .gsm .ecl{width:118%;color:#fff;filter:drop-shadow(0 0 7px var(--rs))}
 .wish .gi{width:56px;height:56px;flex:none;object-fit:contain;filter:drop-shadow(0 0 10px var(--rg))}
-.wish .stars{color:var(--rs);font-size:16px;letter-spacing:2px;text-shadow:0 0 8px var(--rg);line-height:1}
+.wish .stars{color:var(--rs);font-size:calc(16px*var(--scale));letter-spacing:2px;text-shadow:0 0 8px var(--rg);line-height:1}
 .wish .who{font-family:var(--fn,'Barlow Condensed'),'Barlow Condensed',sans-serif;font-size:21px;line-height:1.1;margin-top:3px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-.wish .what{font-weight:600;font-size:15px;opacity:.95}
+.wish .what{font-weight:600;font-size:calc(15px*var(--scale)*var(--ts));opacity:.95}
 .wish .what b{font-weight:700;color:var(--rs)}
 .meteor{position:absolute;right:-40px;top:-20px;width:160px;height:3px;border-radius:3px;transform:rotate(-28deg);
   background:linear-gradient(90deg,transparent,var(--rs),#fff);box-shadow:0 0 10px var(--rg);animation:meteor .9s ease-out both}
@@ -131,13 +132,13 @@ body:not(.framed) .wish .wav .av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rs)}
   border-radius:2px 2px calc(18px*var(--scale)) 2px;background:rgba(13,14,18,calc(.9*var(--bga)));border-left:calc(5px*var(--scale)) solid color-mix(in srgb,var(--c1) calc(100%*var(--bga)),transparent)}
 .right .box:before{border-left:0;border-right:calc(5px*var(--scale)) solid color-mix(in srgb,var(--c1) calc(100%*var(--bga)),transparent);border-radius:2px 2px 2px calc(18px*var(--scale))}
 .box{padding:calc(9px*var(--scale)) calc(26px*var(--scale)) calc(11px*var(--scale)) calc(24px*var(--scale))}
-.nm{font-size:calc(22px*var(--scale));letter-spacing:.2px;gap:7px}
+.nm{font-size:calc(22px*var(--scale)*var(--ns));letter-spacing:.2px;gap:7px}
 .fdef .nm,.fdef .wish .who{font-style:italic;font-weight:800}
-.wish .who{font-size:calc(25px*var(--scale))}
-.note{position:relative;padding:5px 20px 6px 18px;margin-left:4px;font-size:calc(15px*var(--scale))}
+.wish .who{font-size:calc(25px*var(--scale)*var(--ns))}
+.note{position:relative;padding:5px 20px 6px 18px;margin-left:4px;font-size:calc(15px*var(--scale)*var(--ts))}
 .note .pg{width:calc(24px*var(--scale));height:calc(24px*var(--scale));margin:-3px -2px -3px -3px}
 .note:before{border-left-width:3px;border-radius:2px 2px 11px 2px}
-.wish{overflow:visible;padding:12px 26px 12px 22px;margin:2px 10px}
+.wish{overflow:visible;padding:calc(12px*var(--scale)) calc(26px*var(--scale)) calc(12px*var(--scale)) calc(22px*var(--scale));margin:2px 10px}
 .wish:before{border-left:0;border-radius:2px 2px 26px 2px;background:linear-gradient(90deg,var(--r1) 74%,var(--r2) 74%)}
 .wish:after{display:none}
 .wish.r5:before{box-shadow:0 0 26px var(--rg)}
@@ -152,7 +153,7 @@ body:not(.framed) .wish .wav .av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rs)}
 .tpl-kertas .box{border-radius:2px 2px 20px 2px!important}
 .tpl-kertas .box:before{inset:4px 10px auto;height:1px;transform:none;border:0;border-radius:0;background:rgba(160,128,72,.6);z-index:0}
 .tpl-ringkas .box{padding:5px 22px 6px 20px!important}.tpl-ringkas .box:before{display:block;border-radius:2px 2px 12px 2px}
-.tpl-ringkas .nm{font-size:calc(20px*var(--scale))}
+.tpl-ringkas .nm{font-size:calc(20px*var(--scale)*var(--ns))}
 
 /* status koneksi (hanya tampil sebentar) */
 #status{position:absolute;left:18px;top:14px;padding:6px 14px;border-radius:3px;background:rgba(13,14,18,.9);
@@ -179,6 +180,7 @@ if(!P.get('fn')||P.get('fn')==='Barlow Condensed')document.body.classList.add('f
 document.body.classList.add(STYLE,SIDE,'tpl-'+(P.get('tpl')||'dialog'));
 document.documentElement.style.setProperty('--bga',Math.max(0,Math.min(100,+(P.get('bg')??100)))/100);if(FRAME)document.body.classList.add('framed');
 document.documentElement.style.setProperty('--scale',+(P.get('scale')||1));
+[['ns','--ns'],['ts','--ts']].forEach(([k,v])=>document.documentElement.style.setProperty(v,Math.max(40,Math.min(300,+(P.get(k)||100)))/100));
 // font pilihan
 [['fn','--fn'],['ft','--ft']].forEach(([k,v])=>{const f=(P.get(k)||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,60);if(!f)return;
   const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css?family='+encodeURIComponent(f).replace(/%20/g,'+')+':400,600,700&display=swap';document.head.append(l);
