@@ -273,6 +273,7 @@ fn buka_panel(app: &AppHandle) {
                     ("ukur", Some(w)) => { let _ = w.as_ref().window().start_resize_dragging(tauri_runtime::ResizeDirection::SouthEast); }
                     ("kunci", _) => kunci_panel(&app, true),
                     ("tutup", _) => tutup_panel(&app),
+                    ("pasang", _) => { tutup_panel(&app); open_dashboard(&app) } // kembali menempel di dashboard
                     _ => {}
                 }
                 false

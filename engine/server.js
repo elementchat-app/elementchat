@@ -74,6 +74,8 @@ function userOf(d) {
   return {
     role: idt.isAnchor ? 'host' : idt.isModeratorOfAnchor ? 'mod' : idt.isSubscriberOfAnchor ? 'sub'
       : idt.isMutualFollowingWithAnchor ? 'friend' : idt.isFollowerOfAnchor ? 'follower' : 'viewer',
+    // role hanya satu (yang tertinggi) untuk bingkai; dua tanda ini boleh menyala bersamaan
+    mod: !!idt.isModeratorOfAnchor, sub: !!idt.isSubscriberOfAnchor,
     fans: Number(club.level || (u.fansClubInfo && u.fansClubInfo.fansLevel)) || 0,
     id: pick(u.displayId, u.uniqueId, ''),
     name: pick(u.nickname, u.displayId, u.uniqueId, 'Traveler'),
@@ -518,6 +520,8 @@ function sendHome(username) {
 }
 
 function broadcast(room, msg) {
+  // chat terakhir disimpan supaya live chat tidak kosong waktu dipindah atau dibuka ulang
+  if (['chat', 'gift', 'follow', 'share', 'sub'].includes(msg.type)) { room.riwayat = [...(room.riwayat || []), msg].slice(-80); }
   const s = JSON.stringify(msg);
   for (const c of room.clients) if (c.readyState === 1) c.send(s);
 }
@@ -657,6 +661,7 @@ wss.on('connection', (ws, req) => {
   if (!ws.dash && !ws.panel) ws.send(JSON.stringify({ type: 'cfg', rev: revOf(username, ws.kind) }));
   ws.send(JSON.stringify({ type: 'status', status: room.status }));
   if (room.viewers) ws.send(JSON.stringify(room.viewers));
+  if (ws.panel) ws.send(JSON.stringify({ type: 'riwayat', L: room.riwayat || [] }));
   ws.send(JSON.stringify(boardMsg(username)));
   if (ws.dash || ws.kind === 'song') kirimLagu(username);
   if (ws.dash) ws.send(JSON.stringify(uidMsg(username)));

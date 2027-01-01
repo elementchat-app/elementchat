@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:400 14px/1.55 Barlow,san
 button,input,select{font-family:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--c1);outline-offset:2px}
-.app{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr) auto/236px minmax(0,1fr) auto;grid-template-areas:'side tbar tbar' 'side main uid' 'plr plr plr';position:relative}.side{grid-area:side}.main{grid-area:main}
+.app{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr) auto/236px minmax(0,1fr) auto auto;grid-template-areas:'side tbar tbar tbar' 'side main uid dok' 'plr plr plr plr';position:relative}.side{grid-area:side}.main{grid-area:main}
 
 /* sidebar */
 .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px 14px;min-height:0;overflow:auto}
@@ -111,6 +111,7 @@ input[type=range]{width:100%;accent-color:var(--c1)}
 .tn{display:flex;align-items:center;gap:9px;white-space:nowrap}.tn svg,.pvol svg{width:21px;height:21px;flex:none;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tn b{font:italic 800 26px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.tn small{color:var(--mut);font-size:14px}
 .tbar .btn{margin-left:auto;display:flex;align-items:center;gap:9px;padding:9px 20px}.bdg{min-width:21px;padding:1px 6px;background:var(--c1);color:#121214;font-size:13px;font-weight:700;text-align:center}.bdg[hidden]{display:none}.tbar .btn[hidden]{display:none}.tbar .btn+.btn{margin-left:-14px}.tbar #fcB[hidden]+.btn{margin-left:auto}.tbar .btn.s[aria-expanded=true]:before,.tbar .btn.s[aria-pressed=true]:before{background:color-mix(in srgb,var(--c2) 60%,#1e1e21)}
 /* panel UID */
+.dok{grid-area:dok;position:relative;width:var(--dw,330px);min-height:0;border-left:1px solid var(--line);background:#17181b}.dok[hidden]{display:none}.dok iframe{display:block;width:100%;height:100%;border:0;color-scheme:normal}.dok i{position:absolute;inset:0 auto 0 -4px;width:8px;cursor:ew-resize;touch-action:none;z-index:2}.dok i:hover,.dok i:focus-visible,.dok.tr i{background:var(--c1);opacity:.55;outline:0}.dok.tr iframe{pointer-events:none}@media(max-width:1060px){.tbar{gap:20px}.tn small{display:none}.dok{grid-area:main;justify-self:end;z-index:5;box-shadow:-18px 0 40px #0009}}
 .uid{grid-area:uid;width:322px;display:flex;flex-direction:column;min-height:0;padding:18px 20px 12px;background:var(--side);border-left:1px solid var(--line);overflow:auto}
 .uh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.uh h2{margin:0}
 .ul{list-style:none;margin:0 0 14px;padding:0;flex:1 0 auto}.ul li{padding:13px 0;border-top:1px solid var(--line)}.ul li:first-child{border-top:0}.ul .a{display:flex;align-items:center;gap:10px}
@@ -275,6 +276,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
 .al i{font-size:9px;letter-spacing:.2px;font-weight:700}
 .vw{font-size:22px}.vw.pil{padding:4px 14px 5px 11px}.vw.pil:before{border-radius:0;background:#e0263c}.vw.kartu{background:linear-gradient(90deg,var(--c2) 24px,#0d0e12ee 24px);padding-left:36px}.vw.polos{font-size:28px}
 @media(max-width:1080px){.main.pv{grid-template-columns:1fr;overflow:auto;align-content:start}.main.pv .page{overflow:visible;padding-bottom:20px}.main.pv .prev{padding:0 24px 24px}.box{flex:none;height:520px}}
+@media(max-width:1460px){.dk .main.pv{grid-template-columns:1fr;overflow:auto;align-content:start}.dk .main.pv .page{overflow:visible;padding-bottom:20px}.dk .main.pv .prev{padding:0 24px 24px}.dk .box{flex:none;height:520px}}
 @media(max-width:760px){.app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)!important;grid-template-areas:'side' 'tbar' 'main' 'plr'!important}.tbar{padding:8px 14px;gap:14px;min-height:50px}.tl b{display:none}.tn small{display:none}.tbar .btn{padding:8px 14px}.uid{position:fixed;inset:0 0 0 auto;width:min(340px,100%);z-index:9}.app:has(.apply:not([hidden])) .plr{margin-bottom:66px}#tJam{font-size:19px}.tn b{font-size:20px}.plr{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:9px 14px}.plr .pc{grid-column:1/-1;grid-row:2}.plr .pvol input,.plr .pvol svg{display:none}.lang{margin:0 0 0 auto;padding:0}.lang span{display:none}.apply{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:12px}.page{padding-bottom:96px!important}.apply p{margin:0;flex:1}.apply .btn{width:auto;white-space:nowrap}.nums{grid-template-columns:1fr 1fr;gap:20px}.nums b{font-size:36px}.two{grid-template-columns:1fr;gap:30px}.plug .btn{margin-left:6px}.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{flex-direction:row;align-items:center;padding:10px;border-right:0;border-bottom:1px solid var(--line);gap:8px}
  .brand{padding:0 6px 0 4px}.brand span{display:none}.brand svg{width:40px}.nav{flex-direction:row}.nav button{padding:10px;font-size:0;gap:0;width:auto}.acct{display:none}.page{padding:22px 18px 32px}.hook{margin-top:3vh}.els{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr}.bar{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -292,7 +294,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
   <span class="tl"><i class="dot" id="tDot"></i><b id="tSt"></b><span id="tJam" title="Lama live"></span></span>
   <span class="tn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b id="tNow">-</b><small>penonton</small></span>
   <span class="tn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2 .9 3 2.700 3 5.400"/></svg><b id="tTot">-</b><small>total view</small></span>
-  <button class="btn s" id="fcB" aria-pressed="false" title="Chat mengambang di atas game, hanya kamu yang melihat" hidden>Panel chat</button>
+  <button class="btn s" id="fcB" aria-pressed="false" title="Baca chat live tanpa buka TikTok">Live chat</button>
   <button class="btn s" id="uB" aria-expanded="false" aria-controls="uP">UID<span class="bdg" id="uN" hidden></span></button>
 </header>
 
@@ -513,6 +515,7 @@ input[type=text],input[type=number],select,.fonts button,.snd,.chips button{bord
     </div></aside>
 </div>
 
+<aside class="dok" id="dkP" aria-label="Live chat" hidden><i id="dkG" role="separator" aria-orientation="vertical" aria-label="Lebar live chat" tabindex="0"></i></aside>
 <aside class="uid" id="uP" aria-label="UID dari chat" hidden>
   <div class="uh"><h2>UID dari chat</h2><button class="lnk" id="uX">Tutup</button></div>
   <ul class="ul" id="uL"></ul>
@@ -597,7 +600,20 @@ function go(p){if(!S.user)p='home';pc=0;$('padN').textContent='';page=p;all('.pa
   $('p-'+p).scrollTop=0;draw(true);}
 // ----- jendela update -----
 let UPD=null;const app2=x=>{location.href='/__aplikasi/'+x};
-window.ecPanel=d=>{$('fcB').hidden=false;$('fcB').setAttribute('aria-pressed',!!d.buka)};$('fcB').onclick=()=>app2('panel');
+// live chat: menempel di aplikasi, atau dilepas jadi panel mengambang (khusus aplikasi desktop)
+var BISA=false,dkOn=false,apung=false;const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(_){return null}};dkOn=ls('elementchat-dok')==='1';
+function dokUI(){const on=!!S.user&&dkOn&&!window.EC_PREVIEW,P=$('dkP');let f=P.querySelector('iframe');P.hidden=!on;document.querySelector('.app').classList.toggle('dk',on);
+  if(on&&!f){f=document.createElement('iframe');f.title='Live chat';f.src='panel.html?dok=1';P.append(f)}else if(!on&&f)f.remove();$('fcB').hidden=!!window.EC_PREVIEW;$('fcB').setAttribute('aria-pressed',on||apung)}
+function dokShow(v){dkOn=v;ls('elementchat-dok',v?'1':'0');if(v)ls('elementchat-chatmode','dok');dokUI();if(page in PV)setTimeout(()=>draw(true),60)}
+function dokLepas(){if(!apung)app2('panel');ls('elementchat-chatmode','lepas')}
+window.ecPanel=d=>{BISA=true;apung=!!d.buka;if(apung){ls('elementchat-chatmode','lepas');if(dkOn)dokShow(false)}const f=document.querySelector('#dkP iframe');try{f&&f.contentWindow.ecDok(true)}catch(_){}dokUI()};
+// lewat pesan, supaya perintah ke aplikasi dikirim oleh halaman ini dan bukan oleh bingkai live chat
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='elementchat-lepas')dokLepas()});
+addEventListener('storage',e=>{if(e.key==='elementchat-dok'&&e.newValue==='1'&&!dkOn)dokShow(true)});
+$('fcB').onclick=()=>{if(apung)app2('panel');else if(dkOn)dokShow(false);else if(BISA&&ls('elementchat-chatmode')==='lepas')app2('panel');else dokShow(true)};
+{const P=$('dkP'),G=$('dkG'),W=w=>{w=Math.round(Math.max(250,Math.min(620,innerWidth*.45,w)));P.style.setProperty('--dw',w+'px');return w},simpanW=()=>ls('elementchat-dokw',P.offsetWidth);if(+ls('elementchat-dokw'))W(+ls('elementchat-dokw'));
+G.onpointerdown=e=>{e.preventDefault();G.setPointerCapture(e.pointerId);P.classList.add('tr');const x=e.clientX,w=P.offsetWidth;G.onpointermove=v=>W(w+x-v.clientX);G.onpointerup=G.onpointercancel=()=>{G.onpointermove=null;P.classList.remove('tr');simpanW();if(page in PV)draw(true)}};
+G.onkeydown=e=>{const a={ArrowLeft:20,ArrowRight:-20}[e.key];if(a){e.preventDefault();W(P.offsetWidth+a);simpanW()}}}
 window.ecNyala=v=>{$('nyW').hidden=false;$('nyC').checked=!!v};$('nyC').onchange=()=>app2('nyala/'+(+$('nyC').checked));
 window.ecUpdate=d=>{UPD=d;const E=$('upd'),v=d.versi||(UPD.versi=E.dataset.v||''),live=status==='live';if(d.versi)E.dataset.v=d.versi;
   const T={ada:[t('Versi baru sudah siap'),t('Kamu sekarang memakai {v}. Akun, tampilan, dan link di OBS tetap sama.',{v:hx(d.sekarang)})],unduh:[t('Mengunduh update'),t('{n}% selesai. Overlay masih jalan seperti biasa.',{n:+d.persen||0})],pasang:[t('Memasang update'),t('ElementChat menutup sebentar, lalu terbuka lagi sendiri.')],terbaru:[t('Sudah versi terbaru'),t('Kamu memakai ElementChat {v}.',{v:hx(d.sekarang)})],gagal:[d.cek?t('Belum bisa mengecek update'):t('Update belum berhasil'),t('Cek internetmu, lalu coba lagi. Versi yang sekarang tetap bisa dipakai.')]}[d.tahap];if(!T)return;
@@ -701,7 +717,7 @@ $('uG').onclick=()=>uidShow(true);$('uSf').onsubmit=e=>{e.preventDefault();sim({
 $('uB').onclick=()=>uidShow(!uOn);$('uX').onclick=()=>uidShow(false);
 // ----- baris atas -----
 const jm=ms=>{const m=Math.floor(ms/6e4);return t('{j} jam {m} menit',{j:Math.floor(m/60),m:m%60})};
-function frameUI(){const on=!!S.user;$('tbar').hidden=$('plr').hidden=!on;$('uP').hidden=!on||!uOn;$('uB').setAttribute('aria-expanded',uOn)}
+function frameUI(){const on=!!S.user;$('tbar').hidden=$('plr').hidden=!on;$('uP').hidden=!on||!uOn;$('uB').setAttribute('aria-expanded',uOn);dokUI()}
 function topUI(){const pr=window.EC_PREVIEW,h=HM.h,v=HM.v,live=pr||status==='live',ms=pr?79.4*6e4+Date.now()%6e4:live&&h.mulai?Date.now()-h.mulai:0;
   $('tDot').className='dot '+(live?'live':status);$('tSt').textContent=live?'LIVE':t(TXT[status]||'Menghubungkan…');$('tJam').textContent=live&&ms?mmss(ms/1000):'';
   $('tNow').textContent=live&&v?idn(v.now):'-';$('tTot').textContent=live&&v?idn(v.total):'-';$('n5').textContent=live&&ms?mmss(ms/1000):'-';
