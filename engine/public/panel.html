@@ -57,9 +57,9 @@ const baris=(m,kelas,isi)=>{const u=m.user||{},nama=u.name||L('Penonton','Viewer
   d.className='r '+kelas+(['mod','host'].includes(u.role)?' '+u.role:'');a.className='av';if(u.avatar)a.style.backgroundImage=`url("${String(u.avatar).replace(/["\\\n]/g,'')}")`;else{const s=document.createElement('s');s.textContent=nama.trim().charAt(0).toUpperCase();a.append(s)}
   b.textContent=nama;x.append(b,isi);d.append(a,x);$('ls').append(d);$('ks').hidden=true;while($('ls').children.length>60)$('ls').firstChild.remove();return x};
 const gambarJumlah=n=>{const s=n>0?n.toLocaleString(EN?'en-US':'id-ID'):'';$('jp').textContent=s&&s+' '+L('penonton','viewers');JML=s;judul()};
-let JML='',STAT='';function judul(){const on=STAT==='connected';document.body.classList.toggle('on',on);$('st').textContent=on?(JML?JML+' '+L('penonton','viewers'):'Live'):L('Belum live','Not live');if(!$('ls').children.length)$('ks').textContent=on?L('Menunggu chat…','Waiting for chat…'):L('Chat muncul di sini begitu kamu live.','Chat shows up here once you go live.')}
+let JML='',STAT='';function judul(){const on=STAT==='live';document.body.classList.toggle('on',on);$('st').textContent=on?(JML?JML+' '+L('penonton','viewers'):'Live'):STAT==='connecting'?L('Menghubungkan…','Connecting…'):L('Belum live','Not live');if(!$('ls').children.length)$('ks').textContent=on?L('Menunggu chat…','Waiting for chat…'):L('Chat muncul di sini begitu kamu live.','Chat shows up here once you go live.')}
 function terima(m){
-  if(m.type==='status'){STAT=m.status;if(STAT!=='connected')gambarJumlah(0);judul()}
+  if(m.type==='status'){STAT=m.status;if(STAT!=='live')gambarJumlah(0);judul()}
   else if(m.type==='viewers')gambarJumlah(Number(m.now)||0);
   else if(m.type==='chat')baris(m,'',String(m.text||''));
   else if(m.type==='gift'&&A.gift&&m.gift){const g=m.gift,x=baris(m,'ev gift',`${L('mengirim','sent')} ${g.name} x${g.count||1}`);if(/^(https:|data:image)/.test(g.img||'')){const i=new Image();i.alt='';i.src=g.img;i.onerror=()=>i.remove();x.append(i)}}
