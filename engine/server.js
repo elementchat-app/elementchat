@@ -125,7 +125,7 @@ app.post('/api/simulate', localOnly, express.json({ limit: '4kb' }), (req, res) 
   if (m.type === 'gift') ev.gift = { name: txt((m.gift || {}).name, 40) || 'Gift', count: num((m.gift || {}).count, 9999), diamonds: num((m.gift || {}).diamonds, 100000), img: '' };
   const room = rooms.get(cleanUser(b.u));
   if (room) broadcast(room, ev);
-  res.json({ overlays: room ? [...room.clients].filter((c) => !c.dash).length : 0 });
+  res.json({ overlays: room ? [...room.clients].filter((c) => !c.dash && !c.panel).length : 0 });
 });
 
 // ---------- simpan & kirim tampilan ke OBS ----------
@@ -138,7 +138,7 @@ app.post('/api/config', localOnly, express.json({ limit: '32kb' }), (req, res) =
   configs[u] = { q, state: b.state && typeof b.state === 'object' ? b.state : null };
   simpanCfg();
   let n = 0;
-  for (const room of rooms.values()) for (const c of room.clients) if (!c.dash && c.readyState === 1) { n++; c.send(JSON.stringify({ type: 'cfg', rev: revOf(u, c.kind) })); }
+  for (const room of rooms.values()) for (const c of room.clients) if (!c.dash && !c.panel && c.readyState === 1) { n++; c.send(JSON.stringify({ type: 'cfg', rev: revOf(u, c.kind) })); }
   res.json({ ok: true, overlays: n });
 });
 
@@ -652,8 +652,9 @@ wss.on('connection', (ws, req) => {
   clearTimeout(room.idleTimer);
   ws.dash = url.searchParams.get('dash') === '1'; // dashboard hanya memantau status, bukan overlay
   const kind = url.searchParams.get('k'); ws.kind = Object.hasOwn(KINDS, kind) ? kind : 'chat';
+  ws.panel = kind === 'panel'; // jendela chat mengambang milik streamer, bukan overlay
   room.clients.add(ws); sendHome(username);
-  if (!ws.dash) ws.send(JSON.stringify({ type: 'cfg', rev: revOf(username, ws.kind) }));
+  if (!ws.dash && !ws.panel) ws.send(JSON.stringify({ type: 'cfg', rev: revOf(username, ws.kind) }));
   ws.send(JSON.stringify({ type: 'status', status: room.status }));
   if (room.viewers) ws.send(JSON.stringify(room.viewers));
   ws.send(JSON.stringify(boardMsg(username)));
